@@ -7,13 +7,11 @@ import Image from "next/image";
 import { ProductWithVariants } from "@/types/product";
 import { AwardCategory } from "@/lib/topPicksConfig";
 import { getProducts } from "@/lib/catalogClient";
-import { CATEGORIES } from "@/lib/constants";
+import { CATEGORIES, PROTEIN_TIERS } from "@/lib/constants";
 import { useCategory } from "@/context/CategoryContext";
 import { ProductCard } from "@/components/product/ProductCard";
 import { AwardProductCard } from "@/components/product/AwardProductCard";
 import { SuggestedForYou } from "@/components/product/SuggestedForYou";
-import { VolumetricText } from "@/components/ui/VolumetricText";
-import { RotatingText } from "@/components/ui/RotatingText";
 
 const CATEGORY_IMAGES: Record<string, string> = {
   "protein-powders": "/images/products/whey-protein-tub.jpg",
@@ -41,15 +39,13 @@ export interface HomeClientProps {
 const INITIAL_BATCH_SIZE = 12;
 const BATCH_INCREMENT = 12;
 
-const ROTATING_WORDS = ["Products", "Powder", "Chips", "Drinks", "Bars", "Snacks"];
-const ROTATING_FONT = {
-  fontFamily: "var(--font-inter), system-ui, -apple-system, sans-serif",
-  fontSize: "clamp(1.2rem, 3.5vw, 2.75rem)",
-  fontWeight: 900,
-  letterSpacing: "-0.03em",
-  lineHeight: "1.15em",
-  textAlign: "left" as const,
-};
+/** Main formats shown above the fold; every other category stays reachable from the grid and nav. */
+const FORMAT_TABS = [
+  { slug: "protein-powders", name: "Powders" },
+  { slug: "protein-bars", name: "Bars" },
+  { slug: "rtd-drinks", name: "RTD Drinks" },
+  { slug: "protein-spreads", name: "Spreads" },
+];
 
 export const HomeClient: React.FC<HomeClientProps> = ({
   initialProducts,
@@ -143,72 +139,32 @@ export const HomeClient: React.FC<HomeClientProps> = ({
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Morphing Discover Protein Products/Chips Banner */}
-      <div className="relative z-20 py-3 sm:py-6 select-none bg-transparent">
-        <div className="container max-w-5xl mx-auto px-3 sm:px-4 flex items-center justify-center">
-          <div className="flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
-            {/* 'Discover' */}
-            <span className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white leading-none tracking-tight whitespace-nowrap relative z-10 translate-y-0 sm:-translate-y-[3px]">
-              Discover
-            </span>
-
-            {/* 'Protein' (Mobile plain text) */}
-            <span className="sm:hidden text-xl sm:text-3xl font-black text-white leading-none tracking-tight">
-              Protein
-            </span>
-
-            {/* 'Protein' (Desktop VolumetricText) */}
-            <div className="hidden sm:flex relative w-[140px] md:w-[170px] lg:w-[200px] h-12 md:h-14 lg:h-16 items-center justify-center shrink-0">
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1400px] xl:w-[1800px] max-w-[98vw] h-[520px] md:h-[620px] pointer-events-none flex items-center justify-center z-0">
-                <VolumetricText
-                  text="Protein"
-                  backgroundColor="transparent"
-                  textColor="#F5F2EB"
-                  shadowColor="#D97706"
-                  noWrap={true}
-                  fitToWidth={true}
-                  fitPadding={2}
-                  align="center"
-                  maxFontSize={54}
-                  textMaxWidth={200}
-                  textMaxHeight={65}
-                  lightX={50}
-                  lightY={25}
-                  lightSize={36}
-                  lightFalloff={48}
-                  shadowStrength={180}
-                  rainbow={0}
-                  dither={0}
-                  samples={100}
-                  quality={100}
-                  font={{
-                    fontFamily: "var(--font-inter), 'Plus Jakarta Sans', system-ui, sans-serif",
-                    fontWeight: 900,
-                    lineHeight: 1,
-                    letterSpacing: "-0.03em",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Morphing Words (Fixed reserved width: expands to the right without moving 'Discover Protein') */}
-            <div className="w-[125px] sm:w-[195px] md:w-[235px] lg:w-[265px] flex items-center justify-start shrink-0 relative z-10">
-              <RotatingText
-                prefix=""
-                texts={ROTATING_WORDS}
-                font={ROTATING_FONT}
-                color="#FFFFFF"
-                badgeBackground="#D97706"
-                badgePaddingX={12}
-                badgePaddingY={3}
-                badgeRadius={12}
-                gap={0}
-                auto={true}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Hero: the value proposition plus the main format tabs, above the fold */}
+      {activeCategory === "all" && (
+        <section aria-labelledby="home-hero-heading" className="container max-w-5xl mx-auto px-3 sm:px-4 pt-6 sm:pt-10 pb-2 flex flex-col items-center text-center gap-4 sm:gap-5">
+          <h1
+            id="home-hero-heading"
+            className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#F5F2EB] tracking-tight leading-[1.05]"
+          >
+            Stop overpaying for <span className="text-[#D97706]">protein.</span>
+          </h1>
+          <p className="max-w-2xl text-sm sm:text-base text-[#C9C3BA] leading-relaxed">
+            Compare protein products sold in India by the real price of each gram of protein (₹/g), straight from the
+            label.
+          </p>
+          <nav aria-label="Browse by format" className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {FORMAT_TABS.map((tab) => (
+              <Link
+                key={tab.slug}
+                href={`/category/${tab.slug}`}
+                className="px-4 py-2 min-h-[40px] inline-flex items-center rounded-xl bg-[#1C1916] border border-[#332D27] text-sm font-bold text-[#F5F2EB] hover:border-[#D97706]/60 hover:text-[#F59E0B] transition-colors focus-visible:outline-2 focus-visible:outline-[#D97706]"
+              >
+                {tab.name}
+              </Link>
+            ))}
+          </nav>
+        </section>
+      )}
 
       <div className="container max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 pb-20 flex flex-col gap-8 sm:gap-14">
 
@@ -405,8 +361,10 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                   <span className="text-3xl">🧬</span>
                   <h3 className="text-lg font-bold text-[#F5F2EB] tracking-tight">4-Tier Protein Source Guide</h3>
                   <p className="text-xs sm:text-sm text-[#968E85] leading-relaxed">
-                    From Tier 1 isolates to Tier 3 plant blends and Tier 4 collagen or added-amino products, based
-                    on the protein source named on the label.{" "}
+                    {Object.entries(PROTEIN_TIERS)
+                      .map(([tierKey, tier]) => `${tierKey}: ${tier.summary}`)
+                      .join("; ")}
+                    . Based on the protein source named on the label.{" "}
                     <Link href="/how-we-rate" className="text-[#D97706] hover:underline">
                       How we rate
                     </Link>

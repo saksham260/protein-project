@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { AMAZON_DISCLOSURE, CATEGORIES } from "@/lib/constants";
+import { AMAZON_DISCLOSURE, CATEGORIES, PROTEIN_TIERS } from "@/lib/constants";
 
 export const Footer: React.FC = () => {
   return (
@@ -66,18 +66,11 @@ export const Footer: React.FC = () => {
               Quality Tiers
             </h4>
             <ul className="flex flex-col gap-2 text-xs text-[#A1A1AA]/80">
-              <li>
-                <span className="text-[#E4E4E7]">Tier 1:</span> Pure Isolates (&gt;90%)
-              </li>
-              <li>
-                <span className="text-[#E4E4E7]">Tier 2:</span> Concentrates & Milk Protein
-              </li>
-              <li>
-                <span className="text-[#E4E4E7]">Tier 3:</span> Plant, Yeast & Peanut Protein
-              </li>
-              <li>
-                <span className="text-[#E4E4E7]">Tier 4:</span> Incomplete / Fillers
-              </li>
+              {Object.entries(PROTEIN_TIERS).map(([tierKey, tier]) => (
+                <li key={tierKey}>
+                  <span className="text-[#E4E4E7]">{tierKey}:</span> {tier.summary}
+                </li>
+              ))}
             </ul>
           </div>
         </div>

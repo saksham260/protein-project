@@ -1975,3 +1975,22 @@ This document serves as the complete, chronological audit history of all tasks, 
 - **Request**: Create a global CLAUDE.md with two rules: reply in short pointers, and end every reply with next steps split into "I can do" / "You need to do".
 - **Actions Taken**: Created `C:\Users\parth\.claude\CLAUDE.md` (outside the repo; applies to all projects).
 - **Git & Safety Status**: Nothing committed.
+
+---
+
+### Entry 77: Front-end audit fixes: homepage hero, card, tiers, serving-size fallback (2026-12-02)
+- **Request**: Take a fresh pull of `main`, apply the three highest-priority fixes from a pasted front-end audit, push back to `main`.
+- **Setup**: `C:\Users\parth\OneDrive\Desktop\protein-tool` was not a git repo (no `.git`, no remote). `C:\Users\parth\OneDrive\Desktop\protein-project` is an older clone with an uncommitted edit to this log, so it was left alone. Fresh clone of `main` (e816433) made at `C:\Users\parth\OneDrive\Desktop\protein-project-main`; all work is there.
+- **Findings that did not need a code change** (source differs from the audit's live-site observations):
+  - Footer is already after `<main>` in `src/app/layout.tsx`. No change made.
+  - Header: desktop tabs (`hidden md:flex`) and mobile tabs (`md:hidden`) are both in the markup but one is always `display:none`, so assistive tech and crawlers only see one. Not rewritten.
+- **Actions Taken**:
+  1. **Hero** (`src/app/HomeClient.tsx`): removed the WebGL `VolumetricText` "Protein" and the `RotatingText` morph (the source of the duplicated "ProteinProtein / ProductsProducts" text). Replaced with an `<h1>` "Stop overpaying for protein.", a one-line explainer and four format links (Powders, Bars, RTD Drinks, Spreads) to `/category/<slug>`. Shown on the "all" view only. `VolumetricText.tsx` and `RotatingText.tsx` are now unused but not deleted.
+  2. **Card** (`src/components/product/ProductCard.tsx`): "Add to Cart" is now "Shortlist" (aria/title updated; remove shows "Remove"). Added the serving size under protein ("per 32g"), and "· N% density" next to ₹/g. All figures still come from the one chosen variant. Thumbnails use `cardImageLoader` (new in `src/lib/imageLoader.ts`), which caps CDN width at 600 instead of up to 3840.
+  3. **Cart wording** (`CartButton.tsx`, `CartDrawer.tsx`, `ProductDetail.tsx`): visible text and aria labels changed from "Cart" to "Shortlist". Component, context and file names unchanged. Behaviour unchanged (still a local list that links out to stores).
+  4. **Tiers**: `PROTEIN_TIERS` in `src/lib/constants.ts` is now the single definition, with a new `summary` field. Dropped the ">90%" claim. Footer, filter panel, home "What We Check" blurb and `/how-we-rate` now read from it. Tier 2 includes casein, milk and egg, Tier 3 includes peanut, matching the stored `protein_tier` values.
+  5. **Serving-size fallback**: `proteinInPack()` (`src/lib/metrics.ts`) now returns `null` when `serving_size_g` is missing and `servings_per_pack` is not 1. `effectiveCostPerGram()` returns `null` in that case, so such variants drop out of ₹/g ranking instead of showing e.g. ₹83/g. `proteinCost.ts` handles the null. ETL `calculate_protein_per_pack()` (`protein-etl/src/engine/metrics.py`) got an optional `servings_per_pack` and the same rule; `pricing/poller.py` passes it.
+  6. **Tests edited, not run** (per rules): `protein-etl/tests/test_metrics.py` (two old expectations changed, one added), `protein-web/src/lib/features.test.ts` (two cases added).
+- **Not done / left for the user**: contrast tokens, reused category images, `--font-inter` naming, filter slider overlap, infinite scroll, calculator wording, peanut-butter ranking, `From/MRP` microcopy beyond the card.
+- **Verification limits**: Node.js is not installed on this machine, so no type-check, lint, build or test run was possible. Python tests not run.
+- **Git & Safety Status**: Nothing committed or pushed yet; awaiting the user's go-ahead on the diff.

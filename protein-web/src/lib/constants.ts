@@ -86,34 +86,43 @@ export const SORT_OPTIONS = [
   { label: "Protein per Serving — High to Low", value: "protein_desc" },
 ] as const;
 
+/**
+ * The one definition of the 4 protein tiers. The footer, home page, filters, badges and /how-we-rate all
+ * read from here, so the wording can't drift. A tier describes the protein *source* named on the label,
+ * not a purity percentage or how a product was made or tested.
+ */
 export const PROTEIN_TIERS = {
   "Tier 1": {
-    label: "Tier 1: Pure Isolate / Hydrolysate",
-    badgeLabel: "Tier 1: Pure Isolate",
+    label: "Tier 1: Isolate / Hydrolysate",
+    badgeLabel: "Tier 1: Isolate",
+    summary: "Whey isolate & hydrolysate",
     color: "#00d4aa",
     bg: "rgba(0, 212, 170, 0.15)",
     border: "rgba(0, 212, 170, 0.4)",
-    description: "Highest bioavailability and purity (>90% protein, minimal lactose/fat). Whey protein isolate, native whey, micellar casein.",
+    description: "Whey protein isolate or hydrolysate: filtered to remove most lactose and fat.",
   },
   "Tier 2": {
-    label: "Tier 2: Concentrate / Blends",
+    label: "Tier 2: Concentrate / Casein / Milk & Egg",
     badgeLabel: "Tier 2: Concentrate",
+    summary: "Concentrates, casein, milk & egg protein",
     color: "#38bdf8",
     bg: "rgba(56, 189, 248, 0.15)",
     border: "rgba(56, 189, 248, 0.4)",
-    description: "Solid bioavailability. Whey protein concentrate, milk protein concentrate, casein, isolate/concentrate blends, and high-protein milk (skimmed milk / milk solids).",
+    description: "Whey protein concentrate, milk protein concentrate, casein, egg protein, isolate/concentrate blends, and high-protein milk (skimmed milk / milk solids).",
   },
   "Tier 3": {
-    label: "Tier 3: Plant, Yeast & Peanut Protein",
+    label: "Tier 3: Plant, Yeast & Peanut",
     badgeLabel: "Tier 3: Plant / Yeast",
+    summary: "Plant, yeast & peanut protein",
     color: "#fbbf24",
     bg: "rgba(251, 191, 36, 0.15)",
     border: "rgba(251, 191, 36, 0.4)",
     description: "Non-dairy protein: pea, rice, soy, fermented yeast, peanut, and pulse/millet flours. Blends (e.g. pea + rice) give a more complete amino acid profile than single sources.",
   },
   "Tier 4": {
-    label: "Tier 4: Incomplete / Added Aminos / Collagen",
+    label: "Tier 4: Incomplete / Added Aminos",
     badgeLabel: "Tier 4: Incomplete / Added Aminos",
+    summary: "Collagen, gelatin, wheat gluten or added amino acids",
     color: "#f87171",
     bg: "rgba(248, 113, 113, 0.15)",
     border: "rgba(248, 113, 113, 0.4)",

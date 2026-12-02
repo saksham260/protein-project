@@ -316,10 +316,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                       {isTier1 && <span className="text-[#34D399] ml-1.5 text-[10px] font-bold">★ ELITE</span>}
                     </span>
                     <span className="text-[10px] font-mono text-[#A1A1AA] leading-tight">
-                      {tierKey === "Tier 1" && "Isolates (>90% pure)"}
-                      {tierKey === "Tier 2" && "Concentrates & Milk Protein"}
-                      {tierKey === "Tier 3" && "Plant, Yeast & Peanut"}
-                      {tierKey === "Tier 4" && "Incomplete / Fillers"}
+                      {config.summary}
                     </span>
                   </div>
                 </label>

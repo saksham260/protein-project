@@ -60,7 +60,7 @@ export const CartDrawer: React.FC = () => {
   if (!isCartOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden select-none" aria-modal="true" role="dialog" aria-label="Your cart">
+    <div className="fixed inset-0 z-50 overflow-hidden select-none" aria-modal="true" role="dialog" aria-label="Your shortlist">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity animate-in fade-in duration-200 cursor-pointer"
@@ -81,13 +81,13 @@ export const CartDrawer: React.FC = () => {
               </span>
               <div>
                 <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-                  Your Cart
+                  Your Shortlist
                   <span className="text-xs px-2 py-0.5 rounded-full bg-[#26221E] text-[#968E85] font-mono border border-[#332D27]">
                     {itemCount}
                   </span>
                 </h2>
                 <p className="text-[11px] text-[#968E85] font-mono mt-0.5">
-                  Saved products with links to buy. You pay on the store&apos;s site.
+                  Saved products to compare, with links to the stores. You pay on the store&apos;s site.
                 </p>
               </div>
             </div>
@@ -107,7 +107,7 @@ export const CartDrawer: React.FC = () => {
                 type="button"
                 onClick={closeCart}
                 className="w-8 h-8 rounded-xl bg-[#26221E] hover:bg-[#332D27] text-[#968E85] hover:text-[#F5F2EB] border border-[#332D27] flex items-center justify-center text-sm transition-colors cursor-pointer"
-                aria-label="Close cart"
+                aria-label="Close shortlist"
               >
                 ✕
               </button>
@@ -122,9 +122,9 @@ export const CartDrawer: React.FC = () => {
                   🏷️
                 </div>
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-base font-bold text-[#F5F2EB] font-sans">Your cart is empty</h3>
+                  <h3 className="text-base font-bold text-[#F5F2EB] font-sans">Your shortlist is empty</h3>
                   <p className="text-xs font-mono max-w-xs leading-relaxed text-[#968E85]">
-                    Tap Add to Cart on any product to keep it here, compare it, and buy it from the store of your choice.
+                    Tap Shortlist on any product to keep it here, compare it, and find it at the store of your choice.
                   </p>
                 </div>
                 <Link
@@ -201,8 +201,8 @@ export const CartDrawer: React.FC = () => {
                         type="button"
                         onClick={() => removeItem(productId, variantId)}
                         className="absolute top-3 right-3 text-[#A1A1AA] hover:text-red-400 p-1 rounded-md transition-colors"
-                        title="Remove from cart"
-                        aria-label={`Remove ${product.name} from cart`}
+                        title="Remove from shortlist"
+                        aria-label={`Remove ${product.name} from shortlist`}
                       >
                         ✕
                       </button>
@@ -273,7 +273,7 @@ export const CartDrawer: React.FC = () => {
           {itemCount > 0 && (
             <div className="p-4 border-t border-[#332D27] bg-[#1C1916]/90 flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs font-mono text-[#968E85]">
-                <span>Items in Cart</span>
+                <span>Items in Shortlist</span>
                 <span className="text-[#F5F2EB] font-bold">{itemCount} items</span>
               </div>
               {compareKeys.length >= 2 && (

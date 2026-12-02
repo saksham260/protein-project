@@ -31,8 +31,13 @@ def test_protein_per_pack_missing_net_weight():
     assert calculate_protein_per_pack(20.0, None, 52.0) == 20.0
 
 
-def test_protein_per_pack_missing_serving_size():
-    assert calculate_protein_per_pack(20.0, 1000.0, None) == 20.0
+def test_protein_per_pack_missing_serving_size_is_unknown_for_multi_serve_pack():
+    # A 1kg tub with no serving size must not be priced as if it held one serving.
+    assert calculate_protein_per_pack(20.0, 1000.0, None) is None
+
+
+def test_protein_per_pack_missing_serving_size_single_serve():
+    assert calculate_protein_per_pack(20.0, 330.0, None, servings_per_pack=1) == 20.0
 
 
 def test_protein_per_pack_both_omitted():
@@ -56,7 +61,8 @@ def test_protein_per_pack_zero_net_weight():
 
 
 def test_protein_per_pack_zero_serving_size():
-    assert calculate_protein_per_pack(25.0, 1000.0, 0.0) == 25.0
+    assert calculate_protein_per_pack(25.0, 1000.0, 0.0) is None
+    assert calculate_protein_per_pack(25.0, 1000.0, 0.0, servings_per_pack=1) == 25.0
 
 
 def test_protein_per_pack_large_tub():

@@ -1,6 +1,7 @@
 import React from "react";
 import { InfoPage, InfoSection } from "@/components/layout/InfoPage";
 import { SITE_NAME } from "@/lib/site";
+import { PROTEIN_TIERS } from "@/lib/constants";
 
 export const metadata = {
   title: `How We Rate — ${SITE_NAME}`,
@@ -39,11 +40,17 @@ export default function HowWeRatePage() {
 
       <InfoSection title="Protein tiers">
         <p>
-          A guide to the main protein source named on the label, from isolates (Tier 1) through concentrates (Tier 2)
-          and plant proteins (Tier 3). Tier 4 covers incomplete proteins such as collagen, and products whose label
-          lists added free-form amino acids. Added amino acids aren&apos;t always a bad sign: some are there to fortify a
-          product. A tier says nothing about how a product was made or tested.
+          A guide to the main protein source named on the label. A tier says nothing about purity percentage, how a
+          product was made, or how it was tested. Added amino acids aren&apos;t always a bad sign: some are there to
+          fortify a product.
         </p>
+        <ul className="list-disc pl-5 mt-2 flex flex-col gap-1">
+          {Object.entries(PROTEIN_TIERS).map(([tierKey, tier]) => (
+            <li key={tierKey}>
+              <strong className="text-[#F5F2EB]">{tierKey}:</strong> {tier.description}
+            </li>
+          ))}
+        </ul>
       </InfoSection>
 
       <InfoSection title="Red flags">

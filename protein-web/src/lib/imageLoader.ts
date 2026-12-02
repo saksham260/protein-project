@@ -21,3 +21,11 @@ export default function imageLoader({ src, width, quality }: { src: string; widt
   }
   return src;
 }
+
+/** Widest image a product-card thumbnail ever needs (cards render at ~250-350px, so 600px covers 2x screens). */
+export const CARD_IMAGE_MAX_WIDTH = 600;
+
+/** Same as the default loader but never asks a CDN for more than card-sized pixels (next/image can request up to 3840). */
+export function cardImageLoader(params: { src: string; width: number; quality?: number }): string {
+  return imageLoader({ ...params, width: Math.min(params.width, CARD_IMAGE_MAX_WIDTH) });
+}

@@ -7,6 +7,7 @@ import { useCart } from "@/context/CartContext";
 import { ProductVariant, Product, Brand, Category, VariantRedFlag } from "@/types/product";
 import { cn, formatPricePerGram, splitProductName, getPreferredDefaultVariantIndex } from "@/lib/utils";
 import { effectiveCostPerGram, priceLabel, sellingPrice } from "@/lib/metrics";
+import { cardImageLoader } from "@/lib/imageLoader";
 
 export interface ProductCardProps {
   product: Product & {
@@ -59,8 +60,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       : `${variant.net_weight_g}g`
     : "—";
   const costDisplay = variant ? formatPricePerGram(effectiveCostPerGram(variant)) : "—";
+  // Protein per serving only means something next to the serving it is measured on.
+  const servingDisplay = variant?.serving_size_g
+    ? `per ${Number(variant.serving_size_g.toFixed(1))}g`
+    : variant?.serving_size_label
+      ? `per ${variant.serving_size_label}`
+      : null;
+  const densityDisplay =
+    variant?.protein_density_pct != null ? `${Math.round(variant.protein_density_pct)}%` : null;
 
-  const handleCartClick = () => {
+  const handleShortlistClick = () => {
     if (isAdded) {
       removeItem(product.id, variant?.id);
     } else {
@@ -93,6 +102,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               src={imageUrl}
               alt=""
               fill
+              loader={cardImageLoader}
               className="object-cover md:group-hover:scale-105 transition-transform duration-500 ease-out"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               fallback={noImage}
@@ -126,13 +136,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         )}
 
-        {/* Bottom Right: Add / Remove Cart Button */}
+        {/* Bottom Right: Add / Remove from shortlist (a list to compare, not a checkout) */}
         <div className="absolute bottom-2 sm:bottom-2.5 right-2 sm:right-2.5 z-10">
           <button
             type="button"
-            onClick={handleCartClick}
-            aria-label={isAdded ? `Remove ${product.name} from cart` : `Add ${product.name} to cart`}
-            title={isAdded ? "Remove from cart" : "Add to cart"}
+            onClick={handleShortlistClick}
+            aria-label={isAdded ? `Remove ${product.name} from your shortlist` : `Add ${product.name} to your shortlist`}
+            title={isAdded ? "Remove from shortlist" : "Add to shortlist to compare and find deals"}
             className={cn(
               "flex items-center gap-1 sm:gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full font-sans font-bold text-[9.5px] sm:text-xs",
               "transition-all duration-300 ease-out cursor-pointer shadow-lg active:scale-95 touch-manipulation backdrop-blur-md",
@@ -155,7 +165,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
                 <span className="leading-none select-none tracking-tight whitespace-nowrap">
-                  Remove from Cart
+                  Remove
                 </span>
               </>
             ) : (
@@ -174,7 +184,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
                 </svg>
                 <span className="leading-none select-none tracking-tight whitespace-nowrap">
-                  Add to Cart
+                  Shortlist
                 </span>
               </>
             )}
@@ -224,13 +234,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span className="text-xs sm:text-base font-bold font-mono text-white truncate block">
               {proteinDisplay}
             </span>
+            {servingDisplay && (
+              <span className="text-[9px] sm:text-[10px] font-mono text-[#968E85] block leading-tight truncate">
+                {servingDisplay}
+              </span>
+            )}
           </div>
         </div>
 
         {/* Footer: Cost per Gram & Net Weight */}
         <div className="mt-auto pt-2 sm:pt-2.5 border-t border-[#332D27] flex items-center justify-between gap-2 text-xs font-mono">
-          <span className="text-[10px] sm:text-xs font-bold text-[#34D399] truncate" title="Cost per gram of protein">
+          <span className="text-[10px] sm:text-xs font-bold text-[#34D399] truncate min-w-0" title="Cost per gram of protein">
             {costDisplay} <span className="font-normal text-[#968E85]">protein</span>
+            {densityDisplay && (
+              <span className="font-normal text-[#968E85]" title="Share of calories that come from protein">
+                {" "}
+                · {densityDisplay} density
+              </span>
+            )}
           </span>
           <span className="text-[10px] sm:text-xs font-bold text-[#F5F2EB] shrink-0">
             {netWeightDisplay}

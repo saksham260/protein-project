@@ -236,7 +236,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             onSelectIndex={setSelectedVariantIndex}
           />
 
-          {/* Add to Cart / Shortlist Action */}
+          {/* Add to Shortlist Action */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button
               type="button"
@@ -262,7 +262,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
                   </svg>
-                  <span>Remove from Cart</span>
+                  <span>Remove from Shortlist</span>
                 </>
               ) : (
                 <>
@@ -279,7 +279,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
                     <circle cx="19" cy="21" r="1" />
                     <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
                   </svg>
-                  <span>Add to Cart</span>
+                  <span>Add to Shortlist</span>
                 </>
               )}
             </button>

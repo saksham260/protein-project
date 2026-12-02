@@ -54,6 +54,7 @@ def best_price_metrics(variant: dict[str, Any], platform_prices: list[Optional[f
         float(variant["protein_g"]),
         float(variant["net_weight_g"]) if variant.get("net_weight_g") else None,
         float(variant["serving_size_g"]) if variant.get("serving_size_g") else None,
+        int(variant["servings_per_pack"]) if variant.get("servings_per_pack") else None,
     )
     best_cost = (
         calculate_cost_per_g_protein(best_price, protein_per_pack)

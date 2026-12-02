@@ -4,6 +4,9 @@ import { ProductVariant } from "@/types/product";
 
 /** ₹ per gram of protein at the best known price, falling back to MRP. Lower is better. */
 export function effectiveCostPerGram(v: ProductVariant): number | null {
+  // A multi-serve pack with no serving size has no trustworthy ₹/g: older stored values divided the pack
+  // price by one serving's protein. Leave it out of ranking rather than show a huge, wrong figure.
+  if (v.serving_size_g <= 0 && v.servings_per_pack !== 1) return null;
   return v.best_cost_per_g_protein ?? v.cost_per_g_protein ?? null;
 }
 
@@ -18,9 +21,15 @@ export function priceLabel(v: ProductVariant): "From" | "Price" | "MRP" {
   return v.best_price_inr < v.mrp_inr ? "From" : "Price";
 }
 
-/** Total protein in the pack. Labels give it per serving; single-serve items have serving = pack. */
-export function proteinInPack(v: ProductVariant): number {
-  return v.serving_size_g > 0 ? (v.protein_g * v.net_weight_g) / v.serving_size_g : v.protein_g;
+/**
+ * Total protein in the pack, or null when it can't be worked out. Labels give protein per serving, so a
+ * pack bigger than one serving needs its serving size. A missing serving size is only read as "the whole
+ * pack is one serving" for single-serve items (servings_per_pack of 1); otherwise one scoop's protein
+ * would be mistaken for the whole tub's and ₹/g would be wildly overstated.
+ */
+export function proteinInPack(v: ProductVariant): number | null {
+  if (v.serving_size_g > 0) return (v.protein_g * v.net_weight_g) / v.serving_size_g;
+  return v.servings_per_pack === 1 ? v.protein_g : null;
 }
 
 /** ₹ per gram of the protein a lab actually measured, rather than the amount on the label. */
