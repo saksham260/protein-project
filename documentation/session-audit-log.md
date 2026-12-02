@@ -1993,4 +1993,4 @@ This document serves as the complete, chronological audit history of all tasks, 
   6. **Tests edited, not run** (per rules): `protein-etl/tests/test_metrics.py` (two old expectations changed, one added), `protein-web/src/lib/features.test.ts` (two cases added).
 - **Not done / left for the user**: contrast tokens, reused category images, `--font-inter` naming, filter slider overlap, infinite scroll, calculator wording, peanut-butter ranking, `From/MRP` microcopy beyond the card.
 - **Verification limits**: Node.js is not installed on this machine, so no type-check, lint, build or test run was possible. Python tests not run.
-- **Git & Safety Status**: Nothing committed or pushed yet; awaiting the user's go-ahead on the diff.
+- **Git & Safety Status**: Committed as 90f2afc and pushed directly to `main` on the user's instruction (no PR, nothing built or tested first).
