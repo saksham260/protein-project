@@ -5,8 +5,11 @@ import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { ProductVariant, Product, Brand, Category, VariantRedFlag } from "@/types/product";
+import { PLATFORM_INFO } from "@/lib/constants";
 import { cn, formatPricePerGram, splitProductName, getPreferredDefaultVariantIndex } from "@/lib/utils";
-import { effectiveCostPerGram, priceLabel, sellingPrice } from "@/lib/metrics";
+import { priceLabel } from "@/lib/metrics";
+import { resolveVariantStorePrices } from "@/lib/redirect";
+import { useLocationPrices } from "@/hooks/useLocationPrices";
 
 export interface ProductCardProps {
   product: Product & {
@@ -46,10 +49,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     variant?.serving_size_label?.toLowerCase().includes("scoop") ||
     false;
 
-  // Format values
-  const price = variant ? sellingPrice(variant) : null;
+  // Format values using location-aware multi-store pricing
+  const { getForVariant, getAmazonOverride } = useLocationPrices();
+  const priceSummary = resolveVariantStorePrices(variant, getForVariant(variant?.id), {
+    brandName: brand?.name,
+    productName: product.name,
+    amazonOverride: getAmazonOverride(variant?.id),
+  });
+  const price = variant ? priceSummary.effectiveSellingPrice : null;
   const hasDiscount = Boolean(variant && price !== null && price < variant.mrp_inr);
   const priceDisplay = price != null ? price.toLocaleString("en-IN") : "—";
+  const cheapestStoreName =
+    priceSummary.hasComparison && priceSummary.cheapestOffer
+      ? PLATFORM_INFO[priceSummary.cheapestOffer.platform].name
+      : null;
   const proteinDisplay = variant?.protein_g != null
     ? `${Number(variant.protein_g.toFixed(1))}g`
     : "—";
@@ -58,7 +71,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       ? `${Number((variant.net_weight_g / 1000).toFixed(1))}kg`
       : `${variant.net_weight_g}g`
     : "—";
-  const costDisplay = variant ? formatPricePerGram(effectiveCostPerGram(variant)) : "—";
+  const costDisplay = variant ? formatPricePerGram(priceSummary.effectiveCostPerGram) : "—";
 
   const handleCartClick = () => {
     if (isAdded) {
@@ -206,7 +219,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="grid grid-cols-2 gap-1.5 sm:gap-2 py-1.5 sm:py-2 px-2 sm:px-3 rounded-xl bg-[#141210]/60 border border-[#332D27] items-center">
           <div className="min-w-0">
             <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[#968E85] block leading-tight">
-              {variant ? priceLabel(variant) : "MRP"}
+              {variant
+                ? priceSummary.lowestPrice !== null && price !== null && price < variant.mrp_inr
+                  ? "From"
+                  : priceLabel(variant)
+                : "MRP"}
             </span>
             <span className="text-xs sm:text-base font-bold font-mono text-white truncate block">
               ₹{priceDisplay}
@@ -215,6 +232,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <s className="text-[9px] sm:text-[10px] font-mono text-[#968E85] block leading-tight truncate">
                 MRP ₹{variant.mrp_inr.toLocaleString("en-IN")}
               </s>
+            )}
+            {cheapestStoreName && (
+              <span
+                suppressHydrationWarning
+                className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#10B981]/15 border border-[#10B981]/40 text-[9px] sm:text-[10px] font-mono font-bold text-[#34D399] leading-none max-w-full truncate"
+              >
+                <span className="truncate">Cheapest · {cheapestStoreName}</span>
+              </span>
             )}
           </div>
           <div className="text-right min-w-0">

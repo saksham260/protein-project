@@ -51,6 +51,24 @@ export interface RedirectLink {
 
 export type QuickCommercePlatform = "blinkit" | "zepto" | "instamart";
 
+export interface LocationPrice {
+  id: string;
+  variant_id: string;
+  platform: QuickCommercePlatform;
+  pincode: string;
+  price_inr: number | null;
+  mrp_inr?: number | null;
+  in_stock: boolean | null;
+  delivery_eta?: string | null;
+  deep_link_url?: string | null;
+  external_id?: string | null;
+  source?: string;
+  price_last_checked: string | null;
+  refresh_locked_until?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface AvailabilitySummary {
   variant_id: string;
   platform: QuickCommercePlatform;

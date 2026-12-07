@@ -1,4 +1,12 @@
-import { Platform, RedirectLink } from "@/types/product";
+import {
+  LocationPrice,
+  Platform,
+  ProductVariant,
+  QuickCommercePlatform,
+  RedirectLink,
+} from "@/types/product";
+import { PLATFORM_INFO } from "@/lib/constants";
+import { effectiveCostPerGram, proteinInPack, sellingPrice } from "@/lib/metrics";
 
 export type PriceDisplay =
   | { type: "stored"; price: number }
@@ -11,14 +19,25 @@ export interface RedirectLinkOption {
   label: string;
 }
 
-const QUICK_COMMERCE_PLATFORMS: Platform[] = ["blinkit", "zepto", "instamart"];
+/** Fixed display order across Product Detail, Cart Drawer, and Compare views. */
+export const PLATFORM_ORDER: Platform[] = ["d2c", "amazon", "blinkit", "zepto", "instamart"];
 
-/** Amazon's agreement allows its price data to be kept for 24 hours before it must be refreshed. */
-const AMAZON_PRICE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-/** Older than this, a brand-store price still shows, but can't be called the cheapest. */
-const STORE_PRICE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+const QUICK_COMMERCE_PLATFORMS: QuickCommercePlatform[] = ["blinkit", "zepto", "instamart"];
+
+/** Freshness windows used for JSON-LD structured data & live revalidation TTL checks. */
+export const AMAZON_PRICE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+export const STORE_PRICE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 const AMAZON_HOST = /(^|\.)amazon\.(in|com)$/;
+const SEARCH_URL_PATTERN = /\/s\?k=|\/s\/\?q=|\/search\?|[?&]q=|\/search\//i;
+
+export function isQuickCommercePlatform(platform: Platform): platform is QuickCommercePlatform {
+  return (QUICK_COMMERCE_PLATFORMS as Platform[]).includes(platform);
+}
+
+export function isSearchRedirectUrl(url: string): boolean {
+  return SEARCH_URL_PATTERN.test(url || "");
+}
 
 function amazonTag(): string {
   return process.env.NEXT_PUBLIC_AMAZON_AFFILIATE_TAG || "proteineng-21";
@@ -53,20 +72,23 @@ export function buildRedirectUrl(
       }
       return `https://www.amazon.in/s?k=${query}&tag=${amazonTag()}`;
     case "blinkit":
-      return `https://blinkit.com/s/?q=${query}`;
+      return ctx.directUrl && ctx.directUrl.startsWith("http")
+        ? ctx.directUrl
+        : `https://blinkit.com/s/?q=${query}`;
     case "zepto":
-      return `https://www.zeptonow.com/search?query=${query}`;
+      return ctx.directUrl && ctx.directUrl.startsWith("http")
+        ? ctx.directUrl
+        : `https://www.zeptonow.com/search?query=${query}`;
     case "instamart":
-      return `https://www.swiggy.com/instamart/search?query=${query}`;
+      return ctx.directUrl && ctx.directUrl.startsWith("http")
+        ? ctx.directUrl
+        : `https://www.swiggy.com/instamart/search?query=${query}`;
     case "d2c":
       return ctx.directUrl && ctx.directUrl.startsWith("http") ? ctx.directUrl : "#";
   }
 }
 
-export function getPriceDisplay(platform: Platform, storedPrice?: number | null): PriceDisplay {
-  if (QUICK_COMMERCE_PLATFORMS.includes(platform)) {
-    return { type: "check_local" };
-  }
+export function getPriceDisplay(_platform: Platform, storedPrice?: number | null): PriceDisplay {
   if (storedPrice !== null && storedPrice !== undefined && storedPrice > 0) {
     return { type: "stored", price: storedPrice };
   }
@@ -74,9 +96,7 @@ export function getPriceDisplay(platform: Platform, storedPrice?: number | null)
 }
 
 /**
- * Whether a stored price is recent enough to rely on (e.g. to call it the cheapest).
- * A price with no check time is of unknown age: it may be shown, but never relied on.
- * Only the price pollers set price_last_checked; uploads leave it empty.
+ * Whether a stored price was checked within the source's fresh window (used for Google SEO Offer markup).
  */
 export function isPriceFresh(
   link: Pick<RedirectLink, "platform" | "price_last_checked">,
@@ -87,4 +107,165 @@ export function isPriceFresh(
   if (Number.isNaN(checkedAt) || checkedAt > now + 60_000) return false;
   const age = now - checkedAt;
   return age <= (link.platform === "amazon" ? AMAZON_PRICE_MAX_AGE_MS : STORE_PRICE_MAX_AGE_MS);
+}
+
+export interface ResolvedStoreOffer {
+  platform: Platform;
+  platformName: string;
+  icon: string;
+  color: string;
+  url: string;
+  isSearchUrl: boolean;
+  price: number | null;
+  inStock: boolean | null;
+  deliveryEta: string | null;
+  priceLastChecked: string | null;
+  /** True ONLY when >= 2 in-stock stores have known prices and this store matches the lowest price. */
+  isCheapest: boolean;
+}
+
+export interface VariantPriceSummary {
+  offers: ResolvedStoreOffer[];
+  lowestPrice: number | null;
+  pricedInStockCount: number;
+  /** True when at least 2 in-stock stores have selling prices to compare. */
+  hasComparison: boolean;
+  /** Lowest-priced in-stock store (first in fixed PLATFORM_ORDER on ties), or null if no store is priced. */
+  cheapestOffer: ResolvedStoreOffer | null;
+  /** Lowest known store price (including location-exact quick-commerce), falling back to variant sellingPrice(). */
+  effectiveSellingPrice: number;
+  /** ₹/g protein at effectiveSellingPrice, falling back to variant effectiveCostPerGram(). */
+  effectiveCostPerGram: number | null;
+}
+
+/**
+ * Merges nationwide `redirect_links` (`d2c`, `amazon`) with viewer-pincode `location_prices`
+ * (`blinkit`, `zepto`, `instamart`) in fixed `PLATFORM_ORDER` and resolves cheapest-store state.
+ *
+ * Quick-commerce prices come exclusively from `locationPrices` (already scoped to the viewer's
+ * exact 6-digit pincode) so a shopper never sees another city's dark-store price.
+ */
+export function resolveVariantStorePrices(
+  variant: ProductVariant | undefined,
+  locationPrices: LocationPrice[] = [],
+  ctx: {
+    brandName?: string;
+    productName?: string;
+    amazonOverride?: RedirectLink | null;
+  } = {}
+): VariantPriceSummary {
+  if (!variant) {
+    return {
+      offers: [],
+      lowestPrice: null,
+      pricedInStockCount: 0,
+      hasComparison: false,
+      cheapestOffer: null,
+      effectiveSellingPrice: 0,
+      effectiveCostPerGram: null,
+    };
+  }
+
+  const rawLinks = variant.redirect_links ?? [];
+  const baseLinks = ctx.amazonOverride
+    ? rawLinks.some((l) => l.platform === "amazon")
+      ? rawLinks.map((l) => (l.platform === "amazon" ? ctx.amazonOverride! : l))
+      : [...rawLinks, ctx.amazonOverride]
+    : rawLinks;
+  const brandName = ctx.brandName ?? "";
+  const productName = ctx.productName ?? variant.variant_name;
+
+  // Determine which platforms exist for this variant (keeping fixed PLATFORM_ORDER).
+  const hasExplicitLinks = baseLinks.length > 0 || locationPrices.length > 0;
+  const platformsToInclude: Platform[] = hasExplicitLinks
+    ? PLATFORM_ORDER.filter(
+        (p) =>
+          baseLinks.some((l) => l.platform === p) ||
+          (isQuickCommercePlatform(p) && locationPrices.some((lp) => lp.platform === p))
+      )
+    : ["amazon", "blinkit", "zepto", "instamart"];
+
+  const draftOffers = platformsToInclude.map((platform) => {
+    const base = baseLinks.find((l) => l.platform === platform);
+    const loc = isQuickCommercePlatform(platform)
+      ? locationPrices.find((lp) => lp.platform === platform)
+      : undefined;
+
+    // Quick-commerce prices MUST come from the viewer's exact pincode (`locationPrices`).
+    const rawPrice = isQuickCommercePlatform(platform)
+      ? loc?.price_inr ?? null
+      : base?.platform_price_inr ?? null;
+    const price = rawPrice !== null && rawPrice > 0 ? Number(rawPrice) : null;
+
+    const inStock = isQuickCommercePlatform(platform)
+      ? loc?.in_stock ?? null
+      : base?.in_stock ?? null;
+
+    const priceLastChecked = isQuickCommercePlatform(platform)
+      ? loc?.price_last_checked ?? null
+      : base?.price_last_checked ?? null;
+
+    const deliveryEta =
+      isQuickCommercePlatform(platform) && inStock !== false && loc?.delivery_eta
+        ? loc.delivery_eta
+        : null;
+
+    const directUrl = loc?.deep_link_url || base?.url || null;
+    const url = directUrl
+      ? withAffiliateTag(directUrl)
+      : buildRedirectUrl(platform, { brandName, productName });
+
+    const info = PLATFORM_INFO[platform];
+
+    return {
+      platform,
+      platformName: platform === "d2c" && brandName ? `${brandName} Official Store` : info.name,
+      icon: info.icon,
+      color: info.color,
+      url,
+      isSearchUrl: isSearchRedirectUrl(url),
+      price,
+      inStock,
+      deliveryEta,
+      priceLastChecked,
+      isCheapest: false,
+    };
+  });
+
+  const pricedInStock = draftOffers.filter((o) => o.price !== null && o.inStock !== false);
+  const pricedInStockCount = pricedInStock.length;
+  const hasComparison = pricedInStockCount >= 2;
+  const lowestPrice =
+    pricedInStockCount > 0 ? Math.min(...pricedInStock.map((o) => o.price!)) : null;
+
+  const offers: ResolvedStoreOffer[] = draftOffers.map((offer) => ({
+    ...offer,
+    isCheapest:
+      hasComparison &&
+      lowestPrice !== null &&
+      offer.inStock !== false &&
+      offer.price === lowestPrice,
+  }));
+
+  const cheapestOffer =
+    lowestPrice !== null
+      ? offers.find((o) => o.inStock !== false && o.price === lowestPrice) ?? null
+      : null;
+
+  const resolvedSellingPrice = lowestPrice ?? sellingPrice(variant);
+  const packProtein = proteinInPack(variant);
+  const resolvedCostPerGram =
+    lowestPrice !== null && packProtein > 0
+      ? lowestPrice / packProtein
+      : effectiveCostPerGram(variant);
+
+  return {
+    offers,
+    lowestPrice,
+    pricedInStockCount,
+    hasComparison,
+    cheapestOffer,
+    effectiveSellingPrice: resolvedSellingPrice,
+    effectiveCostPerGram: resolvedCostPerGram,
+  };
 }

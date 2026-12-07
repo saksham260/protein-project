@@ -1,4 +1,5 @@
 import type { ProductVariant, ProductWithVariants } from "@/types/product";
+import type { VariantPriceSummary } from "@/lib/redirect";
 import { hasAllergenData } from "@/lib/allergens";
 import { caloriesPerGramProtein, effectiveCostPerGram, proteinInPack, sellingPrice } from "@/lib/metrics";
 import { computePer100g, formatPercentage, formatPrice, formatPricePerGram, formatWeight } from "@/lib/utils";
@@ -9,6 +10,7 @@ export interface CompareItem {
   key: string;
   product: ProductWithVariants;
   variant: ProductVariant;
+  priceSummary?: VariantPriceSummary;
 }
 
 /** Stable, readable id for one pack size. Mirrors how the uploader makes variant slugs unique. */
@@ -73,12 +75,17 @@ function redFlagsText(v: ProductVariant): string {
 }
 
 export const COMPARE_ROWS: CompareRow[] = [
-  { kind: "number", label: "Price", value: ({ variant }) => sellingPrice(variant), format: formatPrice },
+  {
+    kind: "number",
+    label: "Price",
+    value: ({ variant, priceSummary }) => priceSummary?.effectiveSellingPrice ?? sellingPrice(variant),
+    format: formatPrice,
+  },
   { kind: "number", label: "Pack size", value: ({ variant }) => variant.net_weight_g, format: formatWeight },
   {
     kind: "number",
     label: "Cost per gram of protein",
-    value: ({ variant }) => effectiveCostPerGram(variant),
+    value: ({ variant, priceSummary }) => priceSummary?.effectiveCostPerGram ?? effectiveCostPerGram(variant),
     format: formatPricePerGram,
     better: "lower",
   },

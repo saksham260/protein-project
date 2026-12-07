@@ -17,9 +17,12 @@ import { LabReportPanel } from "@/components/product/LabReportPanel";
 import { OversizedMetric } from "@/components/ui/OversizedMetric";
 import { HealthDisclaimer } from "@/components/product/HealthDisclaimer";
 import { hasAllergenData } from "@/lib/allergens";
-import { effectiveCostPerGram, priceLabel, sellingPrice } from "@/lib/metrics";
+import { PLATFORM_INFO } from "@/lib/constants";
+import { priceLabel } from "@/lib/metrics";
+import { resolveVariantStorePrices } from "@/lib/redirect";
 import { splitProductName, cn, getPreferredDefaultVariantIndex } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
+import { useLocationPrices } from "@/hooks/useLocationPrices";
 
 export interface ProductDetailProps {
   product: ProductWithVariants;
@@ -51,9 +54,21 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
   };
 
   const { baseName, packInfo } = splitProductName(product.name, activeVariant?.variant_name);
+  const { getForVariant, getAmazonOverride } = useLocationPrices();
+  const locationPrices = getForVariant(activeVariant?.id);
+  const amazonOverride = getAmazonOverride(activeVariant?.id);
+  const priceSummary = resolveVariantStorePrices(activeVariant, locationPrices, {
+    brandName: brand.name,
+    productName: product.name,
+    amazonOverride,
+  });
 
-  const price = activeVariant ? sellingPrice(activeVariant) : null;
+  const price = activeVariant ? priceSummary.effectiveSellingPrice : null;
   const hasDiscount = Boolean(activeVariant && price !== null && price < activeVariant.mrp_inr);
+  const cheapestChannelLabel =
+    priceSummary.hasComparison && priceSummary.cheapestOffer
+      ? `Cheapest on ${PLATFORM_INFO[priceSummary.cheapestOffer.platform].name}`
+      : null;
   const hasIngredientData = Boolean(activeVariant?.ingredient_list.length);
   const totalCaloriesPack = activeVariant?.calories_kcal != null
     ? Math.round(activeVariant.calories_kcal * (activeVariant.servings_per_pack || 1)).toLocaleString("en-IN")
@@ -190,12 +205,28 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
           {/* OVERSIZED CORE METRICS DISPLAY */}
           <div className="grid grid-cols-3 gap-2 sm:gap-4 p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-[#18181B] border border-[#27272A] shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
             <OversizedMetric
-              label={priceLabel(activeVariant) === "From" ? "Best Price" : priceLabel(activeVariant)}
+              label={
+                priceSummary.lowestPrice !== null && price !== null && price < activeVariant.mrp_inr
+                  ? "Best Price"
+                  : priceLabel(activeVariant) === "From"
+                  ? "Best Price"
+                  : priceLabel(activeVariant)
+              }
               prefix="₹"
               value={price != null ? price.toLocaleString("en-IN") : "—"}
               size="lg"
               accent="white"
-              subtext={hasDiscount ? `MRP ₹${activeVariant.mrp_inr.toLocaleString("en-IN")}` : priceLabel(activeVariant) === "Price" ? "Store price" : "Retail Price"}
+              subtext={
+                cheapestChannelLabel
+                  ? hasDiscount
+                    ? `${cheapestChannelLabel} · MRP ₹${activeVariant.mrp_inr.toLocaleString("en-IN")}`
+                    : cheapestChannelLabel
+                  : hasDiscount
+                  ? `MRP ₹${activeVariant.mrp_inr.toLocaleString("en-IN")}`
+                  : priceSummary.lowestPrice !== null || priceLabel(activeVariant) === "Price"
+                  ? "Store price"
+                  : "Retail Price"
+              }
               align="center"
               labelClassName="text-[#F59E0B] font-bold"
             />
@@ -225,7 +256,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
 
           {/* The site's headline numbers: what a gram of protein costs, and how lean the product is */}
           <EfficiencyMeter
-            costPerGram={effectiveCostPerGram(activeVariant)}
+            costPerGram={priceSummary.effectiveCostPerGram}
             proteinDensityPct={activeVariant.protein_density_pct}
           />
 
@@ -309,6 +340,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
           <RedirectButtons
             productId={product.id}
             redirectLinks={activeVariant?.redirect_links || []}
+            variant={activeVariant}
             brandName={brand.name}
             productName={product.name}
             variantId={activeVariant?.id}

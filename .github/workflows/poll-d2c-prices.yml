@@ -1,10 +1,9 @@
 name: Poll brand-store prices
 
 on:
-  # Scheduled runs only fire from the default branch (main). Keep this commented until the
-  # catalog is uploaded to Supabase and a manual run has been checked.
-  # schedule:
-  #   - cron: "15 */6 * * *" # every 6 hours
+  # Scheduled runs fire every 6 hours from the default branch (main).
+  schedule:
+    - cron: "15 */6 * * *" # every 6 hours
   workflow_dispatch:
     inputs:
       dry_run:

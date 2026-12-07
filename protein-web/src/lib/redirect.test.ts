@@ -1,5 +1,59 @@
 import { describe, it, expect } from "vitest";
-import { buildRedirectUrl, getPriceDisplay, isPriceFresh, withAffiliateTag } from "./redirect";
+import {
+  buildRedirectUrl,
+  getPriceDisplay,
+  isPriceFresh,
+  resolveVariantStorePrices,
+  withAffiliateTag,
+} from "./redirect";
+import type { ProductVariant } from "@/types/product";
+
+function makeVariant(overrides: Partial<ProductVariant> = {}): ProductVariant {
+  return {
+    id: "v-1",
+    product_id: "p-1",
+    variant_name: "Chocolate 1kg",
+    slug: "chocolate-1kg",
+    sku: "SKU-1",
+    barcode_ean: null,
+    mrp_inr: 2999,
+    net_weight_g: 1000,
+    serving_size_g: 33,
+    servings_per_pack: 30,
+    serving_size_label: "1 scoop",
+    calories_kcal: 120,
+    protein_g: 24,
+    total_fat_g: 1.5,
+    saturated_fat_g: 1,
+    trans_fat_g: 0,
+    cholesterol_mg: 30,
+    total_carbs_g: 3,
+    dietary_fiber_g: 0,
+    total_sugars_g: 1,
+    added_sugars_g: 0,
+    sodium_mg: 50,
+    additional_nutrients: {},
+    ingredient_list: ["Whey Protein Isolate"],
+    ingredient_deck_raw: [],
+    allergens: ["milk"],
+    dietary_tags: ["vegetarian"],
+    primary_protein_source: "Whey Protein Isolate",
+    protein_tier: "Tier 1",
+    has_added_free_form_aminos: false,
+    cost_per_g_protein: 4.12,
+    protein_density_pct: 80,
+    true_net_carbs_g: 3,
+    best_price_inr: 2499,
+    best_cost_per_g_protein: 3.44,
+    image_url: null,
+    is_active: true,
+    last_verified_at: "2026-11-01T00:00:00Z",
+    created_at: "2026-11-01T00:00:00Z",
+    updated_at: "2026-11-01T00:00:00Z",
+    redirect_links: [],
+    ...overrides,
+  };
+}
 
 describe("Suite 15: Redirect URL and Price Display", () => {
   describe("buildRedirectUrl", () => {
@@ -110,23 +164,111 @@ describe("Suite 15: Redirect URL and Price Display", () => {
   });
 
   describe("getPriceDisplay", () => {
-    it("returns stored price for Amazon when available", () => {
+    it("returns stored price when a positive price is provided for any platform", () => {
       expect(getPriceDisplay("amazon", 2499)).toEqual({ type: "stored", price: 2499 });
+      expect(getPriceDisplay("d2c", 135)).toEqual({ type: "stored", price: 135 });
+      expect(getPriceDisplay("blinkit", 99)).toEqual({ type: "stored", price: 99 });
+      expect(getPriceDisplay("zepto", 150)).toEqual({ type: "stored", price: 150 });
+      expect(getPriceDisplay("instamart", 200)).toEqual({ type: "stored", price: 200 });
     });
 
-    it("returns check_local for Amazon when price is null or zero", () => {
+    it("returns check_local when price is null or zero", () => {
       expect(getPriceDisplay("amazon", null)).toEqual({ type: "check_local" });
       expect(getPriceDisplay("amazon", 0)).toEqual({ type: "check_local" });
+      expect(getPriceDisplay("blinkit", null)).toEqual({ type: "check_local" });
+    });
+  });
+
+  describe("resolveVariantStorePrices", () => {
+    it("does not mark a single priced store as Cheapest Option", () => {
+      const variant = makeVariant({
+        redirect_links: [
+          {
+            id: "rl-1",
+            variant_id: "v-1",
+            platform: "d2c",
+            url: "https://brand.com/products/whey",
+            platform_price_inr: 2199,
+            price_last_checked: "2026-11-01T10:00:00Z",
+            in_stock: true,
+            created_at: "2026-11-01T00:00:00Z",
+          },
+          {
+            id: "rl-2",
+            variant_id: "v-1",
+            platform: "amazon",
+            url: "https://www.amazon.in/s?k=whey",
+            platform_price_inr: null,
+            price_last_checked: null,
+            created_at: "2026-11-01T00:00:00Z",
+          },
+        ],
+      });
+
+      const summary = resolveVariantStorePrices(variant, []);
+      expect(summary.pricedInStockCount).toBe(1);
+      expect(summary.hasComparison).toBe(false);
+      expect(summary.offers.every((o) => !o.isCheapest)).toBe(true);
+      expect(summary.effectiveSellingPrice).toBe(2199);
     });
 
-    it("always returns check_local for quick commerce platforms even if price is provided", () => {
-      expect(getPriceDisplay("blinkit", 99)).toEqual({ type: "check_local" });
-      expect(getPriceDisplay("zepto", 150)).toEqual({ type: "check_local" });
-      expect(getPriceDisplay("instamart", 200)).toEqual({ type: "check_local" });
-    });
+    it("marks the lowest in-stock store as Cheapest Option while keeping fixed order and showing OOS stores", () => {
+      const variant = makeVariant({
+        redirect_links: [
+          {
+            id: "rl-1",
+            variant_id: "v-1",
+            platform: "d2c",
+            url: "https://brand.com/products/whey",
+            platform_price_inr: 2299,
+            price_last_checked: "2026-10-20T10:00:00Z",
+            in_stock: true,
+            created_at: "2026-11-01T00:00:00Z",
+          },
+          {
+            id: "rl-2",
+            variant_id: "v-1",
+            platform: "amazon",
+            url: "https://www.amazon.in/dp/B07XJ8C8F5",
+            platform_price_inr: 1999,
+            price_last_checked: "2026-10-20T10:00:00Z",
+            in_stock: false,
+            created_at: "2026-11-01T00:00:00Z",
+          },
+          {
+            id: "rl-3",
+            variant_id: "v-1",
+            platform: "zepto",
+            url: "https://www.zeptonow.com/search?query=whey",
+            platform_price_inr: 1800,
+            price_last_checked: null,
+            created_at: "2026-11-01T00:00:00Z",
+          },
+        ],
+      });
 
-    it("returns stored price for D2C when available", () => {
-      expect(getPriceDisplay("d2c", 135)).toEqual({ type: "stored", price: 135 });
+      // Without viewer pincode locationPrices, zepto's un-scoped price is ignored; with locationPrices it competes:
+      const summary = resolveVariantStorePrices(variant, [
+        {
+          id: "lp-1",
+          variant_id: "v-1",
+          platform: "zepto",
+          pincode: "560034",
+          price_inr: 2099,
+          in_stock: true,
+          delivery_eta: "9 mins",
+          deep_link_url: "https://www.zeptonow.com/pn/whey/pvid/123",
+          price_last_checked: "2026-11-01T11:00:00Z",
+        },
+      ]);
+
+      expect(summary.offers.map((o) => o.platform)).toEqual(["d2c", "amazon", "zepto"]);
+      expect(summary.hasComparison).toBe(true);
+      expect(summary.lowestPrice).toBe(2099);
+      expect(summary.cheapestOffer?.platform).toBe("zepto");
+      expect(summary.cheapestOffer?.deliveryEta).toBe("9 mins");
+      expect(summary.offers.find((o) => o.platform === "amazon")?.inStock).toBe(false);
+      expect(summary.offers.find((o) => o.platform === "amazon")?.isCheapest).toBe(false);
     });
   });
 });

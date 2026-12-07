@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { NavbarSearch } from "@/components/search/NavbarSearch";
 import { CartButton } from "@/components/cart/CartButton";
 import { LoginButton } from "@/components/auth/LoginButton";
+import { LocationButton } from "@/components/location/LocationButton";
 import { useCategory } from "@/context/CategoryContext";
 import { PRIMARY_CATEGORY_TABS, SECONDARY_CATEGORIES } from "@/components/layout/CategoryBar";
 import { CATEGORIES } from "@/lib/constants";
@@ -539,8 +540,9 @@ export const Navbar: React.FC = () => {
             )}
           />
 
-          {/* User Actions: Login & Shortlist Cart */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          {/* User Actions: Location, Login & Shortlist Cart */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <LocationButton hideTextOnMobile={isMobileExpanded} />
             <LoginButton hideTextOnMobile={isMobileExpanded} />
             <CartButton hideTextOnMobile={isMobileExpanded} />
           </div>

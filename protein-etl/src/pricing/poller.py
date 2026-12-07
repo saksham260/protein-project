@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import time
 from typing import Any, Iterable, Optional, Protocol
 import httpx
 
@@ -16,7 +17,7 @@ except (ImportError, ModuleNotFoundError):
 
 ASIN_PATTERN = re.compile(r"/(?:dp|gp/product)/([A-Z0-9]{10})(?:[/?#]|$)")
 MAX_PRICE_CHANGE = 0.5  # a >50% jump between polls is more likely a wrong listing than a real price
-PRICED_PLATFORMS = ("amazon", "d2c")  # quick-commerce prices vary by area and are never shown
+PRICED_PLATFORMS = ("amazon", "d2c")  # nationwide stores; pincode-scoped quick-commerce prices live in location_prices
 
 
 class OfferSource(Protocol):
@@ -171,10 +172,24 @@ def recompute_best_prices(db: Any, variant_ids: Iterable[str]) -> int:
     return count
 
 
-def trigger_revalidate(url: str, secret: str) -> bool:
-    """Ask the website to rebuild its cached pages. Returns True on success."""
-    try:
-        response = httpx.post(url, headers={"Authorization": f"Bearer {secret}"}, timeout=15.0)
-    except httpx.HTTPError:
-        return False
-    return response.status_code == 200
+def trigger_revalidate(
+    url: str,
+    secret: str,
+    timeout: float = 90.0,
+    retries: int = 1,
+    retry_delay_s: float = 1.0,
+) -> bool:
+    """Ask the website to rebuild its cached pages (90s timeout + retry for Render free-tier cold starts)."""
+    headers = {"Authorization": f"Bearer {secret}"}
+    for attempt in range(retries + 1):
+        try:
+            response = httpx.post(url, headers=headers, timeout=timeout)
+            if response.status_code == 200:
+                return True
+            if response.status_code not in (502, 503, 504):
+                return False
+        except httpx.HTTPError:
+            pass
+        if attempt < retries and retry_delay_s > 0:
+            time.sleep(retry_delay_s)
+    return False

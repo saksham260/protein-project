@@ -1975,3 +1975,406 @@ This document serves as the complete, chronological audit history of all tasks, 
 - **Request**: Create a global CLAUDE.md with two rules: reply in short pointers, and end every reply with next steps split into "I can do" / "You need to do".
 - **Actions Taken**: Created `C:\Users\parth\.claude\CLAUDE.md` (outside the repo; applies to all projects).
 - **Git & Safety Status**: Nothing committed.
+
+
+---
+
+### Entry 77: Checked Out and Fast-Forward Pulled `main` from GitHub (2026-11-24)
+- **Timestamp**: 2026-11-24 18:27 IST
+- **Request**: User requested `"pull main from github"`.
+- **Actions Taken**:
+  - Fetched latest commits from `origin/main`.
+  - Switched local git branch from `feat/catalog-expansion-488` to `main`.
+  - Fast-forwarded local `main` from `270d48b` to `e816433` (`origin/main`).
+  - Synced changes from upstream PRs:
+    - PR #11 & #12: 488 product catalog expansion, verified images, and typography switch to Plus Jakarta Sans.
+    - PR #13: 2026-11-09 data incident repair and live D2C pricing engine.
+    - PR #14: Manual database migration workflow (`.github/workflows/apply-migration.yml`, `supabase/apply_migration.sh`).
+    - PR #15: Migration 016 NOT NULL schema fix for `price_last_checked`.
+- **Git & Safety Status**:
+  - Local `main` branch is now on `e816433` and fully in sync with `origin/main`.
+  - No unrequested commits or pushes performed (per Rule 3).
+
+---
+
+### Entry 78: Session Behavioral Rules Verification & Antigravity Instructions Sync (2026-12-04)
+- **Timestamp**: 2026-12-04 18:08 IST
+- **Request**: Confirm understanding of the four core session rules (end-to-end flow tracing, root documentation audit history log after every action item, strict scope adherence with no unapproved commits/pushes/tests, and cautious escalation by stopping and spending tokens to investigate deeply rather than acting proactively when hidden complexity or blockers arise) and ensure they are recorded in the instructions markdown file Antigravity uses.
+- **End-to-End Trace & Actions Taken**:
+  1. **Antigravity Rule Discovery Trace**:
+     - Verified via Antigravity's customization system (`agy-customizations`) and active runtime rule injection that Antigravity automatically discovers and loads root directory-based rule files [`GEMINI.md`](file:///c:/Users/Saksham/Documents/new-project/GEMINI.md) and [`AGENTS.md`](file:///c:/Users/Saksham/Documents/new-project/AGENTS.md) across the entire workspace hierarchy (alongside [`protein-web/AGENTS.md`](file:///c:/Users/Saksham/Documents/new-project/protein-web/AGENTS.md) for Next.js subdirectory rules and [`.agents/rules/session-rules.md`](file:///c:/Users/Saksham/Documents/new-project/.agents/rules/session-rules.md)).
+  2. **Rule Synchronization**:
+     - Inspected [`GEMINI.md`](file:///c:/Users/Saksham/Documents/new-project/GEMINI.md), [`AGENTS.md`](file:///c:/Users/Saksham/Documents/new-project/AGENTS.md), and [`.agents/rules/session-rules.md`](file:///c:/Users/Saksham/Documents/new-project/.agents/rules/session-rules.md), which already held Rules 1–4 from prior sessions, and updated Rule 4 in all three files to explicitly include the directive to take time, spend tokens to investigate deeply, be extra thorough, and always choose caution over proactivity.
+  3. **Audit Log Continuation**:
+     - Verified [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) is the single cumulative root documentation audit file (Entries 1–77) and appended Entry 78 for this action item.
+- **Files Modified**:
+  - [`GEMINI.md`](file:///c:/Users/Saksham/Documents/new-project/GEMINI.md)
+  - [`AGENTS.md`](file:///c:/Users/Saksham/Documents/new-project/AGENTS.md)
+  - [`.agents/rules/session-rules.md`](file:///c:/Users/Saksham/Documents/new-project/.agents/rules/session-rules.md)
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3).
+
+---
+
+### Entry 79: End-to-End Trace & Multi-Method Discovery for Displaying Multi-Store Redirect Link Prices (2026-12-04)
+- **Timestamp**: 2026-12-04 18:27 IST
+- **Request**: Explore multiple methods to display prices alongside e-commerce redirect links so users can buy from the cheapest store, and ask comprehensive clarifying questions so the final plan makes zero assumptions.
+- **End-to-End Codebase Trace Performed**:
+  1. **Database Schema (`supabase/migrations/001_schema.sql`, `005_prices_availability.sql`, `016_data_incident_repair.sql`)**:
+     - Verified `redirect_links` stores `platform` (`CHECK` restricted to `'amazon'`, `'blinkit'`, `'zepto'`, `'instamart'`, `'d2c'`), `url`, `platform_price_inr`, `price_last_checked` (nullable post-Migration 016), `external_id`, and `in_stock`.
+     - Verified `price_history` stores historical polled prices (excluding Amazon per Associates policy).
+  2. **Catalog Data Audit (`protein-web/src/data/seedCatalog.json` — 476 products, 567 variants)**:
+     - `d2c`: 567 direct URLs, 567 snapshot `platform_price_inr` values, `price_last_checked = null`.
+     - `amazon`: 552 search URLs (`/s?k=...`), 0 direct `/dp/ASIN` URLs, 0 `platform_price_inr` values.
+     - `blinkit`, `zepto`, `instamart`: 552 search URLs each, 0 prices (excluded as quick-commerce).
+     - Other marketplaces (Flipkart, Nutrabay, HealthKart, HyugaLife, Tata 1mg, etc.): 0 platform entries.
+  3. **ETL Pricing Engine & Workflows (`protein-etl/src/pricing/{poller,d2c,amazon,pages}.py`, `.github/workflows/poll-*.yml`)**:
+     - Traced `d2c.py` (Shopify `/products.json` + `pages.py` `schema.org` JSON-LD fallback) and `amazon.py` (Amazon Creators API `getItems`), `write_price()`, `recompute_best_prices()`, and `POST /api/revalidate`. Both GitHub Action cron schedules are currently commented out.
+  4. **Frontend UI & Metrics (`RedirectButtons.tsx`, `redirect.ts`, `metrics.ts`, `ProductDetail.tsx`, `ProductCard.tsx`, `CartDrawer.tsx`, `CompareClient.tsx`, `product/[slug]/page.tsx`)**:
+     - Verified `RedirectButtons.tsx` already implements `item.isCheapest` ("Cheapest Option" badge + emerald highlight), which currently never activates because `isPriceFresh(l)` requires non-null recent `price_last_checked` AND `pricesWithPlatform.length > 1` (at least 2 fresh priced stores per variant).
+     - Verified `CartDrawer.tsx` renders inline store price chips gated on `isPriceFresh(link)` while displaying `mrp_inr` in the item header, and `ProductDetail.tsx` / `ProductCard.tsx` consume `sellingPrice(v)` (`best_price_inr ?? mrp_inr`).
+- **Output Delivered to User**:
+  - Summarized what already exists vs. why multi-store comparison isn't active yet, outlined 6 distinct architectural methods (Official Feeds/APIs + JSON-LD Polling, Google Shopping / SERP Aggregator API, Affiliate Network Product Feeds, Hybrid Cache + On-Demand Stale-While-Revalidate, Quick-Commerce Location Handling, and Link/ASIN Resolution Bootstrapping), and asked 18 targeted clarifying questions across 6 categories.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (No application code modified during discovery/question phase)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3).
+
+---
+
+### Entry 80: Tailored $0 Multi-Store Pricing Architecture & Follow-Up Edge-Case Clarification (2026-12-04)
+- **Timestamp**: 2026-12-04 18:45 IST
+- **Request**: User answered the initial discovery questions:
+  - Keep current 5 platforms (`d2c`, `amazon`, `blinkit`, `zepto`, `instamart`); \$0/month budget; hosted on Render with live Supabase catalog; refresh ideally live on view or every 6h; use listed selling price; map exact flavours; divide rollout into phases; display cheapest/store prices across `ProductCard`, `RedirectButtons` (Product Detail), `CartDrawer`, and `CompareClient`; keep fixed store order; show `"last checked"` timestamp only; label single-priced stores differently from `"Cheapest Option"`; keep displaying older prices; and keep displaying out-of-stock links.
+- **End-to-End Trace Performed**:
+  1. **Catalog Flavour & Category Breakdown (`protein-web/src/data/seedCatalog.json`)**:
+     - Verified most of the 567 variants already encode exact flavour + weight in `variant_name` (leaving ~32 generic pack-size variants to pin to exact flavours), and tabulated exact category sizes (`protein-powders`: 152 products / 225 variants, `protein-bars`: 66 / 70, `savory-snacks`: 39 / 41, etc.) to structure phased batches.
+  2. **Frontend Payload & Component Trace (`api/catalog/route.ts`, `data.ts`, `ProductCard.tsx`, `AwardProductCard.tsx`, `CartDrawer.tsx`, `CompareClient.tsx`, `compare.ts`)**:
+     - Confirmed `toListProduct()` in `src/lib/data.ts` preserves `v.redirect_links` across list views and `/api/catalog`, meaning `ProductCard`, `CartDrawer`, and `CompareClient` already receive full `RedirectLink[]` data without extra DB queries.
+  3. **Render + Poller Integration Check (`protein-etl/src/pricing/poller.py`)**:
+     - Identified that `trigger_revalidate()` uses a `15.0s` HTTP timeout, which could time out if Render is on a free-tier instance that spins down (30–50s wake-up latency).
+  4. **Zero-Budget Platform Constraints**:
+     - Mapped exact \$0/mo feasibility per channel (`d2c` public feeds/JSON-LD, `amazon` official Creators API vs. local/free-tier sync before 10 affiliate sales + 24h Associates caching rule, and `blinkit`/`zepto`/`instamart` WAF/pincode constraints).
+- **Output Delivered to User**:
+  - Presented the concrete \$0/month multi-method architecture, end-to-end UI behavior across all 4 surfaces, proposed phased rollout breakdown, and 6 final targeted follow-up questions to eliminate the last remaining assumptions before implementation.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (No application code modified)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3).
+
+---
+
+### Entry 81: Deep-Dive Research & End-to-End Architecture for Live Blinkit, Zepto & Instamart Prices (2026-12-04)
+- **Timestamp**: 2026-12-04 18:50 IST
+- **Request**: User stated `"i want live prices for zepto blinkit instamart as well — how can we achieve that"`.
+- **Research & End-to-End Codebase Trace Performed**:
+  1. **Industry & Ecosystem Research**:
+     - Investigated how Indian quick-commerce price comparison platforms (*QuickCompare*, *Comparify*) and specialized Indian quick-commerce data APIs (*Mindcase* pay-per-row wallet at ~\$0.001 / ₹0.085 per row with non-expiring credits and no monthly fee; *QuickCommerceAPI* prepaid credit packs starting at ₹99 / ₹0.12–₹0.18 per call with 100 free signup credits; *FoodSpark*) resolve pincode/dark-store pricing without violating anti-bot/CAPTCHA boundaries.
+     - Evaluated zero-server-cost alternatives: Companion Chrome Extension / local founder sync relay (*BuyHatke*/*Keepa* model), crowdsourced pincode price reporting extending `005_prices_availability.sql`, and Google-indexed `schema.org/Offer` snippets for initial URL mapping.
+  2. **End-to-End Stack Impact Trace**:
+     - Traced the 4 places in the current repo that hardcode quick-commerce out of pricing: single-row `redirect_links.platform_price_inr` vs. pincode-scoped `area_code` (`LEFT(pincode, 3)` in `005_prices_availability.sql`), 552 `/s/?q=` search URLs needing direct product IDs, `PRICED_PLATFORMS = ("amazon", "d2c")` in `protein-etl/src/pricing/poller.py`, and `QUICK_COMMERCE_PLATFORMS` exclusions in `protein-web/src/lib/redirect.ts` and `RedirectButtons.tsx`.
+- **Output Delivered to User**:
+  - Detailed 5 concrete methods to achieve Blinkit, Zepto, and Instamart pricing (comparing true live pincode accuracy, exact rupee/dollar cost, maintenance, and constraints), traced the exact DB + ETL + Next.js changes required, and asked targeted questions on which quick-commerce method + pincode strategy to adopt alongside the remaining UI details.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (No application code modified)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3).
+
+---
+
+### Entry 82: Finalized End-to-End Location-Aware Multi-Store Live Pricing Blueprint (2026-12-04)
+- **Timestamp**: 2026-12-04 19:00 IST
+- **Request**: User locked in the remaining architectural decisions:
+  1. Quick-commerce pricing method: **Option 3** (Pay-per-use quick-commerce API triggered on cache miss, cached for 6h).
+  2. Location granularity: **Exact prices depending on the user's location** (exact 6-digit pincode / coordinates, not city-wide).
+  3. Price definition: **Listed selling price only**.
+  4. Amazon Creators API credentials: **None yet**; Single-priced-store badge: **Show no top label** (only show `"Cheapest Option"` when $\ge 2$ stores have prices); Render tier: **Free tier** (`https://know-your-protein.onrender.com/`).
+- **End-to-End Trace & Technical Synthesis**:
+  1. **Provider Capabilities Trace**:
+     - Verified `Mindcase` (`api.mindcase.co/v1/data/`) covers `blinkit`, `zepto`, `instamart`, **and** `amazon` (`amazon.in` — solving the missing Amazon Creators API credentials under one pay-per-row wallet), while `QuickCommerceAPI` (`api.quickcommerceapi.com/v1/`) covers `BlinkIt`, `Zepto`, and `Swiggy` Instamart with `pincode` / `lat, lon` parameters and 100 free trial credits.
+  2. **Location Hook & UI Trace (`PincodeInput.tsx`, `usePincode.ts`)**:
+     - Verified `usePincode()` already uses `useSyncExternalStore` over `localStorage` (`protein-engine-pincode`) to sync pincode changes live across all mounted components, while `<PincodeInput />` currently only mounts inside `RedirectButtons.tsx` (meaning `Navbar` / `CartDrawer` / `CompareClient` also need pincode entry so `ProductCard`, Cart, and Compare know the user's location before opening a product page).
+  3. **2-Speed Credit-Safe Caching Architecture**:
+     - Designed `location_prices` table keyed by exact `(variant_id, platform, pincode)` (6h TTL + per-key refresh lock): high-intent views (`ProductDetail`, `CartDrawer`, `CompareClient`) trigger `POST /api/prices/live` on cache miss, whereas multi-hundred-card grids (`ProductCard` on Home/Explore/Category/Search) batch-read cached `location_prices` for the user's `pincode` from Supabase in 1 query without burning 1,500+ API credits per browse page.
+  4. **Render Free-Tier Cold-Start Fix**:
+     - Flagged `poller.py`'s `trigger_revalidate()` `15.0s` timeout against `https://know-your-protein.onrender.com/api/revalidate` (needs `90.0s` + retry to survive Render Free Tier's 30–50s spin-up).
+- **Output Delivered to User**:
+  - Delivered the complete, assumption-free end-to-end architecture and 4-phase implementation plan across Supabase, Python ETL, GitHub Actions, Render env vars, and Next.js (`Navbar`, `ProductCard`, `RedirectButtons`, `CartDrawer`, `CompareClient`), plus 3 tiny UX/provider confirmations before starting Phase 1 code changes.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (No application code modified)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3).
+
+---
+
+### Entry 83: Phase 1 Implementation — Location-Exact Pricing Schema, Navbar Pincode/GPS Selector & 4-Surface Multi-Store Price Comparison UI (2026-12-04)
+- **Timestamp**: 2026-12-04 19:20 IST
+- **Request**: User approved the Navbar location pill, selected **Mindcase** as the Phase 2 API provider, and instructed `"go ahead"` on **Phase 1** (`"note- dont push anything to github until i specifically say so"`).
+- **End-to-End Implementation Performed**:
+  1. **Database Migration ([`supabase/migrations/017_location_prices.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/017_location_prices.sql)) & Types ([`protein-web/src/types/product.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/types/product.ts))**:
+     - Created `location_prices` keyed by exact 6-digit `(variant_id, platform, pincode)` for `blinkit`, `zepto`, and `instamart` with `price_inr`, `mrp_inr`, `in_stock`, `deep_link_url`, `external_id`, `source` (default `'mindcase'`), `price_last_checked`, and `refresh_locked_until`, plus lookup indexes, `updated_at` trigger, public `SELECT` RLS policy, and `service_role` write access (compatible with `supabase/apply_migration.sh`).
+     - Added `LocationPrice` TypeScript interface in `src/types/product.ts`.
+  2. **GPS-to-Pincode Reverse Geocoder & Shared Location / Price Stores**:
+     - Created [`protein-web/src/app/api/location/reverse/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/location/reverse/route.ts) to convert browser GPS `(lat, lon)` inside India into a 6-digit Indian pincode + locality using OpenStreetMap Nominatim with a BigDataCloud fallback (cached 24h, zero paid keys).
+     - Extended [`protein-web/src/hooks/usePincode.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/usePincode.ts) with optional `{ lat, lon, locality }` persistence, `clearPincode()`, and `detectLocation()`.
+     - Created [`protein-web/src/hooks/useLocationPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/useLocationPrices.ts) using a module-level `useSyncExternalStore` cache + in-flight deduplication so 400+ `ProductCard`s share a single Supabase `SELECT` per pincode (gracefully returning `{}` before Migration 017 is applied), plus `upsertLocationPricesInCache()` for Phase 2 live updates.
+  3. **Centralized Store-Price Comparison Engine ([`protein-web/src/lib/redirect.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.ts) & [`redirect.test.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.test.ts))**:
+     - Implemented `resolveVariantStorePrices()` enforcing fixed `PLATFORM_ORDER` (`d2c -> amazon -> blinkit -> zepto -> instamart`), scoping quick-commerce prices strictly to the viewer's exact `pincode`, awarding `isCheapest` **only** when $\ge 2$ in-stock stores have known prices (no top badge when only 1 store is priced), preserving older prices and out-of-stock links, and recomputing `effectiveSellingPrice` and `effectiveCostPerGram`.
+     - Updated unit test definitions in `src/lib/redirect.test.ts` to match unblocked quick-commerce prices and `resolveVariantStorePrices` rules (without running the test suite, per Rule 3).
+  4. **Navbar & Form Controls ([`LocationButton.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/location/LocationButton.tsx), [`PincodeInput.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/location/PincodeInput.tsx), [`Navbar.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/Navbar.tsx))**:
+     - Mounted `<LocationButton />` in `Navbar.tsx` Row 1 alongside Login and Cart with light-dismiss (`pointerdown` + `Escape`), 1-tap GPS auto-detect, and accessible `<PincodeInput />` (`<label htmlFor>`, `inputMode="numeric"`, `autoComplete="postal-code"`, `>=16px` mobile font-size to prevent iOS zoom, blur/submit validation).
+  5. **All 4 UI Surfaces Updated**:
+     - **Product Detail** ([`RedirectButtons.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/RedirectButtons.tsx) & [`ProductDetail.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductDetail.tsx)): Fixed store order, selling price + `checked X ago` subtitle (including older prices), `"Cheapest Option"` emerald highlight when $\ge 2$ stores are priced, no floating badge when only 1 store is priced, out-of-stock links kept visible in muted dashed styling, and top `OversizedMetric` + `EfficiencyMeter` synced to the lowest in-stock store price.
+     - **Product Cards** ([`ProductCard.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductCard.tsx)): Displays location-aware lowest selling price, updated `₹/g protein`, and an external `Cheapest · <Store>` emerald badge when $\ge 2$ in-stock stores have prices.
+     - **Cart Drawer** ([`CartDrawer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartDrawer.tsx)): Added top `<PincodeInput />` bar, updated item headers from static MRP to lowest selling price + `Cheapest · <Store>`, displayed prices on every priced store chip (highlighting cheapest and keeping OOS chips visible), and added `Lowest Known Total` in the drawer footer.
+     - **Compare Page** ([`CompareClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/compare/CompareClient.tsx) & [`compare.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/compare.ts)): Added `<PincodeInput />`, keyboard-scrollable table region (`tabIndex={0} role="region"`), location-aware `Price` and `Cost per gram of protein`, and a new **`Where to buy`** row listing clickable store offers in fixed order with `Cheapest` highlights and OOS indicators.
+  6. **Render Free-Tier Cold-Start Fix ([`protein-etl/src/pricing/poller.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/src/pricing/poller.py))**:
+     - Increased `trigger_revalidate()` timeout from `15.0s` to `90.0s` with retry support on `502`/`503`/`504`/network timeouts so 6-hourly GitHub Actions polls cleanly wake `https://know-your-protein.onrender.com/api/revalidate`.
+  7. **Static Verification**:
+     - Verified `tsc --noEmit` passes with exit code `0` across `protein-web`.
+- **Files Created / Modified**:
+  - [`supabase/migrations/017_location_prices.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/017_location_prices.sql) (Created)
+  - [`protein-web/src/app/api/location/reverse/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/location/reverse/route.ts) (Created)
+  - [`protein-web/src/hooks/useLocationPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/useLocationPrices.ts) (Created)
+  - [`protein-web/src/components/location/LocationButton.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/location/LocationButton.tsx) (Created)
+  - [`protein-web/src/types/product.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/types/product.ts) (Modified)
+  - [`protein-web/src/hooks/usePincode.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/usePincode.ts) (Modified)
+  - [`protein-web/src/lib/redirect.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.ts) (Modified)
+  - [`protein-web/src/lib/redirect.test.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.test.ts) (Modified)
+  - [`protein-web/src/components/location/PincodeInput.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/location/PincodeInput.tsx) (Modified)
+  - [`protein-web/src/components/layout/Navbar.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/Navbar.tsx) (Modified)
+  - [`protein-web/src/components/product/RedirectButtons.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/RedirectButtons.tsx) (Modified)
+  - [`protein-web/src/components/product/ProductDetail.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductDetail.tsx) (Modified)
+  - [`protein-web/src/components/product/ProductCard.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductCard.tsx) (Modified)
+  - [`protein-web/src/components/cart/CartDrawer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartDrawer.tsx) (Modified)
+  - [`protein-web/src/lib/compare.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/compare.ts) (Modified)
+  - [`protein-web/src/app/compare/CompareClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/compare/CompareClient.tsx) (Modified)
+  - [`protein-etl/src/pricing/poller.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/src/pricing/poller.py) (Modified)
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (Modified)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3 & explicit user instruction).
+
+---
+
+### Entry 84: Phase 2 Implementation — Mindcase Live Pricing Pipeline (`POST /api/prices/live`), Exact-Flavour/Pack Matcher & In-Place UI Revalidation (2026-12-07)
+- **Timestamp**: 2026-12-07 11:03 IST
+- **Request**: User requested `"proceed ( i dont have any api key give me steps to get the one needed)"` and `"continue"`.
+- **End-to-End Trace & Implementation Performed**:
+  1. **Mindcase Upstream Schema Verification (`https://mindcase.co/skills.md` & `/v1/data/{group}/{slug}`)**:
+     - Verified exact unauthenticated parameter and output column schemas for `blinkit/products` (\$0.001/row), `zepto/products` (\$0.001/row), `instamart/products` (\$0.001/row), and `amazon/products` (\$0.0015/row; +\$0.01 flat fee only in keyword mode).
+     - Identified that Mindcase's `pincode` parameter on quick-commerce endpoints depends on `city` and a finite pincode enum (`1530`/`935`/`816` pincodes), whereas `lat` and `lon` are unrestricted floating-point parameters supported across all three quick-commerce endpoints in both `url` and `search` modes.
+  2. **Server Supabase Service Client & Pincode Geocoder**:
+     - Created [`protein-web/src/lib/supabase/service.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/supabase/service.ts) (`server-only`) reading `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SERVICE_KEY`) to persist cached prices server-side while safely returning `null` if unconfigured.
+     - Created [`protein-web/src/lib/pincodeCoords.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/pincodeCoords.ts) (`server-only`) resolving any 6-digit Indian pincode into `(lat, lon)` via GPS hint -> OpenStreetMap Nominatim -> India Post (`api.postalpincode.in`) fallback with 30-day caching.
+  3. **Mindcase Client & Exact-Flavour / Pack-Size Matcher ([`protein-web/src/lib/mindcase.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/mindcase.ts))**:
+     - Implemented `runMindcaseJob()` calling `POST https://api.mindcase.co/v1/data/{agentId}/run?wait=true&wait_timeout=35` with deterministic `Idempotency-Key` headers (preventing duplicate charges on network retries) and `/v1/jobs/{id}/results` follow-up polling.
+     - Implemented `fetchQuickCommerceOffer()` and `fetchAmazonOffer()` supporting cheap 1-record `url` mode whenever a direct URL/ASIN is known, falling back to `search`/`keywords` mode (`maxResults: 5`) with strict brand, total pack weight (`<= 8%` tolerance), multi-pack count, exact flavour group matching, and MRP plausibility (`0.3x..1.35x`) checks, and returning discovered direct product URLs/ASINs so subsequent refreshes automatically switch to 1-record `url` mode.
+  4. **Live Pricing API Route ([`protein-web/src/app/api/prices/live/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/prices/live/route.ts))**:
+     - Capped batch size to 4 UUID variants per request; returns graceful `{ status: "unconfigured" }` when keys are absent.
+     - Enforces a 6-hour cache TTL (`24h` cooldown for unmatched Amazon keyword lookups), in-memory + DB `refresh_locked_until` concurrency locks, and verifies `location_prices` table availability before invoking Mindcase so credits are never spent without persistent caching.
+     - Persists quick-commerce offers to `location_prices` + `price_history`, updates nationwide `amazon` rows in `redirect_links`, recomputes `product_variants.best_price_inr` and `best_cost_per_g_protein`, and calls `revalidatePath()` on updated product slugs and `/api/catalog`.
+  5. **Client Live-Refresh Hook & 4-Surface Real-Time Broadcast**:
+     - Added `useLivePriceRefresh()` and `upsertAmazonLinksInCache()` to [`protein-web/src/hooks/useLocationPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/useLocationPrices.ts) with 15-minute client-tab deduplication and unconfigured short-circuiting.
+     - Extended `resolveVariantStorePrices()` in [`protein-web/src/lib/redirect.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.ts) with `amazonOverride` and wired live background refresh + subtle `"Checking live prices…"` indicators into [`RedirectButtons.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/RedirectButtons.tsx), [`ProductDetail.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductDetail.tsx), [`ProductCard.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductCard.tsx), [`CartDrawer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartDrawer.tsx), and [`CompareClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/compare/CompareClient.tsx).
+     - Documented `SUPABASE_SERVICE_ROLE_KEY` and `MINDCASE_API_KEY` in [`protein-web/.env.local.example`](file:///c:/Users/Saksham/Documents/new-project/protein-web/.env.local.example) and verified `tsc --noEmit` passes with exit code `0`.
+- **Files Created / Modified**:
+  - [`protein-web/src/lib/supabase/service.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/supabase/service.ts) (Created)
+  - [`protein-web/src/lib/pincodeCoords.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/pincodeCoords.ts) (Created)
+  - [`protein-web/src/lib/mindcase.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/mindcase.ts) (Created)
+  - [`protein-web/src/app/api/prices/live/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/prices/live/route.ts) (Created)
+  - [`protein-web/src/hooks/useLocationPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/useLocationPrices.ts) (Modified)
+  - [`protein-web/src/lib/redirect.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.ts) (Modified)
+  - [`protein-web/src/components/product/RedirectButtons.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/RedirectButtons.tsx) (Modified)
+  - [`protein-web/src/components/product/ProductDetail.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductDetail.tsx) (Modified)
+  - [`protein-web/src/components/product/ProductCard.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductCard.tsx) (Modified)
+  - [`protein-web/src/components/cart/CartDrawer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartDrawer.tsx) (Modified)
+  - [`protein-web/src/app/compare/CompareClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/compare/CompareClient.tsx) (Modified)
+  - [`protein-web/.env.local.example`](file:///c:/Users/Saksham/Documents/new-project/protein-web/.env.local.example) (Modified)
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (Modified)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3 & explicit user instruction).
+
+---
+
+### Entry 85: Research & Verification of Strictly ₹0 / Zero-Upfront-Cost Alternatives to Mindcase (2026-12-07)
+- **Timestamp**: 2026-12-07 11:10 IST
+- **Request**: User noted Mindcase requires a ~₹2,000 minimum wallet top-up and asked to explore genuinely free (`₹0`) methods.
+- **Research & Schema Verification Performed**:
+  1. **Apify Free Plan (\$5.00/month recurring free credits, ₹0 upfront, no credit card) + `quickcommerceapi/quickcommerce-prices` Actor**:
+     - Queried Apify's public Store & Actor Build API (`https://api.apify.com/v2/acts/quickcommerceapi~quickcommerce-prices`) to verify exact pricing and schema without assumptions.
+     - Confirmed `isPublic: true`, `pricingModel: "PAY_PER_EVENT"` (no monthly actor rental fee), charging `$0.00099` per search result row and `$0.00199` per direct item lookup, funded directly from Apify's free \$5.00/month recurring allowance (~1,200–5,000 product-store rows/month at ₹0, hard-capped at \$5 with no overage billing).
+     - Confirmed single-call support for `BlinkIt`, `Zepto`, `Swiggy` (Instamart), and `Amazon` (India) parameterized by `latitude`, `longitude`, and `pincode`—compatible as a drop-in provider alongside `mindcase.ts` in `/api/prices/live`.
+  2. **Other Zero-Cost Methods Evaluated**:
+     - **QuickCommerceAPI Direct Free Tier**: 100 free signup credits (₹0, no card), with optional micro-packs from ₹99 instead of ₹2,000.
+     - **SerpApi Free Plan**: 250 free monthly Google Shopping India (`gl=in`) searches (₹0, no card) for nationwide Amazon/D2C prices.
+     - **Companion Chrome Extension (Manifest V3 Browser Relay — ₹0 forever, unlimited)**: Either private unpacked extension for founder batch syncs or public user extension (*BuyHatke*/*Keepa* model) writing rendered dark-store prices into Supabase `location_prices`.
+     - **Built-in ₹0 Engines**: Existing 6-hourly `d2c.py` + `pages.py` poller (₹0 on GitHub Actions), crowdsourced pincode price input extending `RedirectButtons.tsx` / `availability_reports`, and official Amazon Creators API (`amazon.py`) once 10 affiliate sales unlock credentials.
+- **Output Delivered to User**:
+  - Presented the 4 verified ₹0 methods (and how they plug directly into the Phase 1 & Phase 2 `location_prices` + `/api/prices/live` architecture without throwing away any existing work) and asked which free method(s) to wire up.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (No application code modified)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3).
+
+---
+
+### Entry 86: Detailed Implementation Plan for Mindcase Revert + Apify Free Tier & Built-In ₹0 Pricing Combo (2026-12-07)
+- **Timestamp**: 2026-12-07 11:17 IST
+- **Request**: User selected the recommended ₹0 combo (Apify Free \$5/mo recurring plan running `quickcommerceapi/quickcommerce-prices` + built-in ₹0 D2C poller / crowd fallback), requested a detailed implementation plan that includes reverting the Mindcase API work, and asked for all necessary clarifying questions so zero assumptions are made.
+- **End-to-End Audit & Schema Verification Performed**:
+  1. **Complete Mindcase Footprint Audit**:
+     - Located every Mindcase reference across the repository: [`protein-web/src/lib/mindcase.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/mindcase.ts) (full file), [`protein-web/src/app/api/prices/live/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/prices/live/route.ts) (imports, `isMindcaseConfigured()` guard, and `source: "mindcase"` writes), [`supabase/migrations/017_location_prices.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/017_location_prices.sql) (`DEFAULT 'mindcase'` on line 23), [`protein-web/src/lib/pincodeCoords.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/pincodeCoords.ts) (doc comment on line 25), and [`protein-web/.env.local.example`](file:///c:/Users/Saksham/Documents/new-project/protein-web/.env.local.example) (`MINDCASE_API_KEY` on lines 20–21). Confirmed `MINDCASE_API_KEY` was not added to `protein-web/.env.local`.
+  2. **Apify Synchronous REST & Actor Output Verification**:
+     - Verified `quickcommerceapi~quickcommerce-prices` output schema (`status`, `platform` in `BlinkIt | Zepto | Swiggy | Amazon`, `productId`, `name`, `brand`, `quantity`, `price`, `mrp`, `currency`, `available`, `inventory`, `url`, `scrapedAt`) and billing rules (`status` in `no_results | not_found | error` are uncharged; `search-result` = \$0.00099; `item-lookup` = \$0.00199).
+     - Verified Apify's synchronous REST endpoint `POST https://api.apify.com/v2/acts/quickcommerceapi~quickcommerce-prices/run-sync-get-dataset-items?timeout=45&maxTotalChargeUsd=...` with `Authorization: Bearer <APIFY_API_TOKEN>`.
+- **Output Delivered to User**:
+  - Delivered a complete 5-part end-to-end implementation plan (Part 1: Mindcase Revert & Matcher Extraction; Part 2: Apify Single-Call Multi-Platform Adapter; Part 3: `/api/prices/live` Upgrade & Credit Guardrails; Part 4: Free 6h D2C Poller + Optional Crowd Price Fallback; Part 5: Env & Signup Steps) alongside 6 targeted clarifying questions before executing any code edits.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (No application code modified during planning/question phase)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3).
+
+---
+
+### Entry 87: Authored Descriptive Step-by-Step Implementation Plan for Mindcase Revert, Apify Free-Tier Live Pricing, Delivery ETAs & Removal of UI Checked Timestamps (2026-12-07)
+- **Timestamp**: 2026-12-07 11:25 IST
+- **Request**: User answered all 6 clarifying questions (`017` not run yet; no Mindcase env vars added; `6h` cache TTL; live refresh on `all` 3 views; `only apify + 6 hourly d2c poller` with existing `2 reports` stock trust rule; `show delivery time` and `remove the checked _ hours ago feature from everywhere`) and instructed: `"make the plan according to these answers and wait for further instructions(dont execute it right away), the plan should be easy to implement by a lesser model so make it descriptive as possilbe."`
+- **End-to-End Trace & Plan Authoring Performed**:
+  1. **Traced Every UI Timestamp & ETA Touchpoint Across `protein-web`**:
+     - Audited all occurrences of `formatTimeAgo`, `formatDateTime`, `checked `, and `AMAZON_PRICE_NOTE` across `protein-web/src`.
+     - Documented explicit guardrails for any implementing model: keep `price_last_checked` in the database/backend TTL checks and keep `formatTimeAgo`/`formatDateTime` in `src/lib/utils.ts` (so `src/lib/utils.test.ts` remains valid), while removing UI timestamp text from `RedirectButtons.tsx`, `CartDrawer.tsx`, and `CompareClient.tsx` and surfacing `delivery_eta` (`LocationPrice.delivery_eta` -> `ResolvedStoreOffer.deliveryEta`).
+  2. **Documented Exact Apify Actor Contract & Pitfalls**:
+     - Included complete copy-pasteable TypeScript modules for `src/lib/priceMatcher.ts` and `src/lib/apifyPrices.ts`, documenting case-sensitive platform enums (`BlinkIt`, `Zepto`, `Swiggy`, `Amazon`), mandatory `latitude`/`longitude` schema fields (including `DEFAULT_INDIA_COORDS` fallback for pincode-less Amazon lookups), `?timeout=45&maxTotalChargeUsd=0.025` per-call spending caps, and 30-minute `402`/`403` free-quota cooldown handling.
+  3. **Saved Plan Artifact & Workspace Documentation**:
+     - Created [`documentation/apify-live-pricing-plan-2026-12-07.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/apify-live-pricing-plan-2026-12-07.md) in the workspace and the corresponding user-facing review plan artifact (`apify_live_pricing_plan.md`).
+     - Halted before modifying any application code (`protein-web`, `protein-etl`, `supabase`, `.github`), awaiting explicit user instructions.
+- **Files Created / Modified**:
+  - [`documentation/apify-live-pricing-plan-2026-12-07.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/apify-live-pricing-plan-2026-12-07.md) (Created — plan document only)
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (Modified)
+- **Git & Safety Status**:
+  - No application code modified; no git commits, git pushes, or test executions performed (per Rule 3 & explicit user instruction to wait).
+
+---
+
+### Entry 88: Executed Full Mindcase Revert + Apify Free-Tier Live Pricing, Delivery ETAs, Removal of UI Checked Timestamps & 6-Hourly D2C Cron Enablement (2026-12-07)
+- **Timestamp**: 2026-12-07 11:32 IST
+- **Request**: User instructed `"start implementing the plan step by step"`.
+- **Actions Taken (Steps 1–12 Executed Sequentially)**:
+  1. **Database Migration & Types (Steps 1–2)**:
+     - Updated [`supabase/migrations/017_location_prices.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/017_location_prices.sql) in place: added `delivery_eta TEXT` and changed `source` default from `'mindcase'` to `'apify'`.
+     - Added `delivery_eta?: string | null` to `LocationPrice` in [`protein-web/src/types/product.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/types/product.ts).
+  2. **Mindcase Revert & Apify Multi-Store Client (Steps 3–4)**:
+     - Extracted provider-neutral matching helpers (`VariantMatchTarget`, `MatchedStorePrice`, `extractAsinFromUrl`, `isDirectQuickCommerceUrl`, `parseCurrencyNumber`, `extractWeightsInGrams`, `scoreCandidate`, `buildSearchQuery`) into [`protein-web/src/lib/priceMatcher.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/priceMatcher.ts).
+     - Deleted `protein-web/src/lib/mindcase.ts` and updated the JSDoc comment in [`protein-web/src/lib/pincodeCoords.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/pincodeCoords.ts).
+     - Created [`protein-web/src/lib/apifyPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/apifyPrices.ts) (`server-only`) integrating Apify's free-tier `quickcommerceapi~quickcommerce-prices` actor (`run-sync-get-dataset-items?timeout=45&maxTotalChargeUsd=0.025`, `Authorization: Bearer`, exact case-sensitive platform enums `BlinkIt | Zepto | Swiggy | Amazon`, batched `items` and `search` modes, `DEFAULT_INDIA_COORDS` fallback for pincode-less Amazon checks, `deliveryEta` parsing, and 30-minute `402`/`403` free-quota exhaustion cooldown).
+  3. **Live Prices API Route Upgrade (Step 5)**:
+     - Updated [`protein-web/src/app/api/prices/live/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/prices/live/route.ts) to batch all stale, unlocked platforms per variant into a single `fetchApifyOffersForVariant()` call (6-hour `CACHE_TTL_MS`), persisting `delivery_eta` and `source: "apify"` to `location_prices` and `price_history`, updating `redirect_links` + `product_variants.best_price_inr` for Amazon, and calling `revalidatePath()`.
+  4. **Delivery ETA Surfacing & Complete Removal of UI `"checked _ hours ago"` Text (Steps 6–9)**:
+     - Added `delivery_eta` to `.select(...)` in [`protein-web/src/hooks/useLocationPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/useLocationPrices.ts) and exposed `deliveryEta` on `ResolvedStoreOffer` in [`protein-web/src/lib/redirect.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.ts) (with updated expectation in [`protein-web/src/lib/redirect.test.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.test.ts)).
+     - Removed `formatTimeAgo`, `AMAZON_PRICE_NOTE`, and all `"checked X ago"` labels/tooltips while rendering live `deliveryEta` (`⚡ 9 mins` / `· 9 mins`) across [`RedirectButtons.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/RedirectButtons.tsx), [`CartDrawer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartDrawer.tsx), and [`CompareClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/compare/CompareClient.tsx) (keeping `formatTimeAgo` in `src/lib/utils.ts` untouched for `utils.test.ts` compatibility).
+  5. **Env Template, 6-Hourly D2C Cron & Static Verification (Steps 10–11)**:
+     - Replaced `MINDCASE_API_KEY` with `APIFY_API_TOKEN` in [`protein-web/.env.local.example`](file:///c:/Users/Saksham/Documents/new-project/protein-web/.env.local.example).
+     - Uncommented `schedule: - cron: "15 */6 * * *"` in [`.github/workflows/poll-d2c-prices.yml`](file:///c:/Users/Saksham/Documents/new-project/.github/workflows/poll-d2c-prices.yml).
+     - Verified `0` Mindcase matches across `supabase/`, `protein-web/src`, and `.env.local.example`, `0` UI `"checked"` timestamp matches across UI views, and `tsc --noEmit` exit code `0`.
+- **Files Deleted / Created / Modified**:
+  - `protein-web/src/lib/mindcase.ts` (Deleted)
+  - [`protein-web/src/lib/priceMatcher.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/priceMatcher.ts) (Created)
+  - [`protein-web/src/lib/apifyPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/apifyPrices.ts) (Created)
+  - [`supabase/migrations/017_location_prices.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/017_location_prices.sql) (Modified)
+  - [`protein-web/src/types/product.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/types/product.ts) (Modified)
+  - [`protein-web/src/lib/pincodeCoords.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/pincodeCoords.ts) (Modified)
+  - [`protein-web/src/app/api/prices/live/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/prices/live/route.ts) (Modified)
+  - [`protein-web/src/hooks/useLocationPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/useLocationPrices.ts) (Modified)
+  - [`protein-web/src/lib/redirect.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.ts) (Modified)
+  - [`protein-web/src/lib/redirect.test.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.test.ts) (Modified)
+  - [`protein-web/src/components/product/RedirectButtons.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/RedirectButtons.tsx) (Modified)
+  - [`protein-web/src/components/cart/CartDrawer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartDrawer.tsx) (Modified)
+  - [`protein-web/src/app/compare/CompareClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/compare/CompareClient.tsx) (Modified)
+  - [`protein-web/.env.local.example`](file:///c:/Users/Saksham/Documents/new-project/protein-web/.env.local.example) (Modified)
+  - [`.github/workflows/poll-d2c-prices.yml`](file:///c:/Users/Saksham/Documents/new-project/.github/workflows/poll-d2c-prices.yml) (Modified)
+  - [`documentation/apify-live-pricing-plan-2026-12-07.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/apify-live-pricing-plan-2026-12-07.md) (Modified)
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (Modified)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3 & explicit user instruction).
+
+---
+
+### Entry 89: Verified `protein-etl/.env` Requirements for Apify & D2C Live Pricing (2026-12-07)
+- **Timestamp**: 2026-12-07 11:43 IST
+- **Request**: User asked `"do i need to add any key to the env file for protein-etl?"`.
+- **End-to-End Trace Performed**:
+  - Inspected [`protein-etl/src/cli.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/src/cli.py) (`run_poll_d2c_prices`) and checked configured variable names (without reading secret values) in `protein-etl/.env`.
+  - Confirmed `APIFY_API_TOKEN` is strictly used by `protein-web` (`POST /api/prices/live`), not `protein-etl`.
+  - Confirmed `protein-etl`'s 6-hourly Brand Store (`d2c`) poller (`poll-d2c-prices`) reads public Shopify `/products.json` and `schema.org` JSON-LD with no third-party API key, requiring only `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `REVALIDATE_URL`, and `REVALIDATE_SECRET`—all four of which are already present and populated in `protein-etl/.env`.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (No application code or `.env` files modified)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3).
+
+---
+
+### Entry 90: Fixed Local `"Checking live prices…"` Hang, PostgREST `is_combo` Query Error & Search/Flavour Matching Precision (2026-12-07)
+- **Timestamp**: 2026-12-07 23:44 IST
+- **Request**: User reported `"while testing on local when i entered the pincode inside the product card to check for live prices, its just stuck on checking live prices"` with screenshot of `/product/myfitness-original-peanut-butter-smooth` at pincode `122017`.
+- **End-to-End Root-Cause Trace**:
+  1. **PostgREST `42703` Error in `POST /api/prices/live` ([`route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/prices/live/route.ts))**:
+     - `product_variants` query explicitly selected `is_combo`, which is not a column on the live Supabase `product_variants` table (`{"code":"42703","message":"column product_variants.is_combo does not exist"}`). That caused `/api/prices/live` to immediately short-circuit with `{ status: "noop" }` before calling Apify or writing to `location_prices`.
+     - **Fix**: Switched `product_variants` `.select(...)` to `*, product:products(name, slug, brand:brands(name)), redirect_links(*)` (matching `src/lib/data.ts`).
+  2. **React 19 Strict Mode Stuck `isRefreshing` Race in `useLivePriceRefresh()` ([`useLocationPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/useLocationPrices.ts))**:
+     - Effect Pass 1 stamped `recentLiveChecks` before `fetch()` completed and set local `isRefreshing = true`; Strict Mode cleanup immediately set `isMounted = false`; Effect Pass 2 saw `recentLiveChecks` already populated (`pendingIds = []`) and returned early without clearing `isRefreshing`, leaving `"Checking live prices…"` permanently stuck on screen.
+     - **Fix**: Replaced local `useState(false)` and premature `recentLiveChecks` stamping with a shared module-level `inflightLiveChecks` promise map observed via `useSyncExternalStore` (with a 60s `AbortController` safeguard) and recorded `recentLiveChecks` only after a successful `status === "ok"` response.
+  3. **Search Query Duplication & Plain/Texture/Bundle Matching ([`priceMatcher.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/priceMatcher.ts) & [`apifyPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/apifyPrices.ts))**:
+     - Verified live against Apify for `MyFitness Original Peanut Butter Smooth (1.25kg jar, 1250g)` at `122017`: `buildSearchQuery` previously emitted `"MyFitness Original Peanut Butter Smooth 1.25kg jar 1250g"` (duplicate weights + packaging word `"jar"`). Stripping duplicate weight tokens and container noise words (`"MyFitness Original Peanut Butter Smooth 1250g"`) surfaces Amazon ASIN `B07H94QV7Y` (`₹488`, cheaper than D2C `₹499`) at Rank #1.
+     - Added plain/original unflavoured guard (rejecting flavoured candidates like Chocolate when target has no flavour), `TEXTURE_GROUPS` (`Smooth`/`Creamy` vs `Crunchy`/`Crispy`), multi-product bundle rejection (`1250g + 1250g`, `1250g & 510g`, `1 Combo`), and `maxResultsPerPlatform: 5`.
+- **Files Modified**:
+  - [`protein-web/src/app/api/prices/live/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/prices/live/route.ts)
+  - [`protein-web/src/hooks/useLocationPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/useLocationPrices.ts)
+  - [`protein-web/src/lib/priceMatcher.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/priceMatcher.ts)
+  - [`protein-web/src/lib/apifyPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/apifyPrices.ts)
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test executions performed (per Rule 3).
+
+---
+
+### Entry 91: Git Branch Creation, Commit & Push to GitHub (`origin/livepricingupdate`) (2026-12-07)
+- **Timestamp**: 2026-12-07 23:53 IST
+- **Request**: Explicit user authorization to commit and push to a dedicated GitHub branch (`"push to github branch- livepricingupdate"`).
+- **Actions Executed**:
+  1. Created and checked out branch `livepricingupdate` from `main` (`e816433`).
+  2. Explicitly staged only the 29 files belonging to the workspace behavioral rules, the pincode-aware Apify live multi-store pricing + delivery ETA implementation, the 6-hourly D2C poller workflow/revalidate updates, and session documentation—strictly excluding all untracked `protein-etl/scratch/*` artifacts and gitignored `.env` / `.env.local` secret files.
+  3. Verified `git status -s` and `git diff --cached --stat` before committing.
+  4. Committed atomically and pushed upstream to `origin/livepricingupdate` (`https://github.com/saksham260/protein-project.git`).
+- **Files Staged & Pushed (29 paths)**:
+  - [`.agents/rules/session-rules.md`](file:///c:/Users/Saksham/Documents/new-project/.agents/rules/session-rules.md)
+  - [`AGENTS.md`](file:///c:/Users/Saksham/Documents/new-project/AGENTS.md)
+  - [`GEMINI.md`](file:///c:/Users/Saksham/Documents/new-project/GEMINI.md)
+  - [`.github/workflows/poll-d2c-prices.yml`](file:///c:/Users/Saksham/Documents/new-project/.github/workflows/poll-d2c-prices.yml)
+  - [`supabase/migrations/017_location_prices.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/017_location_prices.sql)
+  - [`protein-etl/src/pricing/poller.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/src/pricing/poller.py)
+  - [`protein-web/.env.local.example`](file:///c:/Users/Saksham/Documents/new-project/protein-web/.env.local.example)
+  - [`protein-web/src/app/api/location/reverse/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/location/reverse/route.ts)
+  - [`protein-web/src/app/api/prices/live/route.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/api/prices/live/route.ts)
+  - [`protein-web/src/app/compare/CompareClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/compare/CompareClient.tsx)
+  - [`protein-web/src/components/cart/CartDrawer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartDrawer.tsx)
+  - [`protein-web/src/components/layout/Navbar.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/Navbar.tsx)
+  - [`protein-web/src/components/location/LocationButton.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/location/LocationButton.tsx)
+  - [`protein-web/src/components/location/PincodeInput.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/location/PincodeInput.tsx)
+  - [`protein-web/src/components/product/ProductCard.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductCard.tsx)
+  - [`protein-web/src/components/product/ProductDetail.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductDetail.tsx)
+  - [`protein-web/src/components/product/RedirectButtons.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/RedirectButtons.tsx)
+  - [`protein-web/src/hooks/useLocationPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/useLocationPrices.ts)
+  - [`protein-web/src/hooks/usePincode.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/hooks/usePincode.ts)
+  - [`protein-web/src/lib/apifyPrices.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/apifyPrices.ts)
+  - [`protein-web/src/lib/compare.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/compare.ts)
+  - [`protein-web/src/lib/pincodeCoords.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/pincodeCoords.ts)
+  - [`protein-web/src/lib/priceMatcher.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/priceMatcher.ts)
+  - [`protein-web/src/lib/redirect.test.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.test.ts)
+  - [`protein-web/src/lib/redirect.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/redirect.ts)
+  - [`protein-web/src/lib/supabase/service.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/supabase/service.ts)
+  - [`protein-web/src/types/product.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/types/product.ts)
+  - [`documentation/apify-live-pricing-plan-2026-12-07.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/apify-live-pricing-plan-2026-12-07.md)
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - Explicitly authorized by user; `main` branch untouched; no `.env` secrets or `protein-etl/scratch/*` files staged; no test suites run (per Rule 3).

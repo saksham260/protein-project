@@ -28,4 +28,4 @@ If a requested task or issue reveals blockers, dependencies, edge cases, or comp
 - Do NOT make assumptions or implement proactive speculative workarounds.
 - Report the full context, technical implications, and trade-offs to the user.
 - Wait for user instructions before proceeding.
-- Prioritize thoroughness and caution over speed or autonomy.
+- Take your time, spend the tokens needed to investigate deeply, be extra thorough, and always choose caution over proactivity.
