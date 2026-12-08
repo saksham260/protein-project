@@ -11,13 +11,6 @@ export interface PincodeInputProps {
   onSaved?: (pincode: string) => void;
 }
 
-/**
- * Accessible 6-digit Indian pincode entry with optional 1-tap GPS auto-detect.
- * Follows modern-web-guidance `forms` & `autofill-address-form`:
- * - Explicit <label htmlFor>, type="text" + inputMode="numeric" + autoComplete="postal-code"
- * - Validates on blur (after edit) and submit; clears errors on input
- * - >=16px mobile font-size to prevent iOS auto-zoom
- */
 export const PincodeInput: React.FC<PincodeInputProps> = ({
   className,
   hideDetectButton = false,
@@ -36,13 +29,15 @@ export const PincodeInput: React.FC<PincodeInputProps> = ({
 
   if (pincode && !editing) {
     return (
-      <div className={cn("flex items-center justify-between gap-3 text-xs font-mono", className)}>
-        <span className="text-[#A1A1AA] min-w-0 truncate">
+      <div className={cn("flex items-center justify-between gap-3 text-xs font-sans", className)}>
+        <span className="text-[var(--text-secondary)] min-w-0 truncate">
           Delivering to{" "}
-          <span className="text-white font-bold">{pincode}</span>
-          {locality && <span className="text-[#968E85]"> ({locality})</span>}
+          <span className="text-[var(--text-primary)] font-mono tabular-nums font-semibold">
+            {pincode}
+          </span>
+          {locality && <span className="text-[var(--text-muted)]"> ({locality})</span>}
         </span>
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -51,7 +46,7 @@ export const PincodeInput: React.FC<PincodeInputProps> = ({
               setTouched(false);
               setEditing(true);
             }}
-            className="text-[#34D399] hover:text-white transition-colors cursor-pointer"
+            className="font-semibold text-[var(--accent-primary)] hover:underline transition-colors cursor-pointer"
           >
             Change
           </button>
@@ -62,7 +57,7 @@ export const PincodeInput: React.FC<PincodeInputProps> = ({
               setDraft("");
               setErrorMsg(null);
             }}
-            className="text-zinc-500 hover:text-red-400 transition-colors cursor-pointer"
+            className="font-medium text-[var(--text-muted)] hover:text-[var(--danger-text)] transition-colors cursor-pointer"
           >
             Clear
           </button>
@@ -96,7 +91,7 @@ export const PincodeInput: React.FC<PincodeInputProps> = ({
   return (
     <form
       noValidate
-      className={cn("flex flex-col gap-1.5", className)}
+      className={cn("flex flex-col gap-1.5 font-sans", className)}
       onSubmit={(e) => {
         e.preventDefault();
         const err = validateValue(draft);
@@ -115,15 +110,15 @@ export const PincodeInput: React.FC<PincodeInputProps> = ({
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={inputId} className="text-[11px] font-mono text-[#A1A1AA] font-medium">
-          Delivery pincode <span className="text-zinc-500">(6 digits)</span>
+        <label htmlFor={inputId} className="text-xs text-[var(--text-secondary)] font-medium">
+          Delivery pincode <span className="text-[var(--text-muted)]">(6 digits)</span>
         </label>
         {!hideDetectButton && (
           <button
             type="button"
             onClick={() => void handleDetect()}
             disabled={isDetecting}
-            className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-[#34D399] hover:text-white disabled:opacity-60 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline disabled:opacity-60 transition-colors cursor-pointer"
           >
             <svg
               width="12"
@@ -131,7 +126,7 @@ export const PincodeInput: React.FC<PincodeInputProps> = ({
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.3"
+              strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -176,15 +171,17 @@ export const PincodeInput: React.FC<PincodeInputProps> = ({
           }}
           placeholder="e.g. 560034"
           className={cn(
-            "w-full min-w-0 px-3 py-2 min-h-[40px] rounded-xl bg-[#27272A] border text-base sm:text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]",
-            errorMsg ? "border-red-500/80" : "border-[#3F3F46] focus:border-[#10B981]"
+            "w-full min-w-0 px-3 py-2 min-h-[38px] rounded-xl bg-[var(--bg-surface)] border text-base sm:text-xs font-mono tabular-nums text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-faint)] transition-colors",
+            errorMsg
+              ? "border-[var(--danger-text)]"
+              : "border-[var(--border-hairline)] focus:border-[var(--accent-primary)]"
           )}
         />
         <button
           type="submit"
-          className="px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-mono font-bold bg-[#10B981] hover:bg-[#34D399] text-black transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
+          className="px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-sans font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-on-primary)] transition-colors cursor-pointer shrink-0"
         >
-          Save pincode
+          Save
         </button>
         {editing && (
           <button
@@ -193,7 +190,7 @@ export const PincodeInput: React.FC<PincodeInputProps> = ({
               setEditing(false);
               setErrorMsg(null);
             }}
-            className="px-2.5 py-2 min-h-[40px] rounded-xl text-xs font-mono text-zinc-400 hover:text-white transition-colors cursor-pointer shrink-0"
+            className="px-2.5 py-2 min-h-[38px] rounded-xl text-xs font-sans font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
           >
             Cancel
           </button>
@@ -202,10 +199,10 @@ export const PincodeInput: React.FC<PincodeInputProps> = ({
 
       <div id={helpId} role="status" aria-live="polite" className="min-h-[0.25rem]">
         {errorMsg ? (
-          <p className="text-[11px] font-mono text-red-400">{errorMsg}</p>
+          <p className="text-[11px] font-sans text-[var(--danger-text)]">{errorMsg}</p>
         ) : (
-          <p className="text-[11px] font-mono text-zinc-500">
-            Shows exact Blinkit, Zepto &amp; Instamart dark-store prices for your area.
+          <p className="text-[11px] font-sans text-[var(--text-muted)]">
+            Shows live Blinkit, Zepto &amp; Instamart prices and delivery ETAs for your area.
           </p>
         )}
       </div>

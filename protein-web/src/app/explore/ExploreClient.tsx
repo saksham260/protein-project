@@ -65,46 +65,44 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
     (filters.nearMe ? 1 : 0) +
     METRIC_RANGES.filter((r) => filters[r.key] !== undefined).length;
 
-  // The first batch is only right for the default view; anything else waits for the full catalog.
-  const isDefaultView = activeFiltersCount === 0 && !filters.searchQuery && filters.sortBy === "featured";
+  const isDefaultView =
+    activeFiltersCount === 0 && !filters.searchQuery && filters.sortBy === "featured";
 
   return (
-    <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 flex flex-col gap-10">
-      {/* Top Header with High Negative Space */}
-      <div className="flex flex-col gap-4 border-b border-[#27272A] pb-8">
-        <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-[#10B981] uppercase font-bold">
+    <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-8 font-sans">
+      {/* Header */}
+      <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-6">
+        <div className="flex items-center gap-2 text-xs tracking-wider text-[var(--accent-primary)] uppercase font-semibold">
           <span>Discovery Engine</span>
-          <span className="text-[#A1A1AA]">/</span>
+          <span className="text-[var(--text-muted)]">/</span>
           <span>Label-Based Comparison</span>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight">
+            <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[var(--text-primary)] tracking-tight">
               {activeCategory ? activeCategory.name : "All Protein Products"}
             </h1>
-            <p className="text-sm sm:text-base text-[#A1A1AA] mt-2 leading-relaxed">
+            <p className="text-sm text-[var(--text-secondary)] mt-1.5 leading-relaxed">
               {activeCategory
                 ? activeCategory.description
-                : "Compare by cost per gram, protein density and label red flags. Data comes from product labels and brand listings."}
+                : "Compare by true ₹/g protein cost, protein density, and label red flags. Data comes from product labels and live store listings."}
             </p>
           </div>
 
-          {/* Desktop Summary & Sort / Mobile Filter Toggle */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <div className="hidden sm:block">
               <SortDropdown currentSort={filters.sortBy} onSortChange={setSortBy} />
             </div>
 
-            {/* Mobile Filter Button */}
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#18181B] border border-[#27272A] text-xs font-mono text-white select-none shadow-[0_4px_16px_rgba(0,0,0,0.4)]"
+              className="lg:hidden flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-primary)] select-none shadow-[var(--shadow-soft-sm)] cursor-pointer"
             >
               <span>⚙️ Filters</span>
               {activeFiltersCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-[#10B981] text-[#0A0A0B] text-[10px] font-bold">
+                <span className="px-1.5 py-0.5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-mono tabular-nums text-[10px] font-bold">
                   {activeFiltersCount}
                 </span>
               )}
@@ -112,16 +110,14 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
           </div>
         </div>
 
-        {/* Mobile Sort Dropdown */}
-        <div className="sm:hidden pt-2">
+        <div className="sm:hidden pt-1">
           <SortDropdown currentSort={filters.sortBy} onSortChange={setSortBy} />
         </div>
       </div>
 
       {/* Main Grid & Sidebar Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start min-h-[85vh]">
-        {/* Sticky Desktop Left Sidebar */}
-        <aside className="hidden lg:block lg:col-span-3 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1.5 custom-scrollbar overscroll-contain">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start min-h-[80vh]">
+        <aside className="hidden lg:block lg:col-span-3 sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1 custom-scrollbar overscroll-contain">
           <FilterPanel
             filters={filters}
             onCategoryChange={setCategory}
@@ -135,16 +131,21 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
           />
         </aside>
 
-        {/* Product Results Column */}
-        <div className="lg:col-span-9 flex flex-col gap-8 min-h-[75vh]">
+        <div className="lg:col-span-9 flex flex-col gap-6 min-h-[75vh]">
           {/* Results Status Bar */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#A1A1AA]">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">
                 Catalog
               </span>
-              <span className="text-xs font-mono font-bold text-[#E4E4E7] px-2.5 py-0.5 rounded-full bg-[#18181B] border border-[#27272A]">
-                {loading ? "Loading..." : `${products.length} Products`}
+              <span className="text-xs font-semibold text-[var(--text-primary)] px-2.5 py-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)]">
+                {loading ? (
+                  "Loading…"
+                ) : (
+                  <>
+                    <span className="font-mono tabular-nums">{products.length}</span> Products
+                  </>
+                )}
               </span>
             </div>
 
@@ -152,7 +153,7 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-xs font-mono text-[#A1A1AA] hover:text-[#34D399] transition-colors cursor-pointer"
+                className="text-xs font-semibold text-[var(--accent-primary)] hover:underline transition-colors cursor-pointer"
               >
                 Reset All Filters
               </button>
@@ -166,7 +167,7 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
                 <button
                   type="button"
                   onClick={() => setCategory(undefined)}
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#10B981]/15 text-[#34D399] border border-[#10B981]/30 hover:bg-[#10B981]/25 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-primary)] border border-[var(--accent-border)] cursor-pointer"
                 >
                   <span>Category: {activeCategory?.name || filters.categorySlug}</span>
                   <span>×</span>
@@ -177,9 +178,20 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
                 <button
                   type="button"
                   onClick={() => setZeroFlagsOnly(false)}
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#10B981] text-[#0A0A0B] font-bold shadow-[0_0_12px_rgba(16,185,129,0.25)] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] cursor-pointer"
                 >
                   <span>Zero Red Flags</span>
+                  <span>×</span>
+                </button>
+              )}
+
+              {filters.nearMe && (
+                <button
+                  type="button"
+                  onClick={() => setNearMe(false)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-primary)] border border-[var(--accent-border)] cursor-pointer"
+                >
+                  <span>10-Min Delivery Near Me</span>
                   <span>×</span>
                 </button>
               )}
@@ -189,7 +201,7 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
                   key={tier}
                   type="button"
                   onClick={() => toggleTier(tier)}
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#18181B] text-[#E4E4E7] border border-[#27272A] hover:border-[#3F3F46] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] cursor-pointer"
                 >
                   <span>{tier}</span>
                   <span>×</span>
@@ -201,7 +213,7 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
                   key={tag}
                   type="button"
                   onClick={() => toggleTag(tag)}
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#18181B] text-[#E4E4E7] border border-[#27272A] hover:border-[#3F3F46] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] cursor-pointer"
                 >
                   <span>{tag}</span>
                   <span>×</span>
@@ -213,7 +225,7 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
                   key={allergen}
                   type="button"
                   onClick={() => toggleAllergen(allergen)}
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#EF4444]/15 text-[#F87171] border border-[#EF4444]/30 hover:bg-[#EF4444]/25 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--danger-bg)] text-[var(--danger-text)] border border-[var(--danger-border)] cursor-pointer"
                 >
                   <span>No {allergen}</span>
                   <span>×</span>
@@ -228,11 +240,14 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
                     key={range.key}
                     type="button"
                     onClick={() => setMetricRange(range.key, undefined)}
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#10B981]/15 text-[#34D399] border border-[#10B981]/30 hover:bg-[#10B981]/25 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-primary)] border border-[var(--accent-border)] cursor-pointer"
                   >
                     <span>
-                      {range.label}: {range.bound === "max" ? "≤" : "≥"} {val}
-                      {range.unit === "%" ? "%" : ` ${range.unit}`}
+                      {range.label}:{" "}
+                      <span className="font-mono tabular-nums">
+                        {range.bound === "max" ? "≤" : "≥"} {val}
+                        {range.unit === "%" ? "%" : ` ${range.unit}`}
+                      </span>
                     </span>
                     <span>×</span>
                   </button>
@@ -241,43 +256,43 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
             </div>
           )}
 
-          {/* Clean CSS Grid for Products with High Negative Space */}
           {loadFailed && (
-            <p role="alert" className="text-xs font-mono text-[#F87171]">
+            <p role="alert" className="text-xs text-[var(--danger-text)]">
               Couldn&apos;t load the full catalog. Please refresh the page.
             </p>
           )}
 
           {loading && !isDefaultView ? (
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="h-[320px] sm:h-[460px] rounded-2xl sm:rounded-3xl bg-[#18181B] border border-[#27272A] shadow-[0_12px_40px_rgba(0,0,0,0.5)] skeleton-shimmer"
+                  className="h-[340px] sm:h-[400px] rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] skeleton-shimmer"
                 />
               ))}
             </div>
           ) : products.length === 0 && !loadFailed ? (
-            /* Empty State */
-            <div className="flex flex-col items-center justify-center p-10 sm:p-16 text-center rounded-3xl bg-[#18181B] border border-[#27272A] shadow-[0_12px_40px_rgba(0,0,0,0.5)] gap-5">
-              <span className="text-5xl">🔍</span>
-              <h3 className="text-xl font-bold text-white tracking-tight">
+            <div className="flex flex-col items-center justify-center p-10 sm:p-14 text-center rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)] gap-4">
+              <span className="text-4xl" aria-hidden="true">
+                🔍
+              </span>
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight">
                 No matching formulations found
               </h3>
-              <p className="text-sm text-[#A1A1AA] max-w-md leading-relaxed">
-                Try loosening your allergen exclusions or tier filters to see more products.
+              <p className="text-sm text-[var(--text-secondary)] max-w-md leading-relaxed">
+                Try loosening your allergen exclusions, metric sliders, or tier filters to see more
+                products.
               </p>
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-2 px-6 py-2.5 rounded-full bg-[#10B981] hover:bg-[#34D399] text-[#0A0A0B] font-mono font-bold text-xs shadow-[0_0_20px_rgba(16,185,129,0.25)] transition-all cursor-pointer"
+                className="mt-1 px-5 py-2.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-on-primary)] font-semibold text-xs transition-colors cursor-pointer"
               >
                 Reset All Filters
               </button>
             </div>
           ) : (
-            /* High-Space Product Grid */
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6 items-stretch animate-fade-in">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5 items-stretch animate-fade-in">
               {products.map((prod) => (
                 <ProductCard key={prod.id} product={prod} />
               ))}
@@ -286,23 +301,20 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
         </div>
       </div>
 
-      {/* Sticky Bottom Mobile Filter Drawer (Apple-like bottom sheet) */}
+      {/* Mobile Bottom Filter Drawer */}
       {mobileFilterOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-[#0A0A0B]/85 backdrop-blur-sm lg:hidden animate-fade-in">
-          <div
-            className="w-full max-h-[85vh] bg-[#18181B] rounded-t-3xl border-t border-[#27272A] p-6 overflow-y-auto flex flex-col gap-5 shadow-[0_-20px_60px_rgba(0,0,0,0.9)] animate-slide-up"
-          >
-            {/* Sheet Handle & Header */}
+        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-slate-950/60 backdrop-blur-xs lg:hidden animate-fade-in">
+          <div className="w-full max-h-[85vh] bg-[var(--bg-surface)] rounded-t-3xl border-t border-[var(--border-hairline)] p-5 overflow-y-auto flex flex-col gap-5 shadow-[var(--shadow-soft-xl)] animate-slide-up">
             <div className="flex flex-col items-center gap-3">
-              <div className="w-12 h-1.5 rounded-full bg-[#27272A]" />
-              <div className="w-full flex items-center justify-between pb-3 border-b border-[#27272A]">
-                <span className="font-mono text-sm uppercase tracking-widest text-white font-bold">
-                  Faceted Filters
+              <div className="w-12 h-1.5 rounded-full bg-[var(--border-strong)]" />
+              <div className="w-full flex items-center justify-between pb-3 border-b border-[var(--border-hairline)]">
+                <span className="font-heading text-sm font-bold text-[var(--text-primary)]">
+                  Filters
                 </span>
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(false)}
-                  className="w-8 h-8 rounded-full bg-[#27272A] flex items-center justify-center text-[#A1A1AA] hover:text-white text-sm"
+                  className="w-8 h-8 rounded-full bg-[var(--bg-surface-subtle)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm cursor-pointer"
                   aria-label="Close filters"
                 >
                   ✕
@@ -320,19 +332,19 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
               onToggleTag={toggleTag}
               onToggleAllergen={toggleAllergen}
               onSetZeroFlagsOnly={setZeroFlagsOnly}
-            onSetMetricRange={setMetricRange}
-            onSetNearMe={setNearMe}
+              onSetMetricRange={setMetricRange}
+              onSetNearMe={setNearMe}
               onClearFilters={clearFilters}
               className="border-0 p-0 bg-transparent shadow-none"
             />
 
-            <div className="sticky bottom-0 pt-4 bg-[#18181B] border-t border-[#27272A]">
+            <div className="sticky bottom-0 pt-3 bg-[var(--bg-surface)] border-t border-[var(--border-hairline)]">
               <button
                 type="button"
-                className="w-full py-3.5 rounded-2xl bg-[#10B981] hover:bg-[#34D399] text-[#0A0A0B] font-mono font-bold text-sm shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-on-primary)] font-semibold text-sm transition-colors cursor-pointer"
                 onClick={() => setMobileFilterOpen(false)}
               >
-                View {products.length} Products
+                View <span className="font-mono tabular-nums">{products.length}</span> Products
               </button>
             </div>
           </div>

@@ -26,18 +26,22 @@ export const Card: React.FC<CardProps> = ({
   };
 
   const baseStyles = cn(
-    "relative overflow-hidden rounded-2xl border transition-all duration-300",
-    "bg-[rgba(18,18,26,0.7)] backdrop-blur-xl border-[rgba(255,255,255,0.08)]",
+    "relative overflow-hidden rounded-2xl border transition-all duration-200",
+    "bg-[var(--bg-surface)] border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)]",
     paddingStyles[padding],
     hoverEffect &&
-      "hover:border-[rgba(255,255,255,0.18)] hover:bg-[rgba(26,26,38,0.85)] hover:-translate-y-1 hover:shadow-xl hover:shadow-[rgba(0,0,0,0.5)] cursor-pointer",
-    glow && "border-[rgba(0,212,170,0.3)] shadow-[0_0_20px_rgba(0,212,170,0.12)]",
+      "hover:border-[var(--border-strong)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft-lg)] cursor-pointer",
+    glow && "border-[var(--accent-border)] ring-1 ring-[var(--accent-border)]",
     className
   );
 
   if (href) {
     return (
-      <Link href={href} className={baseStyles} style={{ textDecoration: "none", display: "block" }}>
+      <Link
+        href={href}
+        className={baseStyles}
+        style={{ textDecoration: "none", display: "block" }}
+      >
         {children}
       </Link>
     );

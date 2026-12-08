@@ -10,14 +10,8 @@ export interface LocationButtonProps {
   hideTextOnMobile?: boolean;
 }
 
-/**
- * Compact top-navbar location button & light-dismiss popover so shoppers can set their
- * exact 6-digit pincode (or 1-tap GPS location) from any page and immediately see local
- * quick-commerce prices on ProductCards, Cart, Compare, and Product Detail.
- */
 export const LocationButton: React.FC<LocationButtonProps> = ({
   className,
-  hideTextOnMobile = false,
 }) => {
   const { pincode, locality, detectLocation } = usePincode();
   const [open, setOpen] = useState(false);
@@ -72,15 +66,12 @@ export const LocationButton: React.FC<LocationButtonProps> = ({
         }}
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={pincode ? `Delivery pincode ${pincode}. Click to change` : "Set delivery pincode"}
+        aria-label={pincode ? `Delivery pincode ${pincode}. Click to view or change` : "Set delivery pincode"}
         className={cn(
-          "group relative flex items-center gap-1.5 sm:gap-2 min-h-[36px] sm:min-h-[34px] rounded-xl text-xs sm:text-sm font-sans font-bold tracking-tight whitespace-nowrap cursor-pointer shrink-0 border select-none touch-manipulation",
-          hideTextOnMobile ? "max-md:px-2.5 px-3 sm:px-3.5" : "px-2.5 sm:px-3.5",
+          "group relative flex items-center justify-center md:gap-1.5 w-8 h-8 md:w-auto md:h-9 px-0 md:px-3 rounded-lg md:rounded-xl text-xs md:text-sm font-sans font-semibold tracking-tight whitespace-nowrap cursor-pointer shrink-0 border select-none touch-manipulation transition-colors after:content-[''] after:absolute after:-inset-0.5 md:after:hidden",
           pincode
-            ? "bg-[#1C1916]/90 text-[#F5F2EB] border-[#10B981]/45"
-            : "bg-[#1C1916]/85 text-[#968E85] border-[#332D27]",
-          "md:hover:bg-[#26221E] md:hover:text-[#F5F2EB] md:hover:border-[#D97706]/50 md:hover:shadow-[0_0_16px_rgba(217,119,6,0.18),0_2px_8px_rgba(0,0,0,0.4)]",
-          "active:scale-[0.98] transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]",
+            ? "bg-[var(--accent-tint)] text-[var(--text-primary)] border-[var(--accent-border)] hover:border-[var(--accent-primary)]"
+            : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] hover:border-[var(--border-strong)]",
           className
         )}
       >
@@ -90,31 +81,36 @@ export const LocationButton: React.FC<LocationButtonProps> = ({
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.2"
+          strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
           className={cn(
-            "transition-colors duration-300 shrink-0",
-            pincode ? "text-[#34D399]" : "text-[#968E85] md:group-hover:text-[#D97706]"
+            "transition-colors shrink-0",
+            pincode
+              ? "text-[var(--accent-primary)]"
+              : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
           )}
         >
           <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
           <circle cx="12" cy="10" r="3" />
         </svg>
+
+        {/* Desktop only: inline pincode/Location label; Mobile stays a clean icon button until clicked */}
         <span
           className={cn(
-            "tracking-tight transition-colors duration-300",
-            pincode ? "font-mono text-xs font-bold" : "font-bold",
-            hideTextOnMobile ? "max-md:hidden" : "inline"
+            "hidden md:inline tracking-tight",
+            pincode ? "font-mono tabular-nums text-xs font-semibold" : "font-sans font-semibold"
           )}
         >
           {pincode ? pincode : "Location"}
         </span>
-        {pincode && hideTextOnMobile && (
+
+        {/* Mobile active indicator dot when a pincode is saved */}
+        {pincode && (
           <span
             aria-hidden="true"
-            className="md:hidden w-1.5 h-1.5 rounded-full bg-[#34D399]"
+            className="md:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--accent-primary)] ring-2 ring-[var(--bg-surface)]"
           />
         )}
       </button>
@@ -122,17 +118,23 @@ export const LocationButton: React.FC<LocationButtonProps> = ({
       {open && (
         <div
           id={panelId}
-          className="absolute top-full right-0 mt-2 z-50 w-[300px] sm:w-[320px] max-w-[calc(100vw-24px)] p-3.5 rounded-2xl bg-[#181614]/98 border border-[#332D27] shadow-[0_16px_40px_rgba(0,0,0,0.85)] backdrop-blur-xl flex flex-col gap-3 font-sans"
+          className="max-md:fixed max-md:left-3 max-md:right-3 max-md:top-14 md:absolute md:top-full md:right-0 md:left-auto md:mt-2 z-50 md:w-[320px] p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] flex flex-col gap-3 font-sans"
         >
-          <div className="flex items-center justify-between border-b border-[#332D27]/80 pb-2">
-            <div className="flex flex-col">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#F59E0B] font-bold">
+          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-2">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Delivery Location
               </span>
-              {pincode && locality && (
-                <span className="text-[11px] font-mono text-[#968E85] truncate max-w-[220px]">
-                  {locality} · {pincode}
+              {pincode ? (
+                <span className="text-xs text-[var(--text-secondary)] truncate max-w-[240px]">
+                  Current pincode:{" "}
+                  <span className="font-mono tabular-nums font-bold text-[var(--accent-primary)]">
+                    {pincode}
+                  </span>
+                  {locality ? ` · ${locality}` : ""}
                 </span>
+              ) : (
+                <span className="text-xs text-[var(--text-muted)]">No pincode set yet</span>
               )}
             </div>
             <button
@@ -142,7 +144,7 @@ export const LocationButton: React.FC<LocationButtonProps> = ({
                 triggerRef.current?.focus();
               }}
               aria-label="Close location menu"
-              className="w-6 h-6 rounded-lg bg-[#26221E] hover:bg-[#332D27] text-[#968E85] hover:text-[#F5F2EB] flex items-center justify-center text-xs transition-colors cursor-pointer"
+              className="w-6 h-6 rounded-lg bg-[var(--bg-surface-subtle)] hover:bg-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center text-xs transition-colors cursor-pointer"
             >
               ✕
             </button>
@@ -152,7 +154,7 @@ export const LocationButton: React.FC<LocationButtonProps> = ({
             type="button"
             onClick={() => void handleGpsClick()}
             disabled={isDetecting}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#26221E] hover:bg-[#332D27] border border-[#332D27] hover:border-[#34D399]/50 text-xs font-mono font-bold text-[#34D399] disabled:opacity-60 transition-all cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[var(--accent-tint)] hover:bg-[var(--accent-primary)] border border-[var(--accent-border)] text-xs font-sans font-semibold text-[var(--accent-primary)] hover:text-[var(--accent-on-primary)] disabled:opacity-60 transition-colors cursor-pointer"
           >
             <svg
               width="14"
@@ -160,7 +162,7 @@ export const LocationButton: React.FC<LocationButtonProps> = ({
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.3"
+              strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -172,7 +174,7 @@ export const LocationButton: React.FC<LocationButtonProps> = ({
           </button>
 
           {detectError && (
-            <p role="alert" className="text-[11px] font-mono text-red-400 leading-snug">
+            <p role="alert" className="text-xs font-sans text-[var(--danger-text)] leading-snug">
               {detectError}
             </p>
           )}

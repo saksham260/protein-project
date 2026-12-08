@@ -26,7 +26,7 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const baseStyles =
-    "inline-flex items-center font-medium rounded-full border select-none transition-colors whitespace-nowrap";
+    "inline-flex items-center font-sans font-medium rounded-full border select-none transition-colors whitespace-nowrap";
 
   const sizeStyles: Record<string, string> = {
     sm: "text-[11px] px-2.5 py-0.5 gap-1.5 leading-normal",
@@ -35,44 +35,54 @@ export const Badge: React.FC<BadgeProps> = ({
 
   const variantStyles: Record<string, { className: string; dotColor?: string }> = {
     default: {
-      className: "bg-[rgba(255,255,255,0.06)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
+      className:
+        "bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] border-[var(--border-hairline)]",
       dotColor: "var(--text-muted)",
     },
     success: {
-      className: "bg-[rgba(0,212,170,0.12)] text-[#00d4aa] border-[rgba(0,212,170,0.3)]",
-      dotColor: "#00d4aa",
+      className:
+        "bg-[var(--accent-tint)] text-[var(--accent-primary)] border-[var(--accent-border)] font-semibold",
+      dotColor: "var(--accent-primary)",
     },
     clean: {
-      className: "bg-[rgba(0,212,170,0.15)] text-[#00e6b8] border-[rgba(0,212,170,0.4)] font-semibold shadow-sm",
-      dotColor: "#00e6b8",
+      className:
+        "bg-[var(--accent-tint)] text-[var(--accent-primary)] border-[var(--accent-border)] font-semibold",
+      dotColor: "var(--accent-primary)",
     },
     warning: {
-      className: "bg-[rgba(245,158,11,0.12)] text-[#fbbf24] border-[rgba(245,158,11,0.3)]",
-      dotColor: "#fbbf24",
+      className:
+        "bg-[var(--warning-bg)] text-[var(--warning-text)] border-[var(--warning-border)] font-semibold",
+      dotColor: "var(--warning-text)",
     },
     danger: {
-      className: "bg-[rgba(239,68,68,0.12)] text-[#f87171] border-[rgba(239,68,68,0.3)]",
-      dotColor: "#f87171",
+      className:
+        "bg-[var(--danger-bg)] text-[var(--danger-text)] border-[var(--danger-border)] font-semibold",
+      dotColor: "var(--danger-text)",
     },
     info: {
-      className: "bg-[rgba(56,189,248,0.12)] text-[#38bdf8] border-[rgba(56,189,248,0.3)]",
-      dotColor: "#38bdf8",
+      className:
+        "bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border-[var(--border-hairline)]",
+      dotColor: "var(--text-secondary)",
     },
     tier1: {
-      className: "bg-[rgba(0,212,170,0.15)] text-[#00d4aa] border-[rgba(0,212,170,0.35)] font-semibold",
-      dotColor: "#00d4aa",
+      className:
+        "bg-[var(--accent-tint)] text-[var(--accent-primary)] border-[var(--accent-border)] font-semibold",
+      dotColor: "var(--accent-primary)",
     },
     tier2: {
-      className: "bg-[rgba(56,189,248,0.15)] text-[#38bdf8] border-[rgba(56,189,248,0.35)] font-semibold",
-      dotColor: "#38bdf8",
+      className:
+        "bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border-[var(--border-hairline)] font-semibold",
+      dotColor: "var(--text-secondary)",
     },
     tier3: {
-      className: "bg-[rgba(251,191,36,0.15)] text-[#fbbf24] border-[rgba(251,191,36,0.35)] font-semibold",
-      dotColor: "#fbbf24",
+      className:
+        "bg-[var(--warning-bg)] text-[var(--warning-text)] border-[var(--warning-border)] font-semibold",
+      dotColor: "var(--warning-text)",
     },
     tier4: {
-      className: "bg-[rgba(248,113,113,0.15)] text-[#f87171] border-[rgba(248,113,113,0.35)] font-semibold",
-      dotColor: "#f87171",
+      className:
+        "bg-[var(--danger-bg)] text-[var(--danger-text)] border-[var(--danger-border)] font-semibold",
+      dotColor: "var(--danger-text)",
     },
   };
 

@@ -19,27 +19,34 @@ export const CartButton: React.FC<CartButtonProps> = ({
     <button
       type="button"
       onClick={openCart}
-      aria-label={`View cart (${itemCount} items)`}
+      aria-label={`View compare cart (${itemCount} items)`}
       className={cn(
-        "group relative flex items-center gap-1.5 sm:gap-2 min-h-[36px] sm:min-h-[34px] rounded-xl text-xs sm:text-sm font-sans font-bold tracking-tight whitespace-nowrap cursor-pointer shrink-0 border select-none touch-manipulation",
-        hideTextOnMobile ? "max-md:px-2.5 px-3 sm:px-4" : "px-2.5 sm:px-4",
-        "bg-[#1C1916]/85 text-[#968E85] border-[#332D27]",
-        "md:hover:bg-[#26221E] md:hover:text-[#F5F2EB] md:hover:border-[#D97706]/50 md:hover:shadow-[0_0_16px_rgba(217,119,6,0.18),0_2px_8px_rgba(0,0,0,0.4)]",
-        "active:scale-[0.98]",
-        "transition-all duration-300 ease-out",
+        "group relative flex items-center justify-center gap-1 md:gap-1.5 h-8 md:h-9 rounded-lg md:rounded-xl text-[11px] md:text-sm font-sans font-semibold tracking-tight whitespace-nowrap cursor-pointer shrink-0 border select-none touch-manipulation transition-[width,padding,background-color,border-color,color] duration-300 ease-out after:content-[''] after:absolute after:-inset-0.5 md:after:hidden",
+        hideTextOnMobile
+          ? "w-8 px-0 md:w-auto md:px-3.5"
+          : "px-1.5 max-[355px]:w-8 max-[355px]:px-0 md:w-auto md:px-3.5",
+        itemCount > 0
+          ? "bg-[var(--accent-tint)] text-[var(--text-primary)] border-[var(--accent-border)] hover:border-[var(--accent-primary)]"
+          : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] hover:border-[var(--border-strong)]",
         className
       )}
     >
       <svg
-        width="16"
-        height="16"
+        width="15"
+        height="15"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="transition-colors duration-300 text-[#968E85] md:group-hover:text-[#D97706] shrink-0"
+        aria-hidden="true"
+        className={cn(
+          "transition-colors shrink-0",
+          itemCount > 0
+            ? "text-[var(--accent-primary)]"
+            : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
+        )}
       >
         <circle cx="8" cy="21" r="1" />
         <circle cx="19" cy="21" r="1" />
@@ -47,16 +54,21 @@ export const CartButton: React.FC<CartButtonProps> = ({
       </svg>
       <span
         className={cn(
-          "tracking-tight transition-colors duration-300 font-bold",
-          hideTextOnMobile ? "max-md:hidden" : "inline"
+          "tracking-tight font-semibold",
+          hideTextOnMobile ? "max-md:hidden" : "max-[355px]:hidden inline"
         )}
       >
         Cart
       </span>
 
-      {/* Item count badge */}
       {itemCount > 0 && (
-        <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#D97706] text-white text-[10px] font-black flex items-center justify-center font-mono shadow-[0_0_8px_rgba(217,119,6,0.4)] transition-all duration-300 md:group-hover:scale-105 md:group-hover:shadow-[0_0_12px_rgba(217,119,6,0.7)] ml-0.5">
+        <span
+          className={cn(
+            "rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-bold flex items-center justify-center font-mono tabular-nums",
+            "max-md:absolute max-md:-top-1.5 max-md:-right-1 max-md:min-w-[16px] max-md:h-[16px] max-md:px-1 max-md:text-[9px] max-md:ring-2 max-md:ring-[var(--bg-surface)]",
+            "md:min-w-[18px] md:h-[18px] md:px-1 md:text-[10px] md:ml-0.5"
+          )}
+        >
           {itemCount}
         </span>
       )}

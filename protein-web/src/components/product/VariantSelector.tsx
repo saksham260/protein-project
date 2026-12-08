@@ -21,10 +21,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <span className="text-xs font-mono uppercase tracking-widest text-zinc-400 font-bold">
-        Select Variant / Size
+      <span className="text-xs font-sans uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+        Select Variant / Pack Size
       </span>
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-2">
         {variants.map((v, idx) => {
           const isSelected = idx === selectedIndex;
           return (
@@ -33,27 +33,32 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               type="button"
               onClick={() => onSelectIndex(idx)}
               className={cn(
-                "flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-xs font-mono border transition-all cursor-pointer select-none",
+                "flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-sans border transition-colors cursor-pointer select-none",
                 isSelected
-                  ? "bg-[#10B981]/15 text-white border-[#10B981] shadow-[0_0_15px_rgba(16,185,129,0.2)] ring-1 ring-[#10B981]"
-                  : "bg-[#18181B] text-[#A1A1AA] border-[#27272A] hover:border-[#3F3F46] hover:text-white"
+                  ? "bg-[var(--accent-tint)] text-[var(--text-primary)] border-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]"
+                  : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               )}
             >
-              <span className="font-bold text-white">{v.variant_name}</span>
+              <span className="font-semibold text-[var(--text-primary)]">{v.variant_name}</span>
               {v.is_combo && (
-                <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-bold border border-amber-500/30">
+                <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning-text)] font-semibold border border-[var(--warning-border)]">
                   Combo
                 </span>
               )}
               {v.is_available === false && (
-                <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 font-bold border border-red-500/30">
+                <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--danger-bg)] text-[var(--danger-text)] font-semibold border border-[var(--danger-border)]">
                   Out of stock
                 </span>
               )}
-              <span className="text-zinc-500">
+              <span className="font-mono tabular-nums text-[var(--text-muted)]">
                 {formatWeight(v.net_weight_g)}
               </span>
-              <span className={isSelected ? "text-[#34D399] font-black" : "text-[#A1A1AA] font-bold"}>
+              <span
+                className={cn(
+                  "font-mono tabular-nums font-bold",
+                  isSelected ? "text-[var(--accent-primary)]" : "text-[var(--text-secondary)]"
+                )}
+              >
                 {formatPrice(v.mrp_inr)}
               </span>
             </button>

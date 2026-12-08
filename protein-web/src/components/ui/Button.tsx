@@ -32,27 +32,26 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-mono font-bold rounded-full transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none select-none text-center";
+      "inline-flex items-center justify-center font-sans font-semibold rounded-xl transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:pointer-events-none select-none text-center";
 
     const variantStyles: Record<string, string> = {
       primary:
-        "bg-[#10B981] text-black hover:bg-[#34D399] active:scale-[0.98] shadow-[0_0_20px_rgba(16,185,129,0.25)]",
+        "bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] shadow-[var(--shadow-soft-sm)]",
       neon:
-        "bg-[#10B981] text-black hover:bg-[#34D399] active:scale-[0.98] shadow-[0_0_20px_rgba(16,185,129,0.25)]",
+        "bg-[var(--accent-primary)] text-[var(--accent-on-primary)] hover:bg-[var(--accent-primary-hover)] shadow-[var(--shadow-soft-sm)]",
       secondary:
-        "bg-[#18181B] text-[#E4E4E7] hover:bg-[#27272A] border border-[#27272A] active:scale-[0.98]",
+        "bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)]",
       outline:
-        "bg-transparent text-[#E4E4E7] border border-[#27272A] hover:border-[#3F3F46] hover:bg-[#18181B] active:scale-[0.98]",
+        "bg-transparent text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-subtle)]",
       ghost:
-        "bg-transparent text-[#A1A1AA] hover:text-[#E4E4E7] hover:bg-[#18181B] active:scale-[0.98]",
-      danger:
-        "bg-[#EF4444] text-white hover:bg-[#DC2626] active:scale-[0.98] shadow-[0_0_20px_rgba(239,68,68,0.25)]",
+        "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]",
+      danger: "bg-[#dc2626] text-white hover:bg-[#b91c1c]",
     };
 
     const sizeStyles: Record<string, string> = {
       sm: "text-xs px-3.5 py-1.5 gap-1.5",
       md: "text-xs sm:text-sm px-5 py-2.5 gap-2",
-      lg: "text-sm sm:text-base px-6 py-3.5 gap-2.5",
+      lg: "text-sm sm:text-base px-6 py-3 gap-2.5",
     };
 
     const content = (

@@ -27,7 +27,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
 
   return (
     <div
-      className="relative inline-flex"
+      className="relative inline-flex font-sans"
       onMouseEnter={() => setIsVisible(true)}
       onMouseLeave={() => setIsVisible(false)}
       onFocus={() => setIsVisible(true)}
@@ -38,8 +38,8 @@ export const Tooltip: React.FC<TooltipProps> = ({
         <div
           role="tooltip"
           className={cn(
-            "absolute z-50 px-3 py-2 text-xs font-medium rounded-lg whitespace-normal min-w-[180px] max-w-[280px]",
-            "bg-[#1e1e2d] text-[#f1f5f9] border border-[rgba(255,255,255,0.12)] shadow-xl shadow-[rgba(0,0,0,0.6)] backdrop-blur-md pointer-events-none animate-fade-in",
+            "absolute z-50 px-3 py-2 text-xs font-medium rounded-xl whitespace-normal min-w-[180px] max-w-[280px]",
+            "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] pointer-events-none animate-fade-in",
             positionStyles[position],
             className
           )}

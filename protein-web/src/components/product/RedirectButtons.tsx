@@ -37,39 +37,95 @@ export interface RedirectButtonsProps {
   productId?: string;
 }
 
-function availabilitySubtitle(summary: AvailabilitySummary | undefined, pincode: string): string {
-  if (!pincode) return "Enter pincode above for exact local price";
-  if (!summary) return `See local price · no stock reports near ${pincode} yet`;
-  const counts = `${summary.yes_count} yes / ${summary.no_count} no`;
-  if (isReportedAvailable(summary)) return `Reported in stock near you (${counts})`;
-  return summary.yes_count + summary.no_count < MIN_REPORTS_TO_TRUST
-    ? `Too few reports near you so far (${counts})`
-    : `Reported unavailable near you (${counts})`;
-}
-
-function offerSubtitle(
+function renderAvailabilityStatus(
   offer: ResolvedStoreOffer,
   summary: AvailabilitySummary | undefined,
   pincode: string
-): string {
+): React.ReactNode {
   if (offer.inStock === false) {
-    return offer.price !== null
-      ? `Out of stock · ${formatPrice(offer.price)}`
-      : "Out of stock";
+    return (
+      <span className="text-[var(--danger-text)] font-medium">
+        Out of stock
+        {offer.price !== null && (
+          <>
+            {" · "}
+            <s className="font-mono tabular-nums text-[var(--text-muted)]">
+              {formatPrice(offer.price)}
+            </s>
+          </>
+        )}
+      </span>
+    );
   }
 
   if (offer.price !== null) {
-    return offer.deliveryEta
-      ? `${formatPrice(offer.price)} · ⚡ ${offer.deliveryEta}`
-      : formatPrice(offer.price);
+    return (
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <span className="font-mono tabular-nums font-bold text-[var(--text-primary)]">
+          {formatPrice(offer.price)}
+        </span>
+        {offer.deliveryEta && (
+          <span className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-tint)] border border-[var(--accent-border)] px-1.5 py-0.5 text-[11px] font-sans font-semibold text-[var(--accent-primary)]">
+            <span aria-hidden="true">⚡</span>
+            <span className="font-mono tabular-nums">{offer.deliveryEta}</span>
+          </span>
+        )}
+      </span>
+    );
   }
 
   if (isQuickCommercePlatform(offer.platform)) {
-    const avail = availabilitySubtitle(summary, pincode);
-    return offer.deliveryEta ? `⚡ ${offer.deliveryEta} · ${avail}` : avail;
+    let statusNode: React.ReactNode;
+    if (!pincode) {
+      statusNode = <span>Enter pincode above for local dark-store price</span>;
+    } else if (!summary) {
+      statusNode = (
+        <span>
+          Check live store stock near{" "}
+          <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
+            {pincode}
+          </span>
+        </span>
+      );
+    } else {
+      const counts = `${summary.yes_count} yes / ${summary.no_count} no`;
+      if (isReportedAvailable(summary)) {
+        statusNode = (
+          <span className="text-[var(--accent-primary)] font-medium">
+            Reported in stock near you (<span className="font-mono tabular-nums">{counts}</span>)
+          </span>
+        );
+      } else if (summary.yes_count + summary.no_count < MIN_REPORTS_TO_TRUST) {
+        statusNode = (
+          <span>
+            Few reports near{" "}
+            <span className="font-mono tabular-nums font-medium">{pincode}</span> (
+            <span className="font-mono tabular-nums">{counts}</span>)
+          </span>
+        );
+      } else {
+        statusNode = (
+          <span className="text-[var(--danger-text)]">
+            Reported unavailable near you (<span className="font-mono tabular-nums">{counts}</span>)
+          </span>
+        );
+      }
+    }
+
+    return (
+      <span className="inline-flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
+        {offer.deliveryEta && (
+          <span className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-tint)] border border-[var(--accent-border)] px-1.5 py-0.5 text-[11px] font-sans font-semibold text-[var(--accent-primary)]">
+            <span aria-hidden="true">⚡</span>
+            <span className="font-mono tabular-nums">{offer.deliveryEta}</span>
+          </span>
+        )}
+        {statusNode}
+      </span>
+    );
   }
 
-  return "See current price";
+  return <span className="text-[var(--text-secondary)]">Check current store price</span>;
 }
 
 export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
@@ -172,37 +228,38 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-4 p-6 rounded-3xl bg-[#18181B] border border-[#27272A] shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
-      <div className="flex items-center justify-between border-b border-[#27272A] pb-3">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono uppercase tracking-widest text-[#A1A1AA] font-bold">
+    <div className="flex flex-col gap-4 p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)] font-sans">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+        <div className="flex items-center gap-2.5">
+          <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
             Purchase Channels
           </span>
           {isRefreshing && (
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#34D399]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#34D399] animate-pulse" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-primary)]">
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] animate-pulse"
+                aria-hidden="true"
+              />
               <span>Checking live prices…</span>
             </span>
           )}
         </div>
-        <span className="text-[11px] font-mono text-zinc-500">
-          Opens the store&apos;s site
-        </span>
+        <span className="text-xs text-[var(--text-muted)]">Opens store&apos;s site</span>
       </div>
 
       <PincodeInput />
 
-      <div className={cn("grid grid-cols-1 gap-3.5", priceSummary.offers.length > 1 && "sm:grid-cols-2")}>
+      {/* Sleek Single-Column Stacked Store List */}
+      <div className="flex flex-col divide-y divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] overflow-hidden bg-[var(--bg-surface)]">
         {priceSummary.offers.map((offer) => {
-          const summary = pincode ? summaries.find((s) => s.platform === offer.platform) : undefined;
-          const subtitle = offerSubtitle(offer, summary, pincode);
+          const summary = pincode
+            ? summaries.find((s) => s.platform === offer.platform)
+            : undefined;
           const isOutOfStock = offer.inStock === false;
 
           const displayTitle =
             offer.platform === "d2c"
               ? `${brandName} Official Store`
-              : offer.isSearchUrl && offer.price === null
-              ? `Search on ${PLATFORM_INFO[offer.platform].name}`
               : PLATFORM_INFO[offer.platform].name;
 
           const actionLabel = isOutOfStock
@@ -237,113 +294,113 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
                 }
               }}
               className={cn(
-                "relative flex items-center justify-between p-4 rounded-2xl border select-none cursor-pointer group active:scale-[0.98] transition-all duration-300 ease-out",
+                "group flex items-center justify-between gap-3 px-3.5 sm:px-4 py-3 transition-colors select-none cursor-pointer",
                 offer.isCheapest
-                  ? "bg-[#10B981] text-black border-[#10B981] shadow-[0_0_24px_rgba(16,185,129,0.25)] md:hover:bg-[#26221E] md:hover:text-[#F5F2EB] md:hover:border-[#D97706]/50 md:hover:shadow-[0_0_16px_rgba(217,119,6,0.18),0_2px_8px_rgba(0,0,0,0.4)]"
+                  ? "bg-[var(--accent-tint)]/75 hover:bg-[var(--accent-tint)]"
                   : isOutOfStock
-                  ? "bg-[#1F1F23]/80 text-zinc-400 border-dashed border-[#3F3F46]/80 opacity-80 md:hover:opacity-100 md:hover:bg-[#26221E] md:hover:text-[#F5F2EB] md:hover:border-[#D97706]/40"
-                  : "bg-[#27272A] text-white border-[#3F3F46] md:hover:bg-[#26221E] md:hover:text-[#F5F2EB] md:hover:border-[#D97706]/50 md:hover:shadow-[0_0_16px_rgba(217,119,6,0.18),0_2px_8px_rgba(0,0,0,0.4)]"
+                  ? "bg-[var(--bg-surface-subtle)]/50 opacity-80 hover:opacity-100 hover:bg-[var(--bg-surface-subtle)]"
+                  : "bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)]"
               )}
             >
-              {/* Cheapest Option Tag — shown ONLY when >= 2 in-stock stores have prices */}
-              {offer.isCheapest && (
-                <span className="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full bg-[#0A0A0B] text-[#34D399] text-[10px] font-mono font-black tracking-wider uppercase border border-[#10B981]">
-                  Cheapest Option
-                </span>
-              )}
-
-              <div className="flex items-center gap-3 min-w-0">
-                <span className={cn("text-2xl shrink-0", isOutOfStock && "grayscale opacity-70")} aria-hidden="true">
+              {/* Store Icon + Title + Price/Availability */}
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <span
+                  className={cn(
+                    "w-9 h-9 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-lg shrink-0",
+                    offer.isCheapest && "bg-[var(--bg-surface)] border-[var(--accent-border)]",
+                    isOutOfStock && "grayscale opacity-70"
+                  )}
+                  aria-hidden="true"
+                >
                   {offer.icon}
                 </span>
-                <div className="flex flex-col min-w-0">
-                  <span
-                    className={cn(
-                      "text-sm font-bold tracking-tight font-sans transition-colors duration-300 truncate",
-                      offer.isCheapest
-                        ? "text-black md:group-hover:text-[#F5F2EB]"
-                        : isOutOfStock
-                        ? "text-zinc-300 md:group-hover:text-[#F5F2EB]"
-                        : "text-white md:group-hover:text-[#F5F2EB]"
+
+                <div className="flex flex-col min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)] truncate">
+                      {displayTitle}
+                    </span>
+                    {offer.isCheapest && (
+                      <span className="px-2 py-0.5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[10px] font-sans font-semibold tracking-wide uppercase shrink-0">
+                        Cheapest Option
+                      </span>
                     )}
-                  >
-                    {displayTitle}
-                  </span>
-                  <span
-                    suppressHydrationWarning
-                    className={cn(
-                      "text-xs font-mono font-medium transition-colors duration-300 truncate",
-                      offer.isCheapest
-                        ? "text-black/80 font-bold md:group-hover:text-[#968E85]"
-                        : isOutOfStock
-                        ? "text-red-400/90 md:group-hover:text-[#968E85]"
-                        : "text-zinc-400 md:group-hover:text-[#968E85]"
-                    )}
-                  >
-                    {subtitle}
-                  </span>
+                  </div>
+
+                  <div suppressHydrationWarning className="text-xs mt-0.5 min-w-0">
+                    {renderAvailabilityStatus(offer, summary, pincode)}
+                  </div>
                 </div>
               </div>
 
-              <div
+              {/* Isolated Far-Right Pill Action Button */}
+              <span
                 className={cn(
-                  "flex items-center gap-1 text-xs font-mono font-bold shrink-0 pl-2 transition-all duration-300 md:group-hover:translate-x-1",
-                  offer.isCheapest ? "text-black md:group-hover:text-[#D97706]" : "text-zinc-400 md:group-hover:text-[#D97706]"
+                  "inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-sans font-semibold shrink-0 transition-colors",
+                  offer.isCheapest
+                    ? "bg-[var(--accent-primary)] text-[var(--accent-on-primary)] group-hover:bg-[var(--accent-primary-hover)]"
+                    : offer.price !== null && !isOutOfStock
+                    ? "bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border border-[var(--border-hairline)] group-hover:border-[var(--accent-primary)] group-hover:text-[var(--accent-primary)]"
+                    : "bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)] group-hover:border-[var(--border-strong)] group-hover:text-[var(--text-primary)]"
                 )}
               >
                 <span>{actionLabel}</span>
                 <span aria-hidden="true">↗</span>
-              </div>
+              </span>
             </a>
           );
         })}
       </div>
 
-      {/* Crowd-sourced availability prompt, shown after a quick-commerce click */}
+      {/* Crowd-sourced availability prompt after a quick-commerce click */}
       {askFor && (
-        <div className="flex flex-col gap-3 p-4 rounded-2xl bg-[#27272A]/60 border border-[#3F3F46]">
+        <div className="flex flex-col gap-2.5 p-4 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)]">
           {pincode ? (
             <>
-              <span className="text-xs font-mono text-[#E4E4E7]">
-                Was it available on {PLATFORM_INFO[askFor].name} near {pincode}?
+              <span className="text-xs text-[var(--text-primary)] font-medium">
+                Was it available on {PLATFORM_INFO[askFor].name} near{" "}
+                <span className="font-mono tabular-nums font-semibold">{pincode}</span>?
               </span>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => void answer(true)}
-                  className="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-[#10B981] text-black cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] text-[var(--accent-on-primary)] cursor-pointer"
                 >
                   Yes
                 </button>
                 <button
                   type="button"
                   onClick={() => void answer(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-[#3F3F46] text-white cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] cursor-pointer"
                 >
                   No
                 </button>
                 <button
                   type="button"
                   onClick={() => setAskFor(null)}
-                  className="px-3 py-2 text-xs font-mono text-zinc-500 hover:text-white cursor-pointer"
+                  className="px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
                   Skip
                 </button>
               </div>
             </>
           ) : (
-            <span className="text-xs font-mono text-[#E4E4E7]">
+            <span className="text-xs text-[var(--text-secondary)]">
               Add your pincode above to tell other shoppers if {PLATFORM_INFO[askFor].name} had it.
             </span>
           )}
         </div>
       )}
       {thanked && (
-        <span className="text-xs font-mono text-[#34D399]">Thanks — your report helps shoppers near you.</span>
+        <span className="text-xs font-medium text-[var(--accent-primary)]">
+          Thanks — your report helps shoppers near you.
+        </span>
       )}
 
-      <p className="text-[11px] font-sans text-zinc-500 leading-relaxed">
-        Listed item selling prices shown (excludes platform handling or delivery fees). Prices can change, so check the store before buying. We may earn a commission on some links.{" "}
+      <p className="text-[11px] font-sans text-[var(--text-muted)] leading-relaxed">
+        Listed item selling prices shown (excludes platform handling or delivery fees). Prices can
+        change, so check the store before buying. We may earn a commission on some links.{" "}
         {AMAZON_DISCLOSURE}
       </p>
     </div>

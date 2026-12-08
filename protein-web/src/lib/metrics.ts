@@ -23,6 +23,107 @@ export function proteinInPack(v: ProductVariant): number {
   return v.serving_size_g > 0 ? (v.protein_g * v.net_weight_g) / v.serving_size_g : v.protein_g;
 }
 
+export interface HeadlineNutrition {
+  proteinG: number;
+  proteinText: string;
+  caloriesKcal: number | null;
+  caloriesText: string;
+  unitLabel: string;
+  subtext: string;
+}
+
+const MULTI_UNIT_BUNDLE_RE =
+  /(?:pack|carton|box)\s+of\s+\d+|\b\d+\s*x\s*\d+|\b(?:[2-9]|\d{2,})\s+(?:bars?|sachets?|bottles?|packs?|cans?|tetrapaks?|pouches)\b/i;
+
+/**
+ * Consistent headline protein & calorie figures shared by ProductCard, AwardProductCard, and ProductDetail:
+ * - Single-consume retail packs (bars/chips/cookies <= 90g, RTD bottles <= 400ml, not multi-packs) show total pack protein & calories ("Per Pack" / "Per Bar" / "Per Bottle").
+ * - Multi-serving tubs/jars/cereals and multi-unit cartons ("Pack of 10 bars", "Carton of 30") show per-serving / per-unit protein & calories ("Per Scoop", "Per Bar", "Per Serving", etc.).
+ */
+export function headlineNutrition(
+  v: ProductVariant | undefined | null,
+  categorySlug?: string | null
+): HeadlineNutrition {
+  if (!v) {
+    return {
+      proteinG: 0,
+      proteinText: "—",
+      caloriesKcal: null,
+      caloriesText: "—",
+      unitLabel: "Protein",
+      subtext: "Per serving",
+    };
+  }
+
+  const cat = (categorySlug || "").toLowerCase();
+  const isMultiUnitBundle = Boolean(v.is_combo) || MULTI_UNIT_BUNDLE_RE.test(v.variant_name || "");
+  const isSingleSnackPack =
+    (cat === "protein-bars" || cat === "savory-snacks" || cat === "cookies-baked") &&
+    !isMultiUnitBundle &&
+    v.net_weight_g > 0 &&
+    v.net_weight_g <= 90;
+  const isSingleRtdPack =
+    cat === "rtd-drinks" && !isMultiUnitBundle && v.net_weight_g > 0 && v.net_weight_g <= 400;
+
+  if (isSingleSnackPack || isSingleRtdPack) {
+    const scale = v.serving_size_g > 0 ? v.net_weight_g / v.serving_size_g : 1;
+    const proteinG = Number(((v.protein_g ?? 0) * scale).toFixed(1));
+    const caloriesKcal =
+      v.calories_kcal != null ? Math.round(v.calories_kcal * scale) : null;
+    const unitLabel =
+      cat === "protein-bars"
+        ? "Per Bar"
+        : cat === "rtd-drinks"
+        ? "Per Bottle"
+        : "Per Pack";
+    return {
+      proteinG,
+      proteinText: `${proteinG}g`,
+      caloriesKcal,
+      caloriesText: caloriesKcal != null ? caloriesKcal.toLocaleString("en-IN") : "—",
+      unitLabel,
+      subtext: v.net_weight_g ? `${v.net_weight_g}g pack` : "Full pack",
+    };
+  }
+
+  const proteinG = Number((v.protein_g ?? 0).toFixed(1));
+  const caloriesKcal = v.calories_kcal != null ? Math.round(v.calories_kcal) : null;
+  const rawLbl = (v.serving_size_label || "").trim();
+  const lbl = rawLbl.toLowerCase();
+
+  let unitLabel = "Per Serving";
+  if (lbl.includes("sachet")) {
+    unitLabel = "Per Sachet";
+  } else if (cat === "protein-powders" || cat === "mass-gainers" || lbl.includes("scoop")) {
+    unitLabel = "Per Scoop";
+  } else if (cat === "protein-bars" || lbl.includes("bar")) {
+    unitLabel = "Per Bar";
+  } else if (lbl.includes("bottle")) {
+    unitLabel = "Per Bottle";
+  } else if (lbl.includes("cookie")) {
+    unitLabel = "Per Cookie";
+  } else if (/^1\s+pack\b/i.test(rawLbl)) {
+    unitLabel = "Per Pack";
+  } else if (/^100\s*(?:g|ml)$/i.test(rawLbl)) {
+    unitLabel = "Per 100g";
+  }
+
+  const subtext = rawLbl
+    ? rawLbl
+    : v.serving_size_g > 0
+    ? `${v.serving_size_g}g serving`
+    : "Per serving";
+
+  return {
+    proteinG,
+    proteinText: `${proteinG}g`,
+    caloriesKcal,
+    caloriesText: caloriesKcal != null ? caloriesKcal.toLocaleString("en-IN") : "—",
+    unitLabel,
+    subtext,
+  };
+}
+
 /** ₹ per gram of the protein a lab actually measured, rather than the amount on the label. */
 export function costPerTestedGram(v: ProductVariant, testedProteinPer100g: number): number | null {
   const testedProtein = (v.net_weight_g * testedProteinPer100g) / 100;
@@ -47,6 +148,7 @@ export function proteinPer100Calories(v: ProductVariant): number | null {
 
 export type MetricKey =
   | "maxCostPerG"
+  | "minProteinG"
   | "minProteinPer100"
   | "minProteinPer100Calories"
   | "maxCaloriesPerGProtein"
@@ -78,6 +180,18 @@ export const METRIC_RANGES: MetricRangeConfig[] = [
     bound: "max",
     unit: "₹/g",
     value: effectiveCostPerGram,
+  },
+  {
+    key: "minProteinG",
+    param: "min_prot",
+    label: "Min protein per serving",
+    hint: "Grams of protein per serving or single-serve pack",
+    min: 0,
+    max: 35,
+    step: 5,
+    bound: "min",
+    unit: "g",
+    value: (v) => (v.protein_g > 0 ? v.protein_g : null),
   },
   {
     key: "minProteinPer100",

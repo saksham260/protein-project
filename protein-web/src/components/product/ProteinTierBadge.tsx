@@ -14,12 +14,8 @@ export const ProteinTierBadge: React.FC<ProteinTierBadgeProps> = ({
   size = "sm",
   className,
 }) => {
-  if (!tier) {
-    return (
-      <span className="text-[10px] font-mono uppercase text-zinc-500 tracking-wider">
-        Unrated
-      </span>
-    );
+  if (!tier || /unknown|unclassified|unrated/i.test(tier)) {
+    return null;
   }
 
   const matchedTier = tier.match(/Tier\s*[1-4]/i)?.[0];
@@ -31,24 +27,29 @@ export const ProteinTierBadge: React.FC<ProteinTierBadgeProps> = ({
       : `Tier ${tier}`
   ) as keyof typeof PROTEIN_TIERS;
   const config = PROTEIN_TIERS[tierKey];
+
+  if (!config && !/^Tier\s*[1-4]/i.test(tier)) {
+    return null;
+  }
+
   const isTier1 = tierKey === "Tier 1";
 
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1.5 font-mono select-none rounded-full px-2.5 py-0.5 border transition-colors",
-        size === "sm" ? "text-[10px]" : "text-xs px-3 py-1",
+        "inline-flex items-center gap-1.5 font-sans select-none rounded-full px-2.5 py-0.5 border transition-colors backdrop-blur-sm",
+        size === "sm" ? "text-[11px]" : "text-xs px-3 py-1",
         isTier1
-          ? "bg-[#10B981]/15 text-[#34D399] border-[#10B981]/30 font-bold shadow-[0_0_12px_rgba(16,185,129,0.2)]"
-          : "bg-[#18181B] text-[#E4E4E7] border-[#27272A] font-medium",
+          ? "bg-[var(--accent-tint)] text-[var(--accent-primary)] border-[var(--accent-border)] font-semibold"
+          : "bg-[var(--bg-surface)]/95 text-[var(--text-secondary)] border-[var(--border-hairline)] font-medium",
         className
       )}
       title={config?.description}
     >
       <span
         className={cn(
-          "w-1.5 h-1.5 rounded-full",
-          isTier1 ? "bg-[#10B981]" : "bg-zinc-500"
+          "w-1.5 h-1.5 rounded-full shrink-0",
+          isTier1 ? "bg-[var(--accent-primary)]" : "bg-[var(--text-muted)]"
         )}
       />
       <span>{config ? config.badgeLabel : tier}</span>

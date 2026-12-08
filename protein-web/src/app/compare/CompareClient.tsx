@@ -81,41 +81,55 @@ export function CompareClient() {
   const cartSuggestions = cartItems.flatMap((item) => {
     if (!item.variant) return [];
     const key = compareKey(item.product, item.variant);
-    return keys.includes(key) ? [] : [{ key, label: `${item.product.brand?.name ?? ""} ${item.product.name}`.trim() }];
+    return keys.includes(key)
+      ? []
+      : [{ key, label: `${item.product.brand?.name ?? ""} ${item.product.name}`.trim() }];
   });
 
   return (
-    <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-6">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-mono text-[#968E85]">
-        <Link href="/" className="hover:text-[#F5F2EB] transition-colors">
+    <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-6 font-sans">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-2 text-xs text-[var(--text-muted)]"
+      >
+        <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">
           Home
         </Link>
-        <span>/</span>
-        <span className="text-[#F5F2EB] font-bold">Compare</span>
+        <span aria-hidden="true">/</span>
+        <span className="text-[var(--text-primary)] font-semibold">Compare</span>
       </nav>
 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-4xl font-black text-[#F5F2EB] tracking-tight">Compare Products</h1>
-          <p className="text-xs sm:text-sm text-[#968E85] mt-1">Up to {MAX_COMPARE} products side by side, from label data &amp; live store prices.</p>
+          <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-[var(--text-primary)] tracking-tight">
+            Compare Products
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+            Up to{" "}
+            <span className="font-mono tabular-nums font-semibold">{MAX_COMPARE}</span> products side
+            by side, from label data &amp; live store prices.
+          </p>
         </div>
         {items.length > 0 && (
           <button
             type="button"
             onClick={() => void copyLink()}
-            className="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#1C1916] hover:bg-[#26221E] border border-[#332D27] text-xs font-mono font-bold text-[#F5F2EB] transition-colors cursor-pointer"
+            className="self-start sm:self-auto px-4 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer shadow-[var(--shadow-soft-sm)]"
           >
-            {copied ? "Link copied" : "Copy link to share"}
+            {copied ? "✓ Link copied" : "Copy link to share"}
           </button>
         )}
       </div>
 
       {items.length > 0 && (
-        <div className="p-4 rounded-2xl bg-[#1C1916] border border-[#332D27] max-w-md flex flex-col gap-2">
+        <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)] max-w-md flex flex-col gap-2">
           <PincodeInput />
           {isRefreshing && (
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#34D399]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#34D399] animate-pulse" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-primary)]">
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] animate-pulse"
+                aria-hidden="true"
+              />
               <span>Checking live store prices…</span>
             </span>
           )}
@@ -123,22 +137,31 @@ export function CompareClient() {
       )}
 
       {loadFailed && (
-        <p role="alert" className="text-xs font-mono text-[#F87171]">
+        <p role="alert" className="text-xs text-[var(--danger-text)]">
           Couldn&apos;t load the products. Please refresh the page.
         </p>
       )}
 
       {!catalog && !loadFailed && keys.length > 0 && (
-        <div className="h-96 rounded-2xl bg-[#1C1916] border border-[#332D27] skeleton-shimmer" aria-hidden />
+        <div
+          className="h-96 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] skeleton-shimmer"
+          aria-hidden="true"
+        />
       )}
 
       {catalog && items.length === 0 && (
-        <div className="flex flex-col items-center text-center gap-3 p-10 rounded-2xl bg-[#1C1916] border border-[#332D27]">
-          <h2 className="text-lg font-bold text-[#F5F2EB]">Nothing to compare yet</h2>
-          <p className="text-sm text-[#968E85] max-w-md">
-            Add a few products to your cart, then choose Compare in the cart.
+        <div className="flex flex-col items-center text-center gap-3 p-10 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)]">
+          <h2 className="font-heading text-lg font-bold text-[var(--text-primary)]">
+            Nothing to compare yet
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)] max-w-md">
+            Add a few products to your compare cart, then open Compare from the cart drawer or any
+            product page.
           </p>
-          <Link href="/explore" className="text-xs font-mono font-bold text-[#D97706] hover:text-[#F59E0B]">
+          <Link
+            href="/explore"
+            className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+          >
             Browse products →
           </Link>
         </div>
@@ -149,37 +172,55 @@ export function CompareClient() {
           tabIndex={0}
           role="region"
           aria-label="Product comparison table"
-          className="overflow-x-auto rounded-2xl border border-[#332D27] bg-[#1C1916] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+          className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-soft-sm)]"
         >
           <table className="w-full min-w-[640px] border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#332D27] align-top">
-                <th scope="col" className="sticky left-0 z-10 bg-[#1C1916] p-3 text-left font-mono text-[#968E85] font-medium w-40">
+              <tr className="border-b border-[var(--border-hairline)] align-top bg-[var(--bg-surface-subtle)]/50">
+                <th
+                  scope="col"
+                  className="sticky left-0 z-10 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] p-3.5 text-left text-[var(--text-muted)] font-semibold w-40"
+                >
                   <span className="sr-only">Detail</span>
                 </th>
                 {items.map(({ key, product, variant }) => {
-                  const { baseName, packInfo } = splitProductName(product.name, variant.variant_name);
+                  const { baseName, packInfo } = splitProductName(
+                    product.name,
+                    variant.variant_name
+                  );
                   const image = variant.image_url || product.image_url;
                   return (
-                    <th key={key} scope="col" className="p-3 text-left font-normal min-w-[180px]">
+                    <th key={key} scope="col" className="p-3.5 text-left font-normal min-w-[190px]">
                       <div className="flex flex-col gap-2">
-                        <div className="relative w-16 h-16 rounded-xl bg-[#141210] border border-[#332D27] overflow-hidden flex items-center justify-center">
+                        <div className="relative w-16 h-16 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] overflow-hidden flex items-center justify-center p-1.5">
                           {image && (
-                            <ImageWithFallback src={image} alt="" fill sizes="64px" className="object-cover" fallback={<span aria-hidden="true">{product.category?.icon}</span>} />
+                            <ImageWithFallback
+                              src={image}
+                              alt=""
+                              fill
+                              sizes="64px"
+                              className="object-contain p-1"
+                              fallback={<span aria-hidden="true">{product.category?.icon}</span>}
+                            />
                           )}
                         </div>
-                        <span className="text-[11px] uppercase font-mono tracking-wider text-[#F59E0B] font-bold">
+                        <span className="text-[11px] uppercase font-semibold tracking-wider text-[var(--text-muted)]">
                           {product.brand?.name}
                         </span>
-                        <Link href={`/product/${product.slug}`} className="text-sm font-bold text-[#F5F2EB] hover:text-[#F59E0B] leading-snug">
+                        <Link
+                          href={`/product/${product.slug}`}
+                          className="font-heading text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent-primary)] leading-snug transition-colors"
+                        >
                           {baseName}
                         </Link>
-                        <span className="text-[11px] font-mono text-[#968E85]">{packInfo ?? variant.variant_name}</span>
+                        <span className="text-xs text-[var(--text-secondary)]">
+                          {packInfo ?? variant.variant_name}
+                        </span>
                         <button
                           type="button"
                           onClick={() => showKeys(keys.filter((k) => k !== key))}
                           aria-label={`Remove ${product.name} from comparison`}
-                          className="self-start text-[11px] font-mono text-[#968E85] hover:text-red-400 cursor-pointer"
+                          className="self-start text-xs font-medium text-[var(--text-muted)] hover:text-[var(--danger-text)] cursor-pointer transition-colors"
                         >
                           Remove
                         </button>
@@ -192,33 +233,51 @@ export function CompareClient() {
             <tbody>
               {COMPARE_ROWS.map((row) => {
                 const best = bestColumns(row, items);
+                const isNumericRow = row.kind === "number";
+
                 return (
                   <React.Fragment key={row.label}>
-                    <tr className="border-b border-[#332D27]/60 last:border-b-0">
-                      <th scope="row" className="sticky left-0 z-10 bg-[#1C1916] p-3 text-left font-mono font-medium text-[#968E85]">
+                    <tr className="border-b border-[var(--border-hairline)] last:border-b-0 hover:bg-[var(--bg-surface-subtle)]/35 transition-colors">
+                      <th
+                        scope="row"
+                        className="sticky left-0 z-10 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] p-3.5 text-left font-medium text-[var(--text-secondary)]"
+                      >
                         {row.label}
                       </th>
                       {items.map((item, column) => (
                         <td
                           key={item.key}
                           suppressHydrationWarning
-                          className={cn("p-3 font-mono", best.has(column) ? "text-[#34D399] font-bold" : "text-[#F5F2EB]")}
+                          className={cn(
+                            "p-3.5",
+                            isNumericRow ? "font-mono tabular-nums" : "font-sans",
+                            best.has(column)
+                              ? "text-[var(--accent-primary)] font-bold"
+                              : "text-[var(--text-primary)]"
+                          )}
                         >
                           {row.kind === "number" ? row.format(row.value(item)) : row.value(item)}
-                          {best.has(column) && <span className="ml-1.5 text-[9px] uppercase tracking-wider">Best</span>}
+                          {best.has(column) && (
+                            <span className="ml-1.5 px-1.5 py-0.5 rounded bg-[var(--accent-tint)] border border-[var(--accent-border)] font-sans text-[9px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+                              Best
+                            </span>
+                          )}
                         </td>
                       ))}
                     </tr>
 
                     {row.label === "Price" && (
-                      <tr className="border-b border-[#332D27]/60 align-top">
-                        <th scope="row" className="sticky left-0 z-10 bg-[#1C1916] p-3 text-left font-mono font-medium text-[#968E85]">
+                      <tr className="border-b border-[var(--border-hairline)] align-top">
+                        <th
+                          scope="row"
+                          className="sticky left-0 z-10 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] p-3.5 text-left font-medium text-[var(--text-secondary)]"
+                        >
                           Where to buy
                         </th>
                         {items.map((item) => {
                           const offers = item.priceSummary?.offers ?? [];
                           return (
-                            <td key={item.key} className="p-3 font-mono">
+                            <td key={item.key} className="p-3.5">
                               <div className="flex flex-col gap-1.5">
                                 {offers.map((offer) => {
                                   const isOutOfStock = offer.inStock === false;
@@ -239,44 +298,40 @@ export function CompareClient() {
                                         })
                                       }
                                       className={cn(
-                                        "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors",
+                                        "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs transition-colors",
                                         offer.isCheapest
-                                          ? "bg-[#10B981] text-black border-[#10B981] font-bold"
+                                          ? "bg-[var(--accent-primary)] text-[var(--accent-on-primary)] border-[var(--accent-primary)] font-semibold hover:bg-[var(--accent-primary-hover)]"
                                           : isOutOfStock
-                                          ? "bg-[#141210]/70 border-dashed border-[#332D27] text-zinc-400 opacity-75 hover:opacity-100"
-                                          : "bg-[#141210] border-[#332D27] text-[#F5F2EB] hover:border-[#D97706]/50"
+                                          ? "bg-[var(--bg-surface-subtle)]/60 border-dashed border-[var(--border-hairline)] text-[var(--text-muted)] opacity-80 hover:opacity-100"
+                                          : "bg-[var(--bg-surface-subtle)] border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                                       )}
                                     >
-                                      <span className="truncate flex items-center gap-1">
+                                      <span className="truncate flex items-center gap-1.5">
                                         <span aria-hidden="true">{offer.icon}</span>
                                         <span className="truncate">{shortName}</span>
                                         {!isOutOfStock && offer.deliveryEta && (
-                                          <span
-                                            className={cn(
-                                              "text-[10px] font-normal shrink-0",
-                                              offer.isCheapest ? "text-black/75 font-semibold" : "text-[#968E85]"
-                                            )}
-                                          >
+                                          <span className="font-mono tabular-nums text-[10px] opacity-85 shrink-0">
                                             · {offer.deliveryEta}
-                                          </span>
-                                        )}
-                                        {offer.isCheapest && (
-                                          <span className="px-1 rounded bg-black/85 text-[#34D399] text-[8px] uppercase font-black tracking-tight shrink-0">
-                                            Cheapest
                                           </span>
                                         )}
                                       </span>
                                       <span className="shrink-0 flex items-center gap-1">
                                         {isOutOfStock ? (
-                                          <span className="text-red-400/90 text-[10px]">
-                                            {offer.price !== null ? `OOS · ${formatPrice(offer.price)}` : "Out of stock"}
+                                          <span className="text-[var(--danger-text)] text-[10px]">
+                                            {offer.price !== null
+                                              ? `OOS · ${formatPrice(offer.price)}`
+                                              : "Out of stock"}
                                           </span>
                                         ) : offer.price !== null ? (
-                                          <span>{formatPrice(offer.price)}</span>
+                                          <span className="font-mono tabular-nums font-bold">
+                                            {formatPrice(offer.price)}
+                                          </span>
                                         ) : (
-                                          <span className="text-[#968E85]">Check</span>
+                                          <span className="text-[11px] opacity-80">Check</span>
                                         )}
-                                        <span className="text-[9px]" aria-hidden="true">↗</span>
+                                        <span className="text-[10px]" aria-hidden="true">
+                                          ↗
+                                        </span>
                                       </span>
                                     </a>
                                   );
@@ -297,14 +352,16 @@ export function CompareClient() {
 
       {items.length > 0 && items.length < MAX_COMPARE && cartSuggestions.length > 0 && (
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-mono text-[#968E85]">Add from your cart:</span>
+          <span className="text-xs font-medium text-[var(--text-secondary)]">
+            Add from your cart:
+          </span>
           <div className="flex flex-wrap gap-2">
             {cartSuggestions.map(({ key, label }) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => showKeys([...keys, key])}
-                className="px-3 py-1.5 rounded-full bg-[#1C1916] hover:bg-[#26221E] border border-[#332D27] text-xs font-mono text-[#F5F2EB] transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 + {label}
               </button>
@@ -314,11 +371,15 @@ export function CompareClient() {
       )}
 
       {items.length > 0 && (
-        <p className="text-[11px] text-[#968E85] leading-relaxed">
-          &quot;Best&quot; marks the better number in that row, not a better product. Figures come from labels and known store
-          selling prices (excluding platform handling/delivery fees), which can change.{" "}
-          <Link href="/how-we-rate" className="text-[#D97706] hover:underline">
-            How we rate
+        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+          &quot;Best&quot; marks the better number in that row, not a better product. Figures come
+          from labels and known store selling prices (excluding platform handling/delivery fees),
+          which can change.{" "}
+          <Link
+            href="/how-we-rate"
+            className="font-semibold text-[var(--accent-primary)] hover:underline"
+          >
+            How we rate →
           </Link>
         </p>
       )}

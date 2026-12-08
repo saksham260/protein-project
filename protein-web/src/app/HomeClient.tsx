@@ -12,7 +12,6 @@ import { useCategory } from "@/context/CategoryContext";
 import { ProductCard } from "@/components/product/ProductCard";
 import { AwardProductCard } from "@/components/product/AwardProductCard";
 import { SuggestedForYou } from "@/components/product/SuggestedForYou";
-import { VolumetricText } from "@/components/ui/VolumetricText";
 import { RotatingText } from "@/components/ui/RotatingText";
 
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -22,9 +21,40 @@ const CATEGORY_IMAGES: Record<string, string> = {
   "savory-snacks": "/images/products/savory-snack-pack.jpg",
   "protein-spreads": "/images/products/peanut-butter-jar.jpg",
   "breakfast-cereals": "/images/products/savory-snack-pack.jpg",
-  "dairy": "/images/products/rtd-protein-drink.jpg",
+  dairy: "/images/products/rtd-protein-drink.jpg",
   "cookies-baked": "/images/products/protein-bar-pack.jpg",
 };
+
+const HERO_QUICK_FILTERS = [
+  {
+    label: "Under ",
+    metric: "₹3/g",
+    suffix: "",
+    href: "/explore?max_cost=3&sort=cost_per_g_asc",
+    icon: "⚡",
+  },
+  {
+    label: "",
+    metric: "20g+",
+    suffix: " Protein",
+    href: "/explore?min_prot=20&sort=protein_desc",
+    icon: "💪",
+  },
+  {
+    label: "Zero Red Flags",
+    metric: "",
+    suffix: "",
+    href: "/explore?clean=true&sort=cost_per_g_asc",
+    icon: "🛡️",
+  },
+  {
+    label: "",
+    metric: "10-Min",
+    suffix: " Delivery",
+    href: "/explore?near=1&sort=cost_per_g_asc",
+    icon: "🚀",
+  },
+];
 
 export interface HomeClientProps {
   /** First batch only; the rest of the catalog loads on scroll. */
@@ -43,9 +73,9 @@ const BATCH_INCREMENT = 12;
 
 const ROTATING_WORDS = ["Products", "Powder", "Chips", "Drinks", "Bars", "Snacks"];
 const ROTATING_FONT = {
-  fontFamily: "var(--font-inter), system-ui, -apple-system, sans-serif",
-  fontSize: "clamp(1.2rem, 3.5vw, 2.75rem)",
-  fontWeight: 900,
+  fontFamily: "var(--font-heading-family), system-ui, -apple-system, sans-serif",
+  fontSize: "clamp(1.35rem, 3.2vw, 2.5rem)",
+  fontWeight: 800,
   letterSpacing: "-0.03em",
   lineHeight: "1.15em",
   textAlign: "left" as const,
@@ -64,7 +94,6 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   const fullCatalogRequested = useRef(false);
   const observerTarget = useRef<HTMLDivElement>(null);
 
-  // Infinite scroll: the rest of the catalog downloads the first time the visitor gets near the end
   useEffect(() => {
     if (activeCategory !== "all") return;
     if (visibleCount >= totalProducts) return;
@@ -96,38 +125,6 @@ export const HomeClient: React.FC<HomeClientProps> = ({
     };
   }, [activeCategory, visibleCount, totalProducts]);
 
-  // Scroll spy for category sections when in "all" view
-  useEffect(() => {
-    if (activeCategory !== "all") return;
-
-    const sections = [
-      { id: "top-picks-section", tab: "top-picks" },
-      ...CATEGORIES.map((cat) => ({ id: `cat-${cat.slug}`, tab: cat.slug })),
-    ];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const found = sections.find((s) => s.id === entry.target.id);
-            if (found && activeCategory === "all") {
-              // We keep activeCategory as "all" so we don't break the mixed view,
-              // but we can observe active sections.
-            }
-          }
-        }
-      },
-      { threshold: 0.3 }
-    );
-
-    for (const sec of sections) {
-      const el = document.getElementById(sec.id);
-      if (el) observer.observe(el);
-    }
-
-    return () => observer.disconnect();
-  }, [activeCategory]);
-
   const handleSelectCategory = (slug: string) => {
     if (slug === "all") {
       setActiveCategory("all");
@@ -143,97 +140,78 @@ export const HomeClient: React.FC<HomeClientProps> = ({
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Morphing Discover Protein Products/Chips Banner */}
-      <div className="relative z-20 py-3 sm:py-6 select-none bg-transparent">
-        <div className="container max-w-5xl mx-auto px-3 sm:px-4 flex items-center justify-center">
-          <div className="flex items-center justify-center gap-1.5 sm:gap-3 flex-wrap">
-            {/* 'Discover' */}
-            <span className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white leading-none tracking-tight whitespace-nowrap relative z-10 translate-y-0 sm:-translate-y-[3px]">
-              Discover
-            </span>
-
-            {/* 'Protein' (Mobile plain text) */}
-            <span className="sm:hidden text-xl sm:text-3xl font-black text-white leading-none tracking-tight">
-              Protein
-            </span>
-
-            {/* 'Protein' (Desktop VolumetricText) */}
-            <div className="hidden sm:flex relative w-[140px] md:w-[170px] lg:w-[200px] h-12 md:h-14 lg:h-16 items-center justify-center shrink-0">
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1400px] xl:w-[1800px] max-w-[98vw] h-[520px] md:h-[620px] pointer-events-none flex items-center justify-center z-0">
-                <VolumetricText
-                  text="Protein"
-                  backgroundColor="transparent"
-                  textColor="#F5F2EB"
-                  shadowColor="#D97706"
-                  noWrap={true}
-                  fitToWidth={true}
-                  fitPadding={2}
-                  align="center"
-                  maxFontSize={54}
-                  textMaxWidth={200}
-                  textMaxHeight={65}
-                  lightX={50}
-                  lightY={25}
-                  lightSize={36}
-                  lightFalloff={48}
-                  shadowStrength={180}
-                  rainbow={0}
-                  dither={0}
-                  samples={100}
-                  quality={100}
-                  font={{
-                    fontFamily: "var(--font-inter), 'Plus Jakarta Sans', system-ui, sans-serif",
-                    fontWeight: 900,
-                    lineHeight: 1,
-                    letterSpacing: "-0.03em",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Morphing Words (Fixed reserved width: expands to the right without moving 'Discover Protein') */}
-            <div className="w-[125px] sm:w-[195px] md:w-[235px] lg:w-[265px] flex items-center justify-start shrink-0 relative z-10">
+      {/* Compact Clinical Studio Hero */}
+      <section className="w-full border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] py-8 sm:py-12">
+        <div className="container max-w-4xl mx-auto px-4 flex flex-col items-center text-center gap-3.5 sm:gap-4">
+          <h1 className="font-heading flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
+            <span>Discover Protein</span>
+            <span className="inline-flex items-center justify-start w-[135px] sm:w-[190px] md:w-[225px] shrink-0">
               <RotatingText
                 prefix=""
                 texts={ROTATING_WORDS}
                 font={ROTATING_FONT}
-                color="#FFFFFF"
-                badgeBackground="#D97706"
+                color="var(--accent-on-primary)"
+                badgeBackground="var(--accent-primary)"
                 badgePaddingX={12}
                 badgePaddingY={3}
-                badgeRadius={12}
+                badgeRadius={10}
                 gap={0}
                 auto={true}
               />
-            </div>
+            </span>
+          </h1>
+
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed font-sans">
+            Compare true <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">₹/g</span>{" "}
+            protein cost and live <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">10-minute</span>{" "}
+            delivery stock across India.
+          </p>
+
+          {/* Quick-Filter Action Chips */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {HERO_QUICK_FILTERS.map((chip) => (
+              <Link
+                key={chip.href}
+                href={chip.href}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)] px-3.5 py-1.5 text-xs font-sans font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-tint)] hover:text-[var(--accent-primary)]"
+              >
+                <span aria-hidden="true">{chip.icon}</span>
+                <span>
+                  {chip.label}
+                  {chip.metric && (
+                    <span className="font-mono tabular-nums font-bold">{chip.metric}</span>
+                  )}
+                  {chip.suffix}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="container max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6 pb-20 flex flex-col gap-8 sm:gap-14">
-
-        {/* CASE 2: Top Picks Active Tab View */}
+      <div className="container max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-20 flex flex-col gap-10 sm:gap-14">
+        {/* Top Picks Active Tab View */}
         {activeCategory === "top-picks" && (
-          <section className="flex flex-col gap-6 sm:gap-8 animate-in fade-in duration-200">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-3 border-b border-[#332D27]">
+          <section className="flex flex-col gap-6 sm:gap-8 animate-fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-3 border-b border-[var(--border-hairline)]">
               <div>
-                <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D97706]">
+                <span className="text-xs font-sans font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                   Picked by Formula
                 </span>
-                <h1 className="text-2xl sm:text-4xl font-black text-[#F5F2EB] mt-0.5 tracking-tight">
+                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mt-0.5 tracking-tight">
                   Top Value Picks
-                </h1>
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => handleSelectCategory("all")}
-                className="px-4 py-2 rounded-full bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-xs font-mono text-[#E4E4E7] hover:text-white transition-colors self-start sm:self-auto"
+                className="px-4 py-2 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] text-xs font-sans font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors self-start sm:self-auto cursor-pointer"
               >
                 ← Back to All Products
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 items-stretch pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 items-stretch">
               {topPicks.map(({ award, product, editorialBlurb }) => (
                 <AwardProductCard
                   key={award.id}
@@ -246,76 +224,115 @@ export const HomeClient: React.FC<HomeClientProps> = ({
           </section>
         )}
 
-        {/* CASE 3: Default "All" Products Experience */}
+        {/* Default "All" Products Experience */}
         {activeCategory === "all" && (
           <>
             {/* SECTION 1: Suggested for You (signed-in users only) */}
             <SuggestedForYou />
 
-            {/* SECTION 2: Explore by Categories */}
-            <section className="flex flex-col gap-4 sm:gap-6 pt-8 sm:pt-12 border-t border-[#332D27]/80">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#332D27]/70">
+            {/* SECTION 2: All Products with Infinite Scroll (Lead directly with scannable products) */}
+            <section className="flex flex-col gap-4 sm:gap-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">🏷️</span>
-                    <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D97706]">
-                      Browse By Form Factor
+                  <span className="text-xs font-sans font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+                    Complete Catalog
+                  </span>
+                  <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] mt-0.5 tracking-tight">
+                    All Products
+                  </h2>
+                </div>
+                <Link
+                  href="/explore"
+                  className="text-xs font-sans font-semibold text-[var(--accent-primary)] hover:underline transition-colors flex items-center gap-1 self-start sm:self-auto"
+                >
+                  <span>Filter &amp; Sort Catalog</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+
+              {/* Product Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 items-stretch">
+                {catalog.slice(0, visibleCount).map((product) => (
+                  <ProductCard key={`all-${product.id}`} product={product} />
+                ))}
+              </div>
+
+              {/* Infinite scroll observer target */}
+              <div ref={observerTarget} className="py-6 flex flex-col items-center justify-center">
+                {visibleCount < totalProducts ? (
+                  <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-sans text-[var(--text-secondary)] shadow-[var(--shadow-soft-sm)]">
+                    <span className="w-3.5 h-3.5 rounded-full border-2 border-[var(--accent-primary)] border-t-transparent animate-spin inline-block" />
+                    <span>
+                      Loading more products (
+                      <span className="font-mono tabular-nums font-semibold">
+                        {visibleCount} / {totalProducts}
+                      </span>
+                      )…
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-3xl font-black text-[#F5F2EB] mt-0.5 tracking-tight">
+                ) : (
+                  <div className="text-center py-3">
+                    <span className="text-xs font-sans font-medium text-[var(--text-muted)]">
+                      ✓ Showing all{" "}
+                      <span className="font-mono tabular-nums font-semibold">{totalProducts}</span>{" "}
+                      products
+                    </span>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* SECTION 3: Explore by Categories */}
+            <section className="flex flex-col gap-4 sm:gap-6 pt-8 sm:pt-10 border-t border-[var(--border-hairline)]">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border-hairline)]">
+                <div>
+                  <span className="text-xs font-sans font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
+                    Browse By Form Factor
+                  </span>
+                  <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] mt-0.5 tracking-tight">
                     Explore by Categories
                   </h2>
                 </div>
               </div>
 
-              {/* Clickable Category Cards Grid */}
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-6 items-stretch">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-5 items-stretch">
                 {CATEGORIES.map((cat) => {
-                  const catImage = CATEGORY_IMAGES[cat.slug] || "/images/products/whey-protein-tub.jpg";
+                  const catImage =
+                    CATEGORY_IMAGES[cat.slug] || "/images/products/whey-protein-tub.jpg";
 
                   return (
                     <Link
                       key={cat.slug}
                       href={`/category/${cat.slug}`}
-                      className="group relative flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl bg-[#1C1916] border border-[#332D27] hover:border-[#D97706]/70 transition-all duration-300 text-left p-0 shadow-lg hover:shadow-[0_12px_32px_rgba(217,119,6,0.18)] hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D97706]/50"
+                      className="group relative flex flex-col overflow-hidden rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] transition-all duration-200 text-left p-3 shadow-[var(--shadow-soft-sm)] hover:shadow-[var(--shadow-soft-lg)] hover:-translate-y-0.5 cursor-pointer"
                     >
-                      {/* Category Image Cover */}
-                      <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] overflow-hidden bg-[#141210]">
+                      <div className="relative w-full aspect-[16/10] overflow-hidden rounded-xl bg-[var(--bg-surface-subtle)]">
                         <Image
                           src={catImage}
                           alt={cat.name}
                           fill
-                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                          className="object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                          className="object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-out"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#1C1916] via-[#1C1916]/40 to-transparent" />
-
-                        {/* Count Badge */}
-                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#141210]/85 backdrop-blur-md text-[#F5F2EB] border border-[#332D27]">
-                          {categoryCounts[cat.slug] ?? 0} items
+                        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md text-[11px] font-mono tabular-nums font-semibold bg-[var(--bg-surface)]/92 backdrop-blur-sm text-[var(--text-primary)] border border-[var(--border-hairline)]">
+                          {categoryCounts[cat.slug] ?? 0}
                         </span>
-
-                        {/* Floating Icon */}
-                        <span className="absolute bottom-2.5 left-3 w-8 h-8 rounded-xl bg-[#141210]/90 border border-[#332D27] flex items-center justify-center text-base shadow-sm">
+                        <span className="absolute bottom-2 left-2 w-7 h-7 rounded-lg bg-[var(--bg-surface)]/95 border border-[var(--border-hairline)] flex items-center justify-center text-sm shadow-xs">
                           {cat.icon}
                         </span>
                       </div>
 
-                      {/* Card Details */}
-                      <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between gap-2.5">
+                      <div className="pt-3 flex flex-col flex-1 justify-between gap-2">
                         <div>
-                          <h3 className="text-sm sm:text-base font-bold text-[#F5F2EB] group-hover:text-[#D97706] transition-colors tracking-tight flex items-center justify-between">
-                            <span>{cat.name}</span>
-                            <span className="text-xs text-[#968E85] group-hover:text-[#D97706] group-hover:translate-x-1 transition-all">→</span>
+                          <h3 className="font-heading text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors tracking-tight flex items-center justify-between gap-1">
+                            <span className="truncate">{cat.name}</span>
+                            <span className="text-xs text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] group-hover:translate-x-0.5 transition-all shrink-0">
+                              →
+                            </span>
                           </h3>
-                          <p className="text-[11px] sm:text-xs font-mono text-[#968E85] line-clamp-2 mt-1 leading-relaxed">
+                          <p className="text-xs font-sans text-[var(--text-secondary)] line-clamp-2 mt-1 leading-relaxed">
                             {cat.description}
                           </p>
-                        </div>
-
-                        <div className="pt-2 border-t border-[#332D27]/60 flex items-center justify-between text-[11px] font-mono font-semibold text-[#D97706]">
-                          <span>Explore products</span>
-                          <span className="group-hover:translate-x-0.5 transition-transform">↗</span>
                         </div>
                       </div>
                     </Link>
@@ -324,91 +341,60 @@ export const HomeClient: React.FC<HomeClientProps> = ({
               </div>
             </section>
 
-            {/* SECTION 3: All Products with Infinite Scroll */}
-            <section className="flex flex-col gap-4 sm:gap-6 pt-8 sm:pt-12 border-t border-[#332D27]/80">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#332D27]/70">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-base">📦</span>
-                    <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D97706]">
-                      Complete Catalog
-                    </span>
-                  </div>
-                  <h2 className="text-xl sm:text-3xl font-black text-[#F5F2EB] mt-0.5 tracking-tight">
-                    All Products
-                  </h2>
-                </div>
-                <Link
-                  href="/explore"
-                  className="text-xs font-mono font-bold text-[#968E85] hover:text-[#F5F2EB] transition-colors flex items-center gap-1 self-start sm:self-auto"
-                >
-                  <span>Filter Catalog</span>
-                  <span>→</span>
-                </Link>
-              </div>
-
-              {/* Product Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 items-stretch">
-                {catalog.slice(0, visibleCount).map((product) => (
-                  <ProductCard key={`all-${product.id}`} product={product} />
-                ))}
-              </div>
-
-              {/* Infinite scroll observer target */}
-              <div ref={observerTarget} className="py-8 flex flex-col items-center justify-center">
-                {visibleCount < totalProducts ? (
-                  <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#1C1916] border border-[#332D27] text-xs font-mono text-[#968E85] shadow-sm">
-                    <span className="w-3.5 h-3.5 rounded-full border-2 border-[#D97706] border-t-transparent animate-spin inline-block" />
-                    <span>Loading more products ({visibleCount} / {totalProducts})...</span>
-                  </div>
-                ) : (
-                  <div className="text-center py-4">
-                    <span className="text-xs font-mono text-[#968E85] uppercase tracking-wider">
-                      ✓ Showing all {totalProducts} products
-                    </span>
-                  </div>
-                )}
-              </div>
-            </section>
-
-            {/* How We Rate Section */}
-            <section className="flex flex-col gap-10 py-12 border-t border-[#332D27]">
-              <div className="text-center max-w-2xl mx-auto pb-2 flex flex-col items-center gap-1.5">
-                <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#D97706]">
+            {/* SECTION 4: How We Rate */}
+            <section className="flex flex-col gap-8 py-10 border-t border-[var(--border-hairline)]">
+              <div className="text-center max-w-2xl mx-auto flex flex-col items-center gap-1">
+                <span className="text-xs font-sans font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                   Label-Based Analysis
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-black text-[#F5F2EB] tracking-tight">
+                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight">
                   What We Check
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="flex flex-col gap-4 p-8 rounded-3xl bg-[#1C1916] border border-[#332D27] shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
-                  <span className="text-3xl">🚫</span>
-                  <h3 className="text-lg font-bold text-[#F5F2EB] tracking-tight">Red-Flag Additive Scanner</h3>
-                  <p className="text-xs sm:text-sm text-[#968E85] leading-relaxed">
-                    We scan ingredient lists for maltitol (INS 965), added amino acids such as glycine and taurine,
-                    hydrogenated or palm fats, and hidden sugars like corn syrup.
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div className="flex flex-col gap-3 p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)]">
+                  <span className="w-10 h-10 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-xl">
+                    🚫
+                  </span>
+                  <h3 className="font-heading text-base font-bold text-[var(--text-primary)] tracking-tight">
+                    Red-Flag Additive Scanner
+                  </h3>
+                  <p className="text-xs sm:text-sm font-sans text-[var(--text-secondary)] leading-relaxed">
+                    We scan ingredient lists for maltitol (INS 965), added amino acids such as
+                    glycine and taurine, hydrogenated or palm fats, and hidden sugars like corn
+                    syrup.
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-4 p-8 rounded-3xl bg-[#1C1916] border border-[#332D27] shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
-                  <span className="text-3xl">⚖️</span>
-                  <h3 className="text-lg font-bold text-[#F5F2EB] tracking-tight">True Cost per Gram (₹/g)</h3>
-                  <p className="text-xs sm:text-sm text-[#968E85] leading-relaxed">
-                    Serving sizes make products hard to compare. We divide the price by the total protein in the
-                    pack, so you can see the cost of each gram of protein.
+                <div className="flex flex-col gap-3 p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)]">
+                  <span className="w-10 h-10 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-xl">
+                    ⚖️
+                  </span>
+                  <h3 className="font-heading text-base font-bold text-[var(--text-primary)] tracking-tight">
+                    True Cost per Gram (₹/g)
+                  </h3>
+                  <p className="text-xs sm:text-sm font-sans text-[var(--text-secondary)] leading-relaxed">
+                    Serving sizes make products hard to compare. We divide the price by the total
+                    protein in the pack, so you can see the true cost of each gram of protein.
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-4 p-8 rounded-3xl bg-[#1C1916] border border-[#332D27] shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
-                  <span className="text-3xl">🧬</span>
-                  <h3 className="text-lg font-bold text-[#F5F2EB] tracking-tight">4-Tier Protein Source Guide</h3>
-                  <p className="text-xs sm:text-sm text-[#968E85] leading-relaxed">
-                    From Tier 1 isolates to Tier 3 plant blends and Tier 4 collagen or added-amino products, based
-                    on the protein source named on the label.{" "}
-                    <Link href="/how-we-rate" className="text-[#D97706] hover:underline">
-                      How we rate
+                <div className="flex flex-col gap-3 p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)]">
+                  <span className="w-10 h-10 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-xl">
+                    🧬
+                  </span>
+                  <h3 className="font-heading text-base font-bold text-[var(--text-primary)] tracking-tight">
+                    4-Tier Protein Source Guide
+                  </h3>
+                  <p className="text-xs sm:text-sm font-sans text-[var(--text-secondary)] leading-relaxed">
+                    From Tier 1 isolates to Tier 3 plant blends and Tier 4 collagen or added-amino
+                    products, based on the protein source named on the label.{" "}
+                    <Link
+                      href="/how-we-rate"
+                      className="font-semibold text-[var(--accent-primary)] hover:underline"
+                    >
+                      How we rate →
                     </Link>
                   </p>
                 </div>

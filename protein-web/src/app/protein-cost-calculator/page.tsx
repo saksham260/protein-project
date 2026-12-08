@@ -9,7 +9,8 @@ const GUIDELINES_NEWS_URL =
 
 export const metadata = {
   title: `Protein Cost Calculator — ${SITE_NAME}`,
-  description: "See what a daily amount of protein costs per day and per month across protein products in India.",
+  description:
+    "See what a daily amount of protein costs per day and per month across protein products in India.",
   alternates: { canonical: "/protein-cost-calculator" },
 };
 
@@ -17,8 +18,8 @@ export default function ProteinCostCalculatorPage() {
   return (
     <InfoPage title="Protein Cost Calculator">
       <p>
-        Choose how much protein you want from a product each day, and see what it costs across the catalog. This is a sum
-        about cost, not advice on how much protein you need.
+        Choose how much protein you want from a product each day, and see what it costs across the
+        catalog. This is a sum about cost, not advice on how much protein you need.
       </p>
 
       <CostCalculator />
@@ -26,27 +27,38 @@ export default function ProteinCostCalculatorPage() {
       <InfoSection title="Before you buy">
         <p>
           ICMR-NIN&apos;s{" "}
-          <a href={ICMR_NOTE_URL} target="_blank" rel="noopener noreferrer" className="text-[#D97706] hover:underline">
+          <a
+            href={ICMR_NOTE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--accent-primary)] hover:underline"
+          >
             2020 requirements
           </a>{" "}
-          set a safe protein intake of 0.83g per kg of body weight a day for healthy Indian adults, or 1g per kg for people on
-          cereal-based diets with low-quality protein. Its{" "}
-          <a href={GUIDELINES_NEWS_URL} target="_blank" rel="noopener noreferrer" className="text-[#D97706] hover:underline">
+          set a safe protein intake of 0.83g per kg of body weight a day for healthy Indian adults,
+          or 1g per kg for people on cereal-based diets with low-quality protein. Its{" "}
+          <a
+            href={GUIDELINES_NEWS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--accent-primary)] hover:underline"
+          >
             2024 dietary guidelines
           </a>{" "}
-          were reported as saying a balanced diet can meet these needs, and as advising healthy people against protein
-          supplements. Food may be a cheaper way to get your protein.
+          were reported as saying a balanced diet can meet these needs, and as advising healthy
+          people against protein supplements. Food may be a cheaper way to get your protein.
         </p>
         <p>
-          Talk to a doctor or dietitian first if you are pregnant, have a health condition such as kidney disease, or are
-          buying for a child.
+          Talk to a doctor or dietitian first if you are pregnant, have a health condition such as
+          kidney disease, or are buying for a child.
         </p>
       </InfoSection>
 
       <InfoSection title="How it works">
         <p>
-          Cost per day is your daily grams multiplied by the product&apos;s cost per gram of protein. Each product shows its
-          best-value in-stock pack. Prices are the lowest we know of, or MRP, and can change.
+          Cost per day is your daily grams multiplied by the product&apos;s cost per gram of
+          protein. Each product shows its best-value in-stock pack. Prices are the lowest we know
+          of, or MRP, and can change.
         </p>
       </InfoSection>
     </InfoPage>

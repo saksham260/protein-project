@@ -17,7 +17,6 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
   const { user, isReady, isAvailable, signInWithGoogle, signOut } = useAuth();
   const [showLoginToast, setShowLoginToast] = useState(false);
 
-  // Lock body scroll when mobile nav is open
   useEffect(() => {
     if (!isOpen) return;
     const originalOverflow = document.body.style.overflow;
@@ -39,7 +38,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#0A0A0B]/95 backdrop-blur-2xl p-5 md:hidden animate-fade-in overflow-y-auto select-none cursor-pointer"
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-[var(--bg-canvas)]/98 backdrop-blur-xl p-5 md:hidden animate-fade-in overflow-y-auto select-none cursor-pointer font-sans"
       aria-modal="true"
       role="dialog"
     >
@@ -51,7 +50,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
       >
         {/* Header with Close Button */}
         <div
-          className="flex items-center justify-between border-b border-[#27272A] pb-3"
+          className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -64,10 +63,10 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
             }}
             className="flex items-center gap-2.5 cursor-pointer"
           >
-            <span className="w-8 h-8 rounded-xl bg-[#10B981] text-[#0A0A0B] flex items-center justify-center text-sm font-black shadow-[0_0_16px_rgba(16,185,129,0.35)]">
+            <span className="w-8 h-8 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center text-sm font-extrabold">
               ⚡
             </span>
-            <span className="font-extrabold text-base tracking-tight text-white font-sans">
+            <span className="font-heading font-extrabold text-base tracking-tight text-[var(--text-primary)]">
               Protein Engine
             </span>
           </Link>
@@ -78,14 +77,14 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
               onClose();
             }}
             aria-label="Close menu"
-            className="w-8 h-8 rounded-full bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#A1A1AA] hover:text-white text-sm cursor-pointer active:scale-95"
+            className="w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm cursor-pointer"
           >
             ✕
           </button>
         </div>
 
-        {/* User Quick Actions (Shortlist & Login) */}
-        <div className="grid grid-cols-2 gap-2 font-mono">
+        {/* User Quick Actions */}
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={(e) => {
@@ -93,11 +92,11 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
               onClose();
               openCart();
             }}
-            className="flex items-center justify-center gap-2 p-3 rounded-2xl bg-[#18181B] border border-[#27272A] text-white text-xs font-bold active:scale-[0.98] transition-all"
+            className="flex items-center justify-center gap-2 p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-xs font-semibold transition-colors cursor-pointer"
           >
-            <span>🛒 Shortlist</span>
+            <span>🛒 Compare Cart</span>
             {itemCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-[#10B981] text-[#0A0A0B] text-[10px] font-black">
+              <span className="px-1.5 py-0.5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-primary)] font-mono tabular-nums text-[10px] font-bold">
                 {itemCount}
               </span>
             )}
@@ -118,11 +117,11 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
               }
             }}
             disabled={!isReady}
-            className="flex items-center justify-center gap-2 p-3 rounded-2xl bg-[#18181B] border border-[#27272A] text-[#E4E4E7] text-xs font-medium active:scale-[0.98] transition-all relative"
+            className="flex items-center justify-center gap-2 p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-xs font-semibold transition-colors relative cursor-pointer"
           >
             <span>{user ? "👤 Sign out" : "👤 Login"}</span>
             {showLoginToast && (
-              <span className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[#18181B] border border-[#10B981]/50 text-[10px] text-white shadow-lg">
+              <span className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[10px] text-[var(--text-primary)] shadow-[var(--shadow-soft-md)]">
                 Login isn&apos;t set up yet
               </span>
             )}
@@ -131,7 +130,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
 
         {/* Navigation Links */}
         <nav
-          className="flex flex-col gap-2.5 font-mono"
+          className="flex flex-col gap-2.5"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -142,10 +141,10 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
               e.stopPropagation();
               onClose();
             }}
-            className="flex items-center justify-between p-3 rounded-2xl bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#E4E4E7] font-bold text-sm cursor-pointer active:scale-[0.98] transition-all"
+            className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-primary)] font-semibold text-sm cursor-pointer transition-colors"
           >
             <span>Explore All Products</span>
-            <span className="text-[#34D399]">→</span>
+            <span className="text-[var(--accent-primary)]">→</span>
           </Link>
 
           <div
@@ -154,7 +153,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
               if (e.target === e.currentTarget) onClose();
             }}
           >
-            <span className="text-[10px] uppercase font-mono tracking-widest text-[#A1A1AA] px-2">
+            <span className="text-[11px] uppercase font-semibold tracking-wider text-[var(--text-muted)] px-2">
               Categories
             </span>
             <div
@@ -171,9 +170,11 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
                     e.stopPropagation();
                     onClose();
                   }}
-                  className="flex items-center gap-3 p-2.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#E4E4E7] hover:text-white transition-colors text-xs font-mono cursor-pointer active:scale-[0.98]"
+                  className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] text-[var(--text-primary)] transition-colors text-xs cursor-pointer"
                 >
-                  <span className="text-base">{cat.icon}</span>
+                  <span className="text-base" aria-hidden="true">
+                    {cat.icon}
+                  </span>
                   <span className="font-medium">{cat.name}</span>
                 </Link>
               ))}
@@ -182,9 +183,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
         </nav>
       </div>
 
-      {/* Footer CTA */}
       <div
-        className="flex flex-col gap-2 pt-3 border-t border-[#27272A] mt-4"
+        className="flex flex-col gap-2 pt-3 border-t border-[var(--border-hairline)] mt-4"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}

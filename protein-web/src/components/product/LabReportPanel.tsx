@@ -9,25 +9,32 @@ const RESULT_LABELS: Record<TestReport["result"], string> = {
   fail: "Did not meet",
 };
 
-const dateFormat = new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+const dateFormat = new Intl.DateTimeFormat("en-IN", {
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
 
 export interface LabReportPanelProps {
   reports: TestReport[];
   variant: ProductVariant;
 }
 
-/** Published test results for this product, or a plain statement that we have none. */
 export const LabReportPanel: React.FC<LabReportPanelProps> = ({ reports, variant }) => {
-  const relevant = reports.filter((report) => !report.variant_id || report.variant_id === variant.id);
+  const relevant = reports.filter(
+    (report) => !report.variant_id || report.variant_id === variant.id
+  );
 
   return (
-    <div className="flex flex-col gap-3 p-6 rounded-3xl bg-[#18181B] border border-[#27272A] shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
-      <h3 className="text-xs font-mono uppercase tracking-widest text-[#A1A1AA] font-bold">Lab Reports</h3>
+    <div className="flex flex-col gap-3 p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)] font-sans">
+      <h3 className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+        Lab Reports
+      </h3>
 
       {relevant.length === 0 ? (
-        <p className="text-xs text-[#A1A1AA] leading-relaxed">
-          We have no lab report on file for this product. That doesn&apos;t tell you anything either way. Everything else on
-          this page comes from the label.
+        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+          We have no lab report on file for this product. That doesn&apos;t tell you anything either
+          way. Everything else on this page comes from the label.
         </p>
       ) : (
         <>
@@ -39,30 +46,59 @@ export const LabReportPanel: React.FC<LabReportPanelProps> = ({ reports, variant
                   : null;
 
               return (
-                <li key={report.id} className="flex flex-col gap-1.5 p-4 rounded-2xl bg-[#27272A]/60 border border-[#27272A]">
+                <li
+                  key={report.id}
+                  className="flex flex-col gap-1.5 p-4 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)]"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-white">{report.source_name}</span>
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#27272A] text-[#E4E4E7] border border-[#3F3F46]">
-                      {report.source_type === "independent" ? "Independent test" : "Supplied by the brand"}
+                    <span className="text-sm font-bold text-[var(--text-primary)]">
+                      {report.source_name}
+                    </span>
+                    <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-hairline)]">
+                      {report.source_type === "independent"
+                        ? "Independent test"
+                        : "Supplied by the brand"}
                     </span>
                   </div>
-                  <p className="text-xs font-mono text-[#E4E4E7]">Report&apos;s result: {RESULT_LABELS[report.result]}</p>
-                  <p className="text-xs font-mono text-[#A1A1AA]">
+                  <p className="text-xs text-[var(--text-primary)] font-medium">
+                    Report&apos;s result:{" "}
+                    <span className="font-semibold text-[var(--accent-primary)]">
+                      {RESULT_LABELS[report.result]}
+                    </span>
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)]">
                     Tested {dateFormat.format(new Date(report.tested_on))}
-                    {report.batch_number && ` · Batch ${report.batch_number}`}
+                    {report.batch_number && (
+                      <>
+                        {" · Batch "}
+                        <span className="font-mono tabular-nums">{report.batch_number}</span>
+                      </>
+                    )}
                     {report.lab_name && ` · ${report.lab_name}`}
                   </p>
                   {report.tested_protein_g_per_100g != null && (
-                    <p className="text-xs font-mono text-[#E4E4E7]">
-                      Tested protein: {Number(report.tested_protein_g_per_100g)}g per 100g
-                      {testedCost !== null && ` · ${formatPricePerGram(testedCost)} on tested protein`}
+                    <p className="text-xs text-[var(--text-primary)]">
+                      Tested protein:{" "}
+                      <span className="font-mono tabular-nums font-semibold">
+                        {Number(report.tested_protein_g_per_100g)}g
+                      </span>{" "}
+                      per <span className="font-mono tabular-nums">100g</span>
+                      {testedCost !== null && (
+                        <>
+                          {" · "}
+                          <span className="font-mono tabular-nums font-semibold text-[var(--accent-primary)]">
+                            {formatPricePerGram(testedCost)}
+                          </span>{" "}
+                          on tested protein
+                        </>
+                      )}
                     </p>
                   )}
                   <a
                     href={report.report_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-mono font-bold text-[#D97706] hover:underline w-fit"
+                    className="text-xs font-semibold text-[var(--accent-primary)] hover:underline w-fit mt-0.5"
                   >
                     View the report ↗
                   </a>
@@ -70,7 +106,7 @@ export const LabReportPanel: React.FC<LabReportPanelProps> = ({ reports, variant
               );
             })}
           </ul>
-          <p className="text-[11px] text-[#A1A1AA] leading-relaxed">
+          <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
             A test covers the batch tested, not every pack. Your pack may differ.
           </p>
         </>

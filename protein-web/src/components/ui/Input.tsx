@@ -13,7 +13,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : undefined);
 
     return (
-      <div className="flex flex-col gap-1.5 w-full">
+      <div className="flex flex-col gap-1.5 w-full font-sans">
         {label && (
           <label
             htmlFor={inputId}
@@ -32,12 +32,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             ref={ref}
             className={cn(
-              "w-full rounded-xl px-4 py-2.5 text-sm transition-all duration-200",
-              "bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-faint)]",
-              "border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--accent-emerald)] focus:ring-1 focus:ring-[var(--accent-emerald)]",
+              "w-full rounded-xl px-4 py-2.5 text-sm transition-colors duration-150",
+              "bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-faint)]",
+              "border border-[var(--border-hairline)] focus:border-[var(--accent-primary)]",
               leftIcon ? "pl-10" : "",
               rightIcon ? "pr-10" : "",
-              error ? "border-[var(--accent-red)] focus:border-[var(--accent-red)] focus:ring-[var(--accent-red)]" : "",
+              error ? "border-[var(--danger-text)] focus:border-[var(--danger-text)]" : "",
               className
             )}
             {...props}
@@ -48,7 +48,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             </div>
           )}
         </div>
-        {error && <span className="text-xs text-[var(--accent-red)]">{error}</span>}
+        {error && <span className="text-xs text-[var(--danger-text)]">{error}</span>}
       </div>
     );
   }

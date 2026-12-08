@@ -8,7 +8,7 @@ import { useRecentSearches } from "@/hooks/useRecentSearches";
 import { useSearch } from "@/hooks/useSearch";
 import { effectiveCostPerGram } from "@/lib/metrics";
 import { AnimatedSearchButton } from "@/components/ui/AnimatedSearchButton";
-import { formatPricePerGram, splitProductName, resetMobileZoom } from "@/lib/utils";
+import { cn, formatPricePerGram, splitProductName, resetMobileZoom } from "@/lib/utils";
 
 export interface SearchBarProps {
   id?: string;
@@ -85,7 +85,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   return (
-    <div ref={containerRef} className={`relative w-full ${isOpen && query.trim() ? "z-50" : "z-30"} ${className}`}>
+    <div
+      ref={containerRef}
+      className={cn("relative w-full font-sans", isOpen && query.trim() ? "z-50" : "z-30", className)}
+    >
       <form onSubmit={handleSubmit} className="relative flex items-center w-full">
         <input
           ref={inputRef}
@@ -108,7 +111,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full pl-5 sm:pl-6 pr-14 sm:pr-16 py-3.5 rounded-full bg-[#18181B] border border-[#27272A] text-white text-xs sm:text-sm font-sans placeholder-[#A1A1AA] focus:outline-none focus:border-[#10B981] focus:ring-1 focus:ring-[#10B981] shadow-[0_4px_24px_rgba(0,0,0,0.5)] transition-all"
+          className="w-full pl-5 sm:pl-6 pr-14 sm:pr-16 py-3.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-xs sm:text-sm font-sans placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] shadow-[var(--shadow-soft-md)] transition-colors"
         />
         <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
           {query && (
@@ -119,7 +122,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 setIsOpen(false);
                 inputRef.current?.focus();
               }}
-              className="text-xs text-[#A1A1AA] hover:text-white p-1.5 transition-colors"
+              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1.5 transition-colors cursor-pointer"
               aria-label="Clear search"
             >
               ✕
@@ -129,20 +132,17 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         </div>
       </form>
 
-      {/* Live Dropdown Suggestions */}
       {isOpen && query.trim() && (
-        <div className="absolute top-full left-0 right-0 z-[100] mt-2 rounded-2xl bg-[#18181B] border border-[#27272A] shadow-[0_20px_50px_rgba(0,0,0,0.95)] overflow-hidden py-2 animate-fade-in font-mono text-xs">
+        <div className="absolute top-full left-0 right-0 z-[100] mt-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] overflow-hidden py-2 animate-fade-in text-xs">
           {isLoading ? (
-            <div className="p-4 text-[#A1A1AA] text-center">
-              Searching database...
-            </div>
+            <div className="p-4 text-[var(--text-muted)] text-center">Searching database…</div>
           ) : suggestions.length === 0 ? (
-            <div className="p-4 text-[#A1A1AA] text-center">
+            <div className="p-4 text-[var(--text-muted)] text-center">
               No matching products. Press Enter to full-text search.
             </div>
           ) : (
             <div className="flex flex-col">
-              <div className="px-4 py-1.5 text-[10px] uppercase tracking-widest text-[#A1A1AA]">
+              <div className="px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Matches
               </div>
               {suggestions.map((p, idx) => {
@@ -159,21 +159,21 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                       inputRef.current?.blur();
                       resetMobileZoom();
                     }}
-                    className={`flex items-center justify-between px-3.5 py-2.5 transition-colors gap-3 ${
+                    className={cn(
+                      "flex items-center justify-between px-3.5 py-2.5 transition-colors gap-3",
                       isSelected
-                        ? "bg-[#10B981]/15 text-white"
-                        : "text-[#E4E4E7] hover:bg-[#27272A] hover:text-white"
-                    }`}
+                        ? "bg-[var(--accent-tint)] text-[var(--text-primary)]"
+                        : "text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]"
+                    )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      {/* Product Thumbnail */}
-                      <div className="relative w-10 h-10 rounded-lg bg-[#121215] border border-[#27272A] overflow-hidden shrink-0 flex items-center justify-center">
+                      <div className="relative w-10 h-10 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] overflow-hidden shrink-0 flex items-center justify-center p-1">
                         {imageUrl ? (
                           <Image
                             src={imageUrl}
                             alt={p.name}
                             fill
-                            className="object-cover"
+                            className="object-contain p-0.5"
                             sizes="40px"
                           />
                         ) : (
@@ -182,40 +182,40 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                       </div>
 
                       <div className="flex flex-col min-w-0">
-                        <span className="font-bold text-white font-sans text-sm line-clamp-1">
+                        <span className="font-semibold text-[var(--text-primary)] text-sm line-clamp-1">
                           {baseName}
                         </span>
                         {packInfo && (
-                          <span className="text-[10px] sm:text-[11px] font-bold text-[#F59E0B] font-mono leading-tight">
+                          <span className="text-[11px] font-medium text-[var(--accent-primary)] leading-tight">
                             {packInfo}
                           </span>
                         )}
-                        <span className="text-[11px] text-[#A1A1AA] truncate">
-                          {p.brand.name} • {p.category.name}
+                        <span className="text-[11px] text-[var(--text-muted)] truncate">
+                          {p.brand.name} · {p.category.name}
                         </span>
                       </div>
                     </div>
 
                     {variant?.mrp_inr ? (
-                      <div className="flex items-baseline gap-0.5 font-mono text-[#10B981] shrink-0 pl-2">
-                        <span className="text-xs font-semibold text-[#10B981]/80">₹</span>
-                        <span className="text-base sm:text-lg font-extrabold tracking-tight">
+                      <div className="flex items-baseline gap-0.5 font-mono tabular-nums text-[var(--text-primary)] shrink-0 pl-2">
+                        <span className="text-xs font-medium text-[var(--text-muted)]">₹</span>
+                        <span className="text-sm sm:text-base font-bold tracking-tight">
                           {variant.mrp_inr.toLocaleString("en-IN")}
                         </span>
                       </div>
                     ) : variant?.cost_per_g_protein ? (
-                      <div className="flex items-center gap-1 font-bold text-[#10B981] shrink-0 pl-2">
+                      <div className="flex items-center gap-1 font-mono tabular-nums font-bold text-[var(--accent-primary)] shrink-0 pl-2">
                         <span>{formatPricePerGram(effectiveCostPerGram(variant))}</span>
                       </div>
                     ) : null}
                   </Link>
                 );
               })}
-              <div className="border-t border-[#27272A] mt-1 pt-1 px-4">
+              <div className="border-t border-[var(--border-hairline)] mt-1 pt-1 px-4">
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="w-full text-left py-2 text-xs text-[#34D399] hover:underline font-bold"
+                  className="w-full text-left py-2 text-xs text-[var(--accent-primary)] hover:underline font-semibold cursor-pointer"
                 >
                   View all results for &quot;{query}&quot; →
                 </button>

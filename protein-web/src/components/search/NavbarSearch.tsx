@@ -9,13 +9,11 @@ import { useRecentSearches } from "@/hooks/useRecentSearches";
 import { cn, splitProductName, resetMobileZoom } from "@/lib/utils";
 
 const SEARCH_SUGGESTIONS = [
-  // Categories
   "Chips",
   "Bars",
   "Powders",
   "Drinks",
   "Snacks",
-  // Brands
   "Amul",
   "MuscleBlaze",
   "Yoga Bar",
@@ -26,7 +24,6 @@ const SEARCH_SUGGESTIONS = [
   "RiteBite",
   "Plantigo",
   "Phab",
-  // Product first words & key terms
   "Whey",
   "Isolate",
   "Buttermilk",
@@ -73,7 +70,6 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
   const [displayedText, setDisplayedText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Typewriter effect cycling through categories, brands, and product keywords
   useEffect(() => {
     const currentWord = SEARCH_SUGGESTIONS[wordIndex];
     let timer: NodeJS.Timeout;
@@ -109,7 +105,6 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
   const { results, isLoading } = useSearch(query, 250);
   const suggestions = results.slice(0, 5);
 
-  // Signed-in users see their recent searches when they click the empty search bar
   const recent = useRecentSearches();
   const showRecent = isFocused && !query.trim() && recent.isSignedIn && recent.items.length > 0;
 
@@ -123,13 +118,9 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Node;
-
-      // If clicking inside container, do nothing
       if (containerRef.current && containerRef.current.contains(target)) {
         return;
       }
-
-      // If clicking outside, close suggestions dropdown
       setIsOpen(false);
       setIsFocused(false);
       resetMobileZoom();
@@ -211,11 +202,11 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
     <div
       ref={containerRef}
       className={cn(
-        "relative md:flex-1 md:w-full md:max-w-xl md:transition-none",
+        "relative min-w-0 transition-[flex-grow,width,max-width,margin] duration-300 ease-out md:transition-none md:flex-1 md:w-full md:max-w-xl md:mx-4",
         (isOpen && query.trim()) || showRecent ? "z-50" : "z-30",
         isExpanded
-          ? "flex-1 w-full max-w-xl transition-[max-width,width,flex] duration-300 ease-out"
-          : "max-md:w-10 max-md:max-w-[40px] max-md:shrink-0 transition-[max-width,width,flex] duration-300 ease-out",
+          ? "flex-1 w-full mx-0.5"
+          : "grow-0 w-8 max-w-[32px] shrink-0 mx-0",
         className
       )}
     >
@@ -223,24 +214,22 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
         onSubmit={handleSubmit}
         onClick={handleOpenSearch}
         className={cn(
-          "group relative flex items-center rounded-full border shadow-inner overflow-hidden h-10 select-none bg-[#1C1916]/85 border-[#332D27] text-[#968E85] md:hover:bg-[#26221E] md:hover:border-[#D97706]/50 md:hover:shadow-[0_0_16px_rgba(217,119,6,0.18),0_2px_8px_rgba(0,0,0,0.4)] focus-within:bg-[#26221E] focus-within:border-[#D97706] focus-within:shadow-[0_0_20px_rgba(217,119,6,0.25)] transition-all duration-300 ease-out",
-          "md:w-full md:cursor-auto",
-          isExpanded
-            ? "w-full cursor-auto"
-            : "max-md:w-10 max-md:cursor-pointer"
+          "group relative flex items-center min-w-0 rounded-lg md:rounded-xl border overflow-hidden h-8 md:h-10 select-none bg-[var(--bg-surface-subtle)] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] focus-within:bg-[var(--bg-surface)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-tint)] transition-[width,background-color,border-color,box-shadow] duration-300 ease-out md:w-full md:cursor-auto",
+          isExpanded ? "w-full cursor-auto" : "w-8 cursor-pointer"
         )}
       >
         {/* Search Icon */}
-        <div className="w-10 h-10 flex items-center justify-center shrink-0 text-[#968E85] md:group-hover:text-[#D97706] group-focus-within:text-[#D97706] transition-colors duration-300 pointer-events-none">
+        <div className="w-8 md:w-10 h-full flex items-center justify-center shrink-0 text-[var(--text-muted)] group-focus-within:text-[var(--accent-primary)] transition-colors pointer-events-none">
           <svg
-            width="16"
-            height="16"
+            width="15"
+            height="15"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.5"
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
+            aria-hidden="true"
           >
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -252,6 +241,7 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
           ref={inputRef}
           type="text"
           value={query}
+          aria-label="Search protein products"
           onChange={(e) => {
             setQuery(e.target.value);
             setIsOpen(true);
@@ -276,9 +266,9 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
           placeholder={activePlaceholder}
           tabIndex={0}
           className={cn(
-            "h-full text-[#F5F2EB] text-xs sm:text-sm font-sans placeholder-[#787067] bg-transparent outline-none pr-9 md:w-full md:opacity-100 md:pointer-events-auto md:relative md:block md:transition-none",
+            "min-w-0 h-full text-[var(--text-primary)] text-xs md:text-sm font-sans placeholder:text-[var(--text-muted)] bg-transparent outline-none focus-visible:outline-none pr-6 md:pr-8 md:relative md:flex-1 md:w-full md:opacity-100 md:pointer-events-auto md:block md:transition-none",
             isExpanded
-              ? "relative w-full opacity-100 block transition-opacity duration-300"
+              ? "relative flex-1 w-full opacity-100 block transition-opacity duration-200"
               : "max-md:absolute max-md:inset-0 max-md:w-full max-md:h-full max-md:opacity-0 max-md:z-10 max-md:cursor-pointer"
           )}
         />
@@ -294,7 +284,7 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
               inputRef.current?.focus();
             }}
             className={cn(
-              "absolute right-3 text-xs text-[#968E85] hover:text-[#F5F2EB] p-1 transition-colors duration-200 cursor-pointer z-20",
+              "absolute max-md:right-1.5 right-2.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 transition-colors cursor-pointer z-20",
               !isExpanded && "max-md:hidden"
             )}
             aria-label="Clear search text"
@@ -304,21 +294,26 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
         )}
       </form>
 
-      {/* Recent searches (signed-in users, empty search bar) */}
+      {/* Recent searches */}
       {showRecent && (
-        <div className="absolute top-full left-0 right-0 z-[100] mt-2 rounded-2xl bg-[#1C1916] border border-[#332D27] shadow-[0_20px_50px_rgba(0,0,0,0.95)] overflow-hidden py-2 font-mono text-xs animate-in fade-in slide-in-from-top-1 duration-150">
-          <div className="px-4 py-1.5 flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-widest text-[#968E85]">Recent searches</span>
+        <div className="max-md:fixed max-md:left-3 max-md:right-3 max-md:top-14 md:absolute md:top-full md:left-0 md:right-0 z-[100] md:mt-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] overflow-hidden py-2 font-sans text-xs">
+          <div className="px-4 py-1.5 flex items-center justify-between border-b border-[var(--border-hairline)]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              Recent searches
+            </span>
             <button
               type="button"
               onClick={recent.clear}
-              className="text-[10px] uppercase tracking-widest text-[#968E85] hover:text-[#D97706] transition-colors cursor-pointer"
+              className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
             >
               Clear all
             </button>
           </div>
           {recent.items.map((item) => (
-            <div key={item.key} className="flex items-center hover:bg-[#26221E] transition-colors">
+            <div
+              key={item.key}
+              className="flex items-center hover:bg-[var(--bg-surface-subtle)] transition-colors"
+            >
               <button
                 type="button"
                 onClick={() => {
@@ -327,16 +322,18 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
                   setIsFocused(false);
                   runSearch(item.query);
                 }}
-                className="flex-1 min-w-0 flex items-center gap-3 px-4 py-2.5 text-left text-[#F5F2EB] cursor-pointer"
+                className="flex-1 min-w-0 flex items-center gap-3 px-4 py-2.5 text-left text-[var(--text-primary)] cursor-pointer"
               >
-                <span aria-hidden className="text-[#968E85]">🕘</span>
+                <span aria-hidden="true" className="text-[var(--text-muted)]">
+                  🕘
+                </span>
                 <span className="truncate font-sans text-xs sm:text-sm">{item.query}</span>
               </button>
               <button
                 type="button"
                 onClick={() => recent.remove(item.key)}
                 aria-label={`Remove ${item.query} from recent searches`}
-                className="px-3.5 py-2.5 text-[#968E85] hover:text-[#F5F2EB] transition-colors cursor-pointer"
+                className="px-3.5 py-2.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -347,18 +344,16 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
 
       {/* Live Dropdown Suggestions */}
       {isOpen && query.trim() && (
-        <div className="absolute top-full left-0 right-0 z-[100] mt-2 rounded-2xl bg-[#1C1916] border border-[#332D27] shadow-[0_20px_50px_rgba(0,0,0,0.95)] overflow-hidden py-2 font-mono text-xs animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="max-md:fixed max-md:left-3 max-md:right-3 max-md:top-14 md:absolute md:top-full md:left-0 md:right-0 z-[100] md:mt-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] overflow-hidden py-2 font-sans text-xs">
           {isLoading ? (
-            <div className="p-4 text-[#968E85] text-center">
-              Searching...
-            </div>
+            <div className="p-4 text-[var(--text-muted)] text-center">Searching…</div>
           ) : suggestions.length === 0 ? (
-            <div className="p-4 text-[#968E85] text-center">
+            <div className="p-4 text-[var(--text-muted)] text-center">
               No matching products. Press Enter for full search.
             </div>
           ) : (
             <div className="flex flex-col">
-              <div className="px-4 py-1.5 text-[10px] uppercase tracking-widest text-[#968E85]">
+              <div className="px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 Matches
               </div>
               {suggestions.map((p, idx) => {
@@ -378,21 +373,21 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
                       inputRef.current?.blur();
                       resetMobileZoom();
                     }}
-                    className={`flex items-center justify-between px-3.5 py-2.5 transition-colors gap-3 ${
+                    className={cn(
+                      "flex items-center justify-between px-3.5 py-2.5 transition-colors gap-3",
                       isSelected
-                        ? "bg-[#D97706]/15 text-[#F5F2EB]"
-                        : "text-[#F5F2EB] hover:bg-[#26221E] hover:text-white"
-                    }`}
+                        ? "bg-[var(--accent-tint)] text-[var(--text-primary)]"
+                        : "text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]"
+                    )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      {/* Product Thumbnail */}
-                      <div className="relative w-10 h-10 rounded-lg bg-[#141210] border border-[#332D27] overflow-hidden shrink-0 flex items-center justify-center">
+                      <div className="relative w-10 h-10 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] overflow-hidden shrink-0 flex items-center justify-center p-1">
                         {imageUrl ? (
                           <Image
                             src={imageUrl}
                             alt={p.name}
                             fill
-                            className="object-cover"
+                            className="object-contain p-0.5"
                             sizes="40px"
                           />
                         ) : (
@@ -401,24 +396,24 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
                       </div>
 
                       <div className="flex flex-col min-w-0">
-                        <span className="font-bold text-[#F5F2EB] font-sans text-xs sm:text-sm line-clamp-1">
+                        <span className="font-semibold text-[var(--text-primary)] font-sans text-xs sm:text-sm line-clamp-1">
                           {baseName}
                         </span>
                         {packInfo && (
-                          <span className="text-[10px] sm:text-[11px] font-bold text-[#F59E0B] font-mono leading-tight">
+                          <span className="text-[11px] font-medium text-[var(--accent-primary)] leading-tight">
                             {packInfo}
                           </span>
                         )}
-                        <span className="text-[11px] text-[#968E85] truncate">
-                          {p.brand.name} • {p.category.name}
+                        <span className="text-[11px] text-[var(--text-muted)] truncate">
+                          {p.brand.name} · {p.category.name}
                         </span>
                       </div>
                     </div>
 
                     {variant?.mrp_inr && (
-                      <div className="flex items-baseline gap-0.5 font-mono text-[#D97706] shrink-0 pl-2">
-                        <span className="text-xs font-semibold text-[#D97706]/80">₹</span>
-                        <span className="text-base sm:text-lg font-extrabold tracking-tight">
+                      <div className="flex items-baseline gap-0.5 font-mono tabular-nums text-[var(--text-primary)] shrink-0 pl-2">
+                        <span className="text-xs font-medium text-[var(--text-muted)]">₹</span>
+                        <span className="text-sm sm:text-base font-bold tracking-tight">
                           {variant.mrp_inr.toLocaleString("en-IN")}
                         </span>
                       </div>
@@ -435,7 +430,7 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
                   inputRef.current?.blur();
                   resetMobileZoom();
                 }}
-                className="px-4 py-2.5 bg-[#141210] text-center text-[#D97706] font-mono text-xs hover:bg-[#D97706]/10 border-t border-[#332D27] transition-colors"
+                className="px-4 py-2.5 bg-[var(--bg-surface-subtle)] text-center text-[var(--accent-primary)] font-sans font-semibold text-xs hover:bg-[var(--accent-tint)] border-t border-[var(--border-hairline)] transition-colors"
               >
                 View all results for &quot;{query}&quot; →
               </Link>

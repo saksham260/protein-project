@@ -23,6 +23,7 @@ export interface QueryFilters {
   zeroFlagsOnly?: boolean;
   sortBy?: string;
   maxCostPerG?: number;
+  minProteinG?: number;
   minProteinPer100?: number;
   minProteinPer100Calories?: number;
   maxCaloriesPerGProtein?: number;

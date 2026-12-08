@@ -2378,3 +2378,120 @@ This document serves as the complete, chronological audit history of all tasks, 
   - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
 - **Git & Safety Status**:
   - Explicitly authorized by user; `main` branch untouched; no `.env` secrets or `protein-etl/scratch/*` files staged; no test suites run (per Rule 3).
+
+---
+
+### Entry 92: Audited & Cataloged All Frontend UI Files in `protein-web` (2026-12-08)
+- **Timestamp**: 2026-12-08 14:21 IST
+- **Request**: User asked `"can you point out the specific files responsible for the frontend ui for the project."`.
+- **Action Performed**:
+  - Enumerated and categorized every frontend UI file inside [`protein-web/`](file:///c:/Users/Saksham/Documents/new-project/protein-web) across global styles/theme (`globals.css`, `postcss.config.mjs`, `layout.tsx`), App Router pages & interactive client views (`src/app/**`), layout/navigation shell (`src/components/layout/**`), product/pricing/nutrition components (`src/components/product/**`), search/filter controls (`src/components/search/**`), location/cart/auth/account drawers & widgets (`src/components/{location,cart,auth,account}/**`), shared UI primitives (`src/components/ui/**`), and client UI state contexts/hooks (`src/context/**`, `src/hooks/**`).
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (No application code modified)
+- **Git & Safety Status**:
+  - Read-only inspection + audit log update; no git commits, pushes, or test runs performed (per Rule 3).
+
+---
+
+### Entry 93: Copied All 77 Frontend UI Files into `TEMP UI FILES FOLDER` (2026-12-08)
+- **Timestamp**: 2026-12-08 14:22 IST
+- **Request**: User asked `"create a temporary folder called TEMP UI FILES FOLDER with all these files copied in it."`.
+- **Action Performed**:
+  - Created [`TEMP UI FILES FOLDER`](file:///c:/Users/Saksham/Documents/new-project/TEMP%20UI%20FILES%20FOLDER) at the repository root and copied all 77 listed frontend UI files from `protein-web/` using `-LiteralPath` (to safely handle `[slug]` dynamic route directories), preserving their relative directory hierarchy (`postcss.config.mjs`, `src/app/**`, `src/components/**`, `src/context/**`, `src/hooks/**`) so multiple `page.tsx` files do not overwrite one another.
+  - Verified exact file count: `77` expected, `77` copied, `0` missing.
+- **Files Created / Modified**:
+  - [`TEMP UI FILES FOLDER/`](file:///c:/Users/Saksham/Documents/new-project/TEMP%20UI%20FILES%20FOLDER) (77 copied files, temporary copy only; original files in `protein-web/` untouched)
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - No git commits, pushes, or test runs performed (per Rule 3).
+
+---
+
+### Entry 94: End-to-End Trace & Cautious Escalation on UI/UX Teardown Refactor (2026-12-08)
+- **Timestamp**: 2026-12-08 14:32 IST
+- **Request**: User shared a 3-part UI/UX teardown and asked to `"lets try out the changes suggested here"` (new neutral studio theme tokens, typography hierarchy with `Plus Jakarta Sans` + `Inter` + `JetBrains Mono` restricted to numeric metrics, studio-framed `ProductCard.tsx`, stacked `RedirectButtons.tsx`, refined `ProductDetail.tsx` CTA & hidden `Unknown` tier fallback, and docked category strip + tighter homepage hero).
+- **End-to-End Codebase Trace & Hidden Complexities Identified (Per Rules 1, 3 & 4)**:
+  1. **Hardcoded Dark/Amber Palette Across 46 Files + `!important` Global Overrides**:
+     - Scanned all `.ts`/`.tsx` files in `protein-web/src`: **46 files** hardcode dark brown/charcoal/orange hexes (`#141210`, `#1C1916`, `#26221E`, `#332D27`, `#D97706`, `#F59E0B`, `#F5F2EB`, `#968E85`, `#18181B`, `#27272A`, `#121215`) and **40 files** apply `font-mono`.
+     - [`globals.css`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/globals.css) lines 387–509 contain `!important` overrides (notably `.text-white { color: var(--text-primary) !important; }`) that would turn white button text dark navy on emerald CTAs in Light Mode unless cleaned up, and [`HomeClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/HomeClient.tsx) passes hardcoded WebGL/Canvas hex props (`textColor="#F5F2EB"`, `shadowColor="#D97706"`, `badgeBackground="#D97706"`) to `VolumetricText` and `RotatingText` (which would render cream-on-white invisible in Light Mode).
+  2. **`CategoryBar.tsx` Is Already Unified Inside `Navbar.tsx`**:
+     - [`CategoryBar.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/CategoryBar.tsx) returns `null`; the category tabs live inside Row 2 of [`Navbar.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/Navbar.tsx) (with inline `rgba(20, 18, 16, 0.85)` scroll glass and `mixBlendMode: "screen"` spotlight). Docking them as a seamless horizontal tab strip requires updating Row 2 inside `Navbar.tsx`.
+  3. **Source of `"Unknown / Unclassified"` Badge & `5.1g` vs `10g` Protein Mismatch**:
+     - `product_variants.protein_tier` in Supabase stores literal strings like `"Unknown"` / `"Unknown / Unclassified"`, which [`ProteinTierBadge.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProteinTierBadge.tsx) falls through and renders verbatim when `PROTEIN_TIERS[tierKey]` is undefined.
+     - [`ProductCard.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductCard.tsx) displays per-serving `variant.protein_g` (`5.1g`), whereas [`ProductDetail.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductDetail.tsx) displays `protein_g * servings_per_pack` (`10g` total pack).
+  4. **Missing Quantity/Bookmark State in `CartContext`**:
+     - [`CartContext.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/context/CartContext.tsx) tracks unique `{ product, variant }` shortlist entries (no quantity counter or separate bookmark store exists).
+- **Decision (Rule 4 Escalation)**:
+  - Paused before editing application code to confirm theme selection, file scope (7 named files vs full 46-file site-wide consistency), protein metric display rule, and `ProductDetail` CTA / hero chip preferences with the user.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - No application code modified yet; no git commits, pushes, or test runs performed (per Rules 3 & 4).
+
+---
+
+### Entry 95: Executed Full Site-Wide Clinical Lab Light + Athletic Slate Dark UI/UX Overhaul (2026-12-08)
+- **Timestamp**: 2026-12-08 14:48 IST
+- **User Clarifications Confirmed**:
+  1. **Theme**: **Clinical Lab Light** (`#F8FAFC` / `#FFFFFF` / `#059669` Biotech Emerald) as default + **Athletic Slate Dark** (`#090D16` / `#111827` / `#22C55E` Signal Green) with a Navbar theme toggle.
+  2. **Scope**: Full site-wide migration across all hardcoded-color UI files so zero dark-brown/construction-orange islands remain.
+  3. **Protein Metric Consistency**: Unified `headlineNutrition(variant, categorySlug)` helper in [`src/lib/metrics.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/metrics.ts) showing total pack protein & calories on single-consume packs (`savory-snacks`/`protein-bars`/`cookies-baked <= 90g`, `rtd-drinks <= 400ml`, non-multipack) and per-serving/per-unit protein & calories on multi-serving tubs/jars/cereals and multi-packs, with explicit labels (`Per Scoop`, `Per Bar`, `Per Pack`, `Per Serving`, `Per 100g`).
+  4. **ProductDetail CTA & Hero Chips**: Inline `"Add to Compare Cart"` paired beside `"Compare Side-by-Side"` (`compareHref`), and homepage hero tightened with the 1-line subtitle plus quick-filter chips (`Under ₹3/g`, `20g+ Protein`, `Zero Red Flags`, `10-Min Delivery`), backed end-to-end by a new `minProteinG` (`min_prot`) range in `METRIC_RANGES`.
+- **Key Architectural & Component Changes**:
+  1. **Theme Tokens, Fonts & FOUC-Free Theme Toggle**:
+     - Rewrote [`protein-web/src/app/globals.css`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/globals.css) with `:root` (Clinical Lab Light) and `.dark` / `:root:has(> head > meta[name="color-scheme"][content="dark"])` (Athletic Slate Dark), WCAG-compliant contrast pairs (`--accent-on-primary: #ffffff` in light, `#052e16` in dark; `--text-muted: #64748b` in light), `:focus-visible` outlines, standard `scrollbar-color` with `@supports not (scrollbar-color: auto)` WebKit fallback, and removed all legacy `!important` dark-brown overrides.
+     - Updated [`protein-web/src/app/layout.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/layout.tsx) to load `Plus_Jakarta_Sans` (`--font-heading-family`), `Inter` (`--font-sans-family`), and `JetBrains_Mono` (`--font-mono-family` with `tabular-nums`) plus `<meta name="color-scheme" content="light" />` and an inline synchronous FOUC-prevention `<script>`.
+     - Created [`protein-web/src/context/ThemeContext.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/context/ThemeContext.tsx) (with cross-tab `storage` listener) and [`protein-web/src/components/layout/ThemeToggle.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/ThemeToggle.tsx).
+  2. **Header, Docked Category Tab Strip & Homepage Hero**:
+     - Redesigned [`Navbar.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/Navbar.tsx) into a clean studio header with `<ThemeToggle />` and a docked horizontal category tab strip (`border-b-2` active indicator), and migrated [`NavbarSearch.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/search/NavbarSearch.tsx), [`LocationButton.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/location/LocationButton.tsx), [`PincodeInput.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/location/PincodeInput.tsx), [`LoginButton.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/auth/LoginButton.tsx), [`CartButton.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartButton.tsx), and [`Footer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/Footer.tsx).
+     - Redesigned [`HomeClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/HomeClient.tsx) (and updated defaults in [`RotatingText.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/ui/RotatingText.tsx)) with a compact `py-8 sm:py-12` studio hero, value-proposition subtitle, and 4 wired quick-filter chips, surfacing `All Products` directly beneath the hero.
+  3. **Studio-Framed `ProductCard` & Unified Protein Metrics**:
+     - Added `headlineNutrition` and `minProteinG` (`min_prot`) to [`metrics.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/metrics.ts) and [`catalog.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/catalog.ts).
+     - Rebuilt [`ProductCard.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductCard.tsx) with a padded neutral studio frame (`aspect-[4/3] bg-[var(--bg-surface-subtle)] p-4 object-contain`), top-right `₹/g` hero badge, 3-column stat strip, and dedicated full-width `+ Add to Compare Cart` action button below the stats, plus migrated [`AwardProductCard.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/AwardProductCard.tsx), [`AwardBadge.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/AwardBadge.tsx), and [`SuggestedForYou.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/SuggestedForYou.tsx).
+  4. **`ProductDetail`, Stacked `RedirectButtons` & Detail Sub-Panels**:
+     - Updated [`ProteinTierBadge.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProteinTierBadge.tsx) to return `null` when `tier` is missing or matches `Unknown` / `Unclassified` / `Unrated`.
+     - Rebuilt [`RedirectButtons.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/RedirectButtons.tsx) as a sleek single-column `divide-y` list with store icons, inline `"Cheapest Option"` pill, live delivery ETA badges, clean pincode spacing, and isolated far-right `Buy ↗` / `Search ↗` / `Check ↗` pill buttons.
+     - Overhauled [`ProductDetail.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/ProductDetail.tsx) and all detail sub-panels ([`OversizedMetric.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/ui/OversizedMetric.tsx), [`EfficiencyMeter.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/EfficiencyMeter.tsx), [`VariantSelector.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/VariantSelector.tsx), [`NutritionToggle.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/NutritionToggle.tsx), [`NutritionPanel.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/NutritionPanel.tsx), [`RedFlagWarning.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/RedFlagWarning.tsx), [`LabReportPanel.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/LabReportPanel.tsx), [`GenuineCheckCard.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/GenuineCheckCard.tsx), [`HealthDisclaimer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/product/HealthDisclaimer.tsx)).
+  5. **Remaining Site-Wide Views & UI Primitives**:
+     - Migrated [`CartDrawer.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartDrawer.tsx), [`CompareClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/compare/CompareClient.tsx), [`ExploreClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/explore/ExploreClient.tsx), [`CategoryClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/category/%5Bslug%5D/CategoryClient.tsx), [`FilterPanel.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/search/FilterPanel.tsx), [`SortDropdown.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/search/SortDropdown.tsx), [`TopPicksClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/top-picks/TopPicksClient.tsx), [`CostCalculator.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/protein-cost-calculator/CostCalculator.tsx), [`protein-cost-calculator/page.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/protein-cost-calculator/page.tsx), [`best/page.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/best/page.tsx), [`best/[slug]/page.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/best/%5Bslug%5D/page.tsx), [`SearchClient.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/search/SearchClient.tsx), [`SearchBar.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/search/SearchBar.tsx), [`InfoPage.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/InfoPage.tsx), [`MobileNav.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/MobileNav.tsx), [`AccountControls.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/account/AccountControls.tsx), [`Button.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/ui/Button.tsx), [`Badge.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/ui/Badge.tsx), [`Card.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/ui/Card.tsx), [`Input.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/ui/Input.tsx), [`Tooltip.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/ui/Tooltip.tsx), [`not-found.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/not-found.tsx), [`error.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/error.tsx), [`loading.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/loading.tsx), [`how-we-rate/page.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/how-we-rate/page.tsx), [`privacy/page.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/privacy/page.tsx), and [`terms/page.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/terms/page.tsx).
+- **Verification**:
+  - Regex scan across all `.tsx` files in `protein-web/src` for old dark-brown/construction-orange hexes (`#141210`, `#1C1916`, `#26221E`, `#332D27`, `#D97706`, `#F59E0B`, `#F5F2EB`, `#968E85`, `#18181B`, `#27272A`, `#121215`, `#0A0A0B`, `#3F3F46`): **`0` remaining files**.
+  - Static TypeScript check (`.\node_modules\.bin\tsc.cmd --noEmit`): **exit code `0`** (`0` errors).
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test suite executions performed (per Rule 3).
+
+---
+
+### Entry 96: Fixed Mobile Navbar Overflow, Icon-Only Mobile Pincode Button & Scroll Search Expansion (2026-12-08)
+- **Timestamp**: 2026-12-08 15:18 IST
+- **Request**: User reported mobile-only navbar issues:
+  1. Unscrolled mobile navbar overflowed so not all icons/buttons were visible simultaneously.
+  2. On mobile, the pincode control should only be an icon button until clicked, then reveal the current pincode in its popover.
+  3. On mobile after scrolling, the search bar expansion glitched instead of smoothly expanding wide while the other controls shrink to the side.
+  4. Desktop (`md:` and up) must remain unchanged.
+- **End-to-End Root-Cause Trace**:
+  1. **Unlayered `.container` Padding Override + Mobile Width Overflow**:
+     - `.container` in [`globals.css`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/globals.css) was outside `@layer components`, overriding Tailwind's `@layer utilities` `px-*` padding with fixed `1.25rem` (`40px`), while `LocationButton` rendered inline pincode text (`122017`) alongside `<ThemeToggle />`, `Login`, and `Cart`, pushing total unscrolled row width past `500px` on `360px–390px` viewports.
+  2. **Flexbox Intrinsic `<input>` Min-Width + `ml-auto` Snap + Non-`twMerge` `cn()` Collisions**:
+     - [`NavbarSearch.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/search/NavbarSearch.tsx) lacked `min-w-0` on its outer wrapper, `<form>`, and `<input>` (causing HTML `<input size="20">` intrinsic width `~175px` + icon to overflow the remaining mobile flex width), toggled `max-md:ml-auto` abruptly on scroll (non-animatable snap), used non-standard `duration-250`, and combined overlapping base + `max-md:` classes through a non-`tailwind-merge` `cn()` helper.
+- **Fixes Implemented (Mobile `< 768px` Only; Desktop `md:` Unchanged)**:
+  - [`globals.css`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/app/globals.css): Wrapped `.container` in `@layer components` so mobile `px-2` applies cleanly.
+  - [`LocationButton.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/location/LocationButton.tsx): Made the mobile trigger a compact `32x32` (`w-8 h-8`) icon-only button (`hidden md:inline` on text, subtle active emerald dot when a pincode is set), and updated the viewport-safe mobile popover (`max-md:fixed max-md:left-3 max-md:right-3 max-md:top-14`) to prominently display `Current pincode: {pincode}` when clicked.
+  - [`Navbar.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/Navbar.tsx) & [`NavbarSearch.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/search/NavbarSearch.tsx): Added `min-w-0` across the flex chain, replaced the `ml-auto` toggle with a smooth `transition-[flex-grow] duration-300 ease-out` mobile spacer (`md:hidden`), tightened the mobile brand text `max-w-[110px] -> max-w-0` collapse so there is zero dead-zone delay on scroll, and made mobile search dropdowns full-width (`max-md:fixed max-md:left-3 max-md:right-3 max-md:top-14`).
+  - [`ThemeToggle.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/ThemeToggle.tsx), [`LoginButton.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/auth/LoginButton.tsx), [`CartButton.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/cart/CartButton.tsx): Used clean mobile-first sizing (`h-8`, `gap-1`, floating corner badge on mobile Cart, non-overlapping `after:-inset-0.5` touch hit extensions) so all controls fit simultaneously when unscrolled (even on `320px–360px` screens) and shrink smoothly to `32x32` icon buttons on scroll.
+- **Verification**:
+  - `.\node_modules\.bin\tsc.cmd --noEmit`: **exit code `0`** (`0` errors).
+- **Git & Safety Status**:
+  - No git commits, git pushes, or test runs performed (per Rule 3).
+
+---
+
+### Entry 97: Git Commit & Push of Site-Wide UI/UX Overhaul & Mobile Navbar Fixes to `origin/livepricingupdate` (2026-12-08)
+- **Timestamp**: 2026-12-08 23:18 IST
+- **Request**: Explicit user authorization to commit and push (`"push to github"`), confirmed via question prompt for target branch `livepricingupdate`.
+- **Actions Executed**:
+  1. Staged the 56 modified tracked UI/metric/audit files (`git add -u`) plus the 2 new theme files ([`protein-web/src/context/ThemeContext.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/context/ThemeContext.tsx) and [`protein-web/src/components/layout/ThemeToggle.tsx`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/components/layout/ThemeToggle.tsx)) — 58 files total.
+  2. Verified `git diff --cached --stat` to ensure zero `.env` / `.env.local` secret files and zero untracked `protein-etl/scratch/*` files were staged.
+  3. Committed atomically on `livepricingupdate` and pushed to `origin/livepricingupdate` (`https://github.com/saksham260/protein-project.git`).
+- **Git & Safety Status**:
+  - Explicitly authorized by user; `main` untouched; no `.env` or `protein-etl/scratch/*` files staged; no test suites run (per Rule 3).
