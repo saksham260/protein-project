@@ -1,0 +1,3275 @@
+{
+  "list": [
+    {
+      "slug": "ritebite-max-protein-choco-slim-protein-bar",
+      "reason": "duplicate of max-protein-active-bar-choco-slim (same Max Protein bar under old RiteBite brand name)",
+      "kept_instead": "max-protein-active-bar-choco-slim"
+    },
+    {
+      "slug": "ritebite-max-protein-protein-chips",
+      "reason": "duplicate of max-protein-7-grain-protein-chips-spanish-tomato (same product under old RiteBite brand name)",
+      "kept_instead": "max-protein-7-grain-protein-chips-spanish-tomato"
+    },
+    {
+      "slug": "ritebite-daily-protein-bar-choco-berry",
+      "reason": "duplicate of max-protein-daily-bar-choco-berry (same product under old RiteBite brand name)",
+      "kept_instead": "max-protein-daily-bar-choco-berry"
+    },
+    {
+      "slug": "ritebite-daily-protein-bar-choco-almond",
+      "reason": "duplicate of max-protein-daily-bar-choco-almond (same product under old RiteBite brand name)",
+      "kept_instead": "max-protein-daily-bar-choco-almond"
+    },
+    {
+      "slug": "muscleblaze-fuel-one-whey-protein",
+      "reason": "duplicate of fuel-one-whey-protein (same fuelone.in product, picks line 224 vs 346)",
+      "kept_instead": "fuel-one-whey-protein"
+    },
+    {
+      "slug": "phab-warm-cocoa-protein-bar",
+      "reason": "orphan row on live Supabase only (created 2026-10-04), not in the catalog; duplicate of the Phab 21g bar",
+      "kept_instead": "phab-21g-protein-bar"
+    },
+    {
+      "slug": "yoga-bar-high-protein-oats-crisps",
+      "reason": "product does not exist: not on yogabars.in sitemap/feed (audit log Entry 102); held a stock photo"
+    },
+    {
+      "slug": "the-whole-truth-protein-namkeen-mixture",
+      "reason": "product does not exist: not on thewholetruthfoods.com sitemap/feed (audit log Entry 102); held a stock photo"
+    },
+    {
+      "slug": "the-whole-truth-protein-cookie-dark-chocolate",
+      "reason": "product does not exist: not on thewholetruthfoods.com sitemap/feed (audit log Entry 102)"
+    },
+    {
+      "slug": "the-whole-truth-protein-cookie-cranberry-almond",
+      "reason": "product does not exist: not on thewholetruthfoods.com sitemap/feed (audit log Entry 102)"
+    },
+    {
+      "slug": "epigamia-high-protein-greek-yogurt-drink",
+      "reason": "product does not exist: epigamiastore.com/products/high-protein-smoothie-strawberry returns 404 and Epigamia sells no high-protein yogurt drink; its readings (picks 363 unknown.com, 364) did not match the real Greek Yogurt Smoothie Strawberry 180 ml label, which is now a new card from picks line 568"
+    },
+    {
+      "slug": "amul-high-protein-rose-shake",
+      "reason": "product no longer sold: shop.amul.com's full protein range (25 items, checked 2026-12-13) has no Amul High Protein Rose Shake 200 ml carton of 30; the nearest is the different Kool Protein Milkshake 180 mL. Its reading (picks line 406) is removed (audit log Entry 113)"
+    },
+    {
+      "slug": "amul-high-protein-cafe-latte-shake",
+      "reason": "product no longer sold: shop.amul.com's full protein range (25 items, checked 2026-12-13) has no Amul High Protein Cafe Latte Shake 200 ml carton of 30; the nearest is the different Kool Protein Milkshake 180 mL. Its reading (picks line 407) is removed (audit log Entry 113)"
+    },
+    {
+      "slug": "amul-high-protein-kesar-shake",
+      "reason": "product no longer sold: shop.amul.com's full protein range (25 items, checked 2026-12-13) has no Amul High Protein Kesar Shake 200 ml carton of 30; the nearest is the different Kool Protein Milkshake 180 mL. Its reading (picks line 408) is removed (audit log Entry 113)"
+    },
+    {
+      "slug": "amul-high-protein-chocolate-milkshake",
+      "reason": "product no longer sold: shop.amul.com's full protein range (25 items, checked 2026-12-13) has no Amul High Protein Chocolate Shake 200 ml carton of 30; the nearest is the different Kool Protein Milkshake 180 mL. Its reading (picks line 409) is removed (audit log Entry 113)"
+    },
+    {
+      "slug": "amul-fresh-malai-paneer-block",
+      "reason": "product no longer sold: Amul Fresh Malai Paneer is not on shop.amul.com (checked 2026-12-13). Its reading (picks line 441) is removed (audit log Entry 113)"
+    },
+    {
+      "slug": "the-whole-truth-peanut-butter-protein-bar",
+      "reason": "product no longer sold: thewholetruthfoods.com/products/peanut-butter-protein-bar returns 404 and the site's sitemap lists no such bar (checked 2026-12-13). Its reading (picks line 367) is removed (audit log Entry 113)"
+    },
+    {
+      "slug": "the-whole-truth-dark-chocolate-high-protein-muesli",
+      "reason": "product no longer sold: thewholetruthfoods.com/products/dark-chocolate-protein-muesli returns 404 and the sitemap lists no such muesli (checked 2026-12-13). Its reading (picks line 438) is removed (audit log Entry 113)"
+    }
+  ],
+  "rows": {
+    "ritebite-max-protein-choco-slim-protein-bar": {
+      "product": {
+        "id": "33fde0b7-bd41-49c1-afe8-626342fc4b55",
+        "brand_id": "5d148824-e06a-4a7f-abdb-f219830c42d1",
+        "category_id": "41c479d9-d190-4eca-be46-cfc059f542bc",
+        "name": "Choco Slim Protein Bar",
+        "slug": "ritebite-max-protein-choco-slim-protein-bar",
+        "description": "RiteBite Max Protein Active Choco Slim delivers 20g multi-source protein with 21 vitamins and minerals.",
+        "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/products/Max_Protein_Active_Choco_Slim_Protein_Bar.png?v=1739264899",
+        "is_active": true,
+        "created_at": "2026-10-04T11:00:31.294302+00:00",
+        "updated_at": "2026-10-18T08:35:08.637818+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "0b5152d4-ea8d-4d6b-978a-2cb15aaee7f9",
+          "product_id": "33fde0b7-bd41-49c1-afe8-626342fc4b55",
+          "variant_name": "Choco Slim 67g",
+          "slug": "ritebite-max-protein-choco-slim-protein-bar-choco-slim-67g",
+          "sku": "MAXPRO-ACTIVE-CHOCO-SLIM-67G",
+          "barcode_ean": null,
+          "mrp_inr": 130.0,
+          "net_weight_g": 67.0,
+          "serving_size_g": 67.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 275.0,
+          "protein_g": 20.0,
+          "total_fat_g": 9.0,
+          "saturated_fat_g": 4.5,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 5.0,
+          "total_carbs_g": 35.0,
+          "dietary_fiber_g": 5.0,
+          "total_sugars_g": 1.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 180.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Protein Blend (Soy Protein Isolate, Whey Protein Concentrate, Calcium Caseinate, Hydrolyzed Collagen)",
+            "Maltitol Syrup (INS 965(ii))",
+            "Refined Palmolein Oil",
+            "Dextrose Monohydrate",
+            "Dietary Fiber (Oat Fiber)",
+            "Cocoa Powder",
+            "Soy Lecithin (INS 322)"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk",
+            "Soy"
+          ],
+          "dietary_tags": [],
+          "primary_protein_source": "Soy Protein Isolate",
+          "protein_tier": "Tier 4 \u2013 Filler-Heavy (Collagen/Gelatin/Wheat Gluten)",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 6.5,
+          "protein_density_pct": 29.09,
+          "true_net_carbs_g": 30.0,
+          "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/products/Max_Protein_Active_Choco_Slim_Protein_Bar.png?v=1739264899",
+          "is_active": true,
+          "last_verified_at": "2026-10-13T07:44:08.52573+00:00",
+          "created_at": "2026-10-04T11:00:31.598542+00:00",
+          "updated_at": "2026-10-13T07:44:08.793162+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 130.0,
+          "best_cost_per_g_protein": 6.5,
+          "is_combo": false,
+          "is_available": true
+        },
+        {
+          "id": "7ff70704-5652-4970-8db9-8828b3ab6f29",
+          "product_id": "33fde0b7-bd41-49c1-afe8-626342fc4b55",
+          "variant_name": "Choco Slim 67g",
+          "slug": "ritebite-max-protein-choco-slim-protein-bar-ritebite-max-protein-choco-slim-protein-bar-choco-slim-67g",
+          "sku": "MAXPRO-ACTIVE-CHOCO-SLIM-67G",
+          "barcode_ean": null,
+          "mrp_inr": 130.0,
+          "net_weight_g": 67.0,
+          "serving_size_g": 67.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 275.0,
+          "protein_g": 20.0,
+          "total_fat_g": 9.0,
+          "saturated_fat_g": 4.5,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 5.0,
+          "total_carbs_g": 35.0,
+          "dietary_fiber_g": 5.0,
+          "total_sugars_g": 1.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 180.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Protein Blend (Soy Protein Isolate, Whey Protein Concentrate, Calcium Caseinate, Hydrolyzed Collagen)",
+            "Maltitol Syrup (INS 965(ii))",
+            "Refined Palmolein Oil",
+            "Dextrose Monohydrate",
+            "Dietary Fiber (Oat Fiber)",
+            "Cocoa Powder",
+            "Soy Lecithin (INS 322)"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk",
+            "Soy"
+          ],
+          "dietary_tags": [],
+          "primary_protein_source": "Soy Protein Isolate",
+          "protein_tier": "Tier 4 \u2013 Filler-Heavy (Collagen/Gelatin/Wheat Gluten)",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 6.5,
+          "protein_density_pct": 29.09,
+          "true_net_carbs_g": 30.0,
+          "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/products/Max_Protein_Active_Choco_Slim_Protein_Bar.png?v=1739264899",
+          "is_active": true,
+          "last_verified_at": "2026-10-18T08:35:09.148466+00:00",
+          "created_at": "2026-10-14T17:37:08.99333+00:00",
+          "updated_at": "2026-10-18T08:35:08.925155+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 130.0,
+          "best_cost_per_g_protein": 6.5,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "7cc9a310-b0d0-4099-b41d-56042e26c050",
+          "variant_id": "0b5152d4-ea8d-4d6b-978a-2cb15aaee7f9",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=RiteBite+Max+Protein+Choco+Slim+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:32.51759+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "2d09dbf9-21c4-4d7f-baa3-e029816cf7e3",
+          "variant_id": "0b5152d4-ea8d-4d6b-978a-2cb15aaee7f9",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=RiteBite+Max+Protein+Choco+Slim",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:32.51759+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "86fd9f6f-0308-48c8-88d5-54bd9fb81511",
+          "variant_id": "7ff70704-5652-4970-8db9-8828b3ab6f29",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=RiteBite+Max+Protein+Choco+Slim+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:09.317224+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "8e6d7d53-11c5-45ed-ade6-1ed0abca98c6",
+          "variant_id": "7ff70704-5652-4970-8db9-8828b3ab6f29",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=RiteBite+Max+Protein+Choco+Slim",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:09.317224+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "732d0da6-d627-466e-ab42-14e9553c855f",
+          "variant_id": "0b5152d4-ea8d-4d6b-978a-2cb15aaee7f9",
+          "platform": "d2c",
+          "url": "https://maxprotein.in/products/max-protein-bar-active-choco-slim",
+          "platform_price_inr": 130.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:09.705875+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "d668407d-fce4-40e6-8203-46634b2ade1e",
+          "variant_id": "7ff70704-5652-4970-8db9-8828b3ab6f29",
+          "platform": "d2c",
+          "url": "https://maxprotein.in/products/max-protein-bar-active-choco-slim",
+          "platform_price_inr": 130.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:09.317224+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": [
+        {
+          "id": "d43c05b9-612c-48a9-a174-37ef59ec9cb5",
+          "variant_id": "0b5152d4-ea8d-4d6b-978a-2cb15aaee7f9",
+          "flag_type": "maltitol_alert",
+          "flag_severity": "high",
+          "flag_label": "Maltitol Detected \u2014 GI 35-52",
+          "flag_description": "Maltitol has a Glycemic Index of 35-52, significantly higher than erythritol (0) or stevia (0). Often used in 'sugar-free' products marketed to diabetics.",
+          "matched_ingredient": "Maltitol Syrup",
+          "ins_number": "INS 965(ii)",
+          "created_at": "2026-10-13T07:44:09.39969+00:00"
+        },
+        {
+          "id": "9cab466f-e00f-463d-8159-5ed0b853cbab",
+          "variant_id": "0b5152d4-ea8d-4d6b-978a-2cb15aaee7f9",
+          "flag_type": "fat_quality",
+          "flag_severity": "high",
+          "flag_label": "Palm Oil / Hydrogenated Fat",
+          "flag_description": "Hydrogenated and partially hydrogenated oils contain trans fats linked to cardiovascular disease. Palm oil raises LDL cholesterol.",
+          "matched_ingredient": "Palm Oil",
+          "ins_number": null,
+          "created_at": "2026-10-13T07:44:09.39969+00:00"
+        },
+        {
+          "id": "107d71af-4e78-4488-9077-0e391ed069f0",
+          "variant_id": "0b5152d4-ea8d-4d6b-978a-2cb15aaee7f9",
+          "flag_type": "hidden_sugars",
+          "flag_severity": "amber",
+          "flag_label": "Hidden Sugar Source Detected",
+          "flag_description": "These ingredients are functionally equivalent to sugar but may not appear in the 'Added Sugars' line on the nutrition panel. They spike blood glucose similarly to table sugar.",
+          "matched_ingredient": "Dextrose",
+          "ins_number": null,
+          "created_at": "2026-10-13T07:44:09.39969+00:00"
+        },
+        {
+          "id": "f55a9fac-a962-4167-97e4-6243d29042e9",
+          "variant_id": "7ff70704-5652-4970-8db9-8828b3ab6f29",
+          "flag_type": "maltitol_alert",
+          "flag_severity": "high",
+          "flag_label": "Maltitol Detected \u2014 GI 35-52",
+          "flag_description": "Maltitol has a Glycemic Index of 35-52, significantly higher than erythritol (0) or stevia (0). Often used in 'sugar-free' products marketed to diabetics.",
+          "matched_ingredient": "Maltitol Syrup",
+          "ins_number": "INS 965(ii)",
+          "created_at": "2026-10-18T08:35:09.338075+00:00"
+        },
+        {
+          "id": "e2f537b0-8489-4620-b179-05b40d0235dc",
+          "variant_id": "7ff70704-5652-4970-8db9-8828b3ab6f29",
+          "flag_type": "fat_quality",
+          "flag_severity": "high",
+          "flag_label": "Palm Oil / Hydrogenated Fat",
+          "flag_description": "Hydrogenated and partially hydrogenated oils contain trans fats linked to cardiovascular disease. Palm oil raises LDL cholesterol.",
+          "matched_ingredient": "Palm Oil",
+          "ins_number": null,
+          "created_at": "2026-10-18T08:35:09.338075+00:00"
+        },
+        {
+          "id": "74b9d0e3-952f-43fe-bec1-109e41bb5121",
+          "variant_id": "7ff70704-5652-4970-8db9-8828b3ab6f29",
+          "flag_type": "hidden_sugars",
+          "flag_severity": "amber",
+          "flag_label": "Hidden Sugar Source Detected",
+          "flag_description": "These ingredients are functionally equivalent to sugar but may not appear in the 'Added Sugars' line on the nutrition panel. They spike blood glucose similarly to table sugar.",
+          "matched_ingredient": "Dextrose",
+          "ins_number": null,
+          "created_at": "2026-10-18T08:35:09.338075+00:00"
+        }
+      ]
+    },
+    "ritebite-max-protein-protein-chips": {
+      "product": {
+        "id": "06cd011a-f725-40ae-9350-14b98fb390ef",
+        "brand_id": "5d148824-e06a-4a7f-abdb-f219830c42d1",
+        "category_id": "dbfb27d4-18e2-459f-addd-e2a4f492e0ac",
+        "name": "Protein Chips",
+        "slug": "ritebite-max-protein-protein-chips",
+        "description": "Max Protein 7-Grain Spanish Tomato Protein Chips baked with 7 super grains and 10g protein per pack with 65% less fat than fried chips.",
+        "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/files/Packshot-Can_3_2b8292e2-4ec5-4feb-b473-11376f406d05.png?v=1787747182",
+        "is_active": true,
+        "created_at": "2026-10-04T11:00:46.948782+00:00",
+        "updated_at": "2026-10-18T08:35:29.081222+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "48a3251a-a799-4814-881c-b3888dae02d7",
+          "product_id": "06cd011a-f725-40ae-9350-14b98fb390ef",
+          "variant_name": "Spanish Tomato 60g",
+          "slug": "ritebite-max-protein-protein-chips-spanish-tomato-60g",
+          "sku": "MAXPRO-CHIPS-SPANISH-TOMATO-60G",
+          "barcode_ean": null,
+          "mrp_inr": 60.0,
+          "net_weight_g": 60.0,
+          "serving_size_g": 60.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 240.0,
+          "protein_g": 10.0,
+          "total_fat_g": 8.0,
+          "saturated_fat_g": 3.8,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 32.0,
+          "dietary_fiber_g": 4.0,
+          "total_sugars_g": 3.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 310.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Grain Blend (Oats, Brown Rice, Jowar, Ragi, Bajra)",
+            "Soy Protein Isolate",
+            "Whey Protein Concentrate",
+            "Refined Palmolein Oil",
+            "Maltodextrin (INS 1400)",
+            "Tomato Powder",
+            "Spices and Condiments"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Soy",
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian"
+          ],
+          "primary_protein_source": "Soy Protein Isolate",
+          "protein_tier": "Tier 3 \u2013 Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 6.0,
+          "protein_density_pct": 16.67,
+          "true_net_carbs_g": 28.0,
+          "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/files/Packshot-Can_3_2b8292e2-4ec5-4feb-b473-11376f406d05.png?v=1787747182",
+          "is_active": true,
+          "last_verified_at": "2026-10-13T07:44:26.375649+00:00",
+          "created_at": "2026-10-04T11:00:47.257873+00:00",
+          "updated_at": "2026-10-13T07:44:26.626472+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 60.0,
+          "best_cost_per_g_protein": 6.0,
+          "is_combo": false,
+          "is_available": true
+        },
+        {
+          "id": "0abd4fc6-1520-4a8b-8a5c-2ae75046147d",
+          "product_id": "06cd011a-f725-40ae-9350-14b98fb390ef",
+          "variant_name": "Spanish Tomato 60g",
+          "slug": "ritebite-max-protein-protein-chips-ritebite-max-protein-protein-chips-spanish-tomato-60g",
+          "sku": "MAXPRO-CHIPS-SPANISH-TOMATO-60G",
+          "barcode_ean": null,
+          "mrp_inr": 60.0,
+          "net_weight_g": 60.0,
+          "serving_size_g": 60.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 240.0,
+          "protein_g": 10.0,
+          "total_fat_g": 8.0,
+          "saturated_fat_g": 3.8,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 32.0,
+          "dietary_fiber_g": 4.0,
+          "total_sugars_g": 3.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 310.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Grain Blend (Oats, Brown Rice, Jowar, Ragi, Bajra)",
+            "Soy Protein Isolate",
+            "Whey Protein Concentrate",
+            "Refined Palmolein Oil",
+            "Maltodextrin (INS 1400)",
+            "Tomato Powder",
+            "Spices and Condiments"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Soy",
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian"
+          ],
+          "primary_protein_source": "Soy Protein Isolate",
+          "protein_tier": "Tier 3 \u2013 Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 6.0,
+          "protein_density_pct": 16.67,
+          "true_net_carbs_g": 28.0,
+          "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/files/Packshot-Can_3_2b8292e2-4ec5-4feb-b473-11376f406d05.png?v=1787747182",
+          "is_active": true,
+          "last_verified_at": "2026-10-18T08:35:29.592531+00:00",
+          "created_at": "2026-10-14T17:37:19.390575+00:00",
+          "updated_at": "2026-10-18T08:35:29.377144+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 60.0,
+          "best_cost_per_g_protein": 6.0,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "a83d676d-f408-45db-85d5-4adf6a81c447",
+          "variant_id": "48a3251a-a799-4814-881c-b3888dae02d7",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=RiteBite+Max+Protein+Protein+Chips",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:48.176229+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "7d134fb1-87a0-4a25-910f-2add70e84a91",
+          "variant_id": "48a3251a-a799-4814-881c-b3888dae02d7",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Max+Protein+Spanish+Tomato+Chips",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:48.176229+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "baee2f3e-057b-4fca-aa15-2fab1adf5594",
+          "variant_id": "0abd4fc6-1520-4a8b-8a5c-2ae75046147d",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=RiteBite+Max+Protein+Protein+Chips",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:19.784221+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "6aeaaecf-664e-4104-bf20-31127cf3cd8c",
+          "variant_id": "0abd4fc6-1520-4a8b-8a5c-2ae75046147d",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Max+Protein+Spanish+Tomato+Chips",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:19.784221+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "7868df51-6639-4c5a-a981-6d1a3aa99193",
+          "variant_id": "48a3251a-a799-4814-881c-b3888dae02d7",
+          "platform": "d2c",
+          "url": "https://maxprotein.in/products/max-protein-spanish-tomato-chips",
+          "platform_price_inr": 60.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:27.618263+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "01faa4c4-0a61-47a7-945c-97177d0a0a8a",
+          "variant_id": "0abd4fc6-1520-4a8b-8a5c-2ae75046147d",
+          "platform": "d2c",
+          "url": "https://maxprotein.in/products/max-protein-spanish-tomato-chips",
+          "platform_price_inr": 60.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:19.784221+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": [
+        {
+          "id": "2bd65ada-7acc-45e5-a26c-6e431728f035",
+          "variant_id": "48a3251a-a799-4814-881c-b3888dae02d7",
+          "flag_type": "fat_quality",
+          "flag_severity": "high",
+          "flag_label": "Palm Oil / Hydrogenated Fat",
+          "flag_description": "Hydrogenated and partially hydrogenated oils contain trans fats linked to cardiovascular disease. Palm oil raises LDL cholesterol.",
+          "matched_ingredient": "Palm Oil",
+          "ins_number": null,
+          "created_at": "2026-10-13T07:44:27.329285+00:00"
+        },
+        {
+          "id": "acd38c9e-65ed-44f5-8b67-1fb7abc4c106",
+          "variant_id": "48a3251a-a799-4814-881c-b3888dae02d7",
+          "flag_type": "hidden_sugars",
+          "flag_severity": "amber",
+          "flag_label": "Hidden Sugar Source Detected",
+          "flag_description": "These ingredients are functionally equivalent to sugar but may not appear in the 'Added Sugars' line on the nutrition panel. They spike blood glucose similarly to table sugar.",
+          "matched_ingredient": "Maltodextrin",
+          "ins_number": "INS 1400",
+          "created_at": "2026-10-13T07:44:27.329285+00:00"
+        },
+        {
+          "id": "507776a7-f115-4ef2-ad91-772349f0ba00",
+          "variant_id": "0abd4fc6-1520-4a8b-8a5c-2ae75046147d",
+          "flag_type": "fat_quality",
+          "flag_severity": "high",
+          "flag_label": "Palm Oil / Hydrogenated Fat",
+          "flag_description": "Hydrogenated and partially hydrogenated oils contain trans fats linked to cardiovascular disease. Palm oil raises LDL cholesterol.",
+          "matched_ingredient": "Palm Oil",
+          "ins_number": null,
+          "created_at": "2026-10-18T08:35:29.967461+00:00"
+        },
+        {
+          "id": "4d5a4c12-5eb1-4225-a729-95f87811cc98",
+          "variant_id": "0abd4fc6-1520-4a8b-8a5c-2ae75046147d",
+          "flag_type": "hidden_sugars",
+          "flag_severity": "amber",
+          "flag_label": "Hidden Sugar Source Detected",
+          "flag_description": "These ingredients are functionally equivalent to sugar but may not appear in the 'Added Sugars' line on the nutrition panel. They spike blood glucose similarly to table sugar.",
+          "matched_ingredient": "Maltodextrin",
+          "ins_number": "INS 1400",
+          "created_at": "2026-10-18T08:35:29.967461+00:00"
+        }
+      ]
+    },
+    "ritebite-daily-protein-bar-choco-berry": {
+      "product": {
+        "id": "8e71253e-f5ec-4cbc-aa7a-c8f445b73365",
+        "brand_id": "d92caa90-5153-486a-b45b-6ce0e24bd913",
+        "category_id": "41c479d9-d190-4eca-be46-cfc059f542bc",
+        "name": "Daily Protein Bar Choco Berry",
+        "slug": "ritebite-daily-protein-bar-choco-berry",
+        "description": "Everyday pocket snack delivering 10g protein, 21 essential vitamins & minerals, and electrolyte balance with the sweet-tart goodness of real berries.",
+        "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/files/Mood-Shot_1.png?v=1787741576",
+        "is_active": true,
+        "created_at": "2026-10-26T15:36:39.849483+00:00",
+        "updated_at": "2026-10-27T11:07:36.908511+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "74ad57a4-b8c3-4255-9a3b-08ad22427180",
+          "product_id": "8e71253e-f5ec-4cbc-aa7a-c8f445b73365",
+          "variant_name": "50g Bar",
+          "slug": "ritebite-daily-protein-bar-choco-berry-50g-bar",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 70.0,
+          "net_weight_g": 50.0,
+          "serving_size_g": 50.0,
+          "servings_per_pack": 1,
+          "serving_size_label": "50 g (1 bar)",
+          "calories_kcal": 185.0,
+          "protein_g": 10.0,
+          "total_fat_g": 5.5,
+          "saturated_fat_g": 2.2,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 23.0,
+          "dietary_fiber_g": 5.0,
+          "total_sugars_g": 7.0,
+          "added_sugars_g": 4.0,
+          "sodium_mg": 75.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Protein Blend (Soy Protein Nuggets, Whey Protein Concentrate, Calcium Caseinate)",
+            "Dark Compound",
+            "Dietary Fibre (FOS)",
+            "Dried Cranberries",
+            "Strawberries",
+            "Oats",
+            "Honey",
+            "Vitamins & Minerals"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Protein Blend (Soy Protein Nuggets, Whey Protein Concentrate, Calcium Caseinate)",
+              "position": 1
+            },
+            {
+              "name": "Dark Compound",
+              "position": 2
+            },
+            {
+              "name": "Dietary Fibre (FOS)",
+              "position": 3
+            },
+            {
+              "name": "Dried Cranberries",
+              "position": 4
+            },
+            {
+              "name": "Strawberries",
+              "position": 5
+            },
+            {
+              "name": "Oats",
+              "position": 6
+            },
+            {
+              "name": "Honey",
+              "position": 7
+            },
+            {
+              "name": "Vitamins & Minerals",
+              "position": 8
+            }
+          ],
+          "allergens": [
+            "Milk",
+            "Soy",
+            "Oats"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "High-Fibre"
+          ],
+          "primary_protein_source": "Whey Protein Concentrate",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 7.0,
+          "protein_density_pct": 21.62,
+          "true_net_carbs_g": 18.0,
+          "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/files/Mood-Shot_1.png?v=1787741576",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:36:39.402632+00:00",
+          "created_at": "2026-10-26T15:36:40.156662+00:00",
+          "updated_at": "2026-10-27T11:07:36.995345+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 70.0,
+          "best_cost_per_g_protein": 7.0,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "e61c9d2d-9bfe-4a80-9bf1-fc1582e3e12e",
+          "variant_id": "74ad57a4-b8c3-4255-9a3b-08ad22427180",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=RiteBite+Daily+Protein+Bar+Choco+Berry+50g+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:41.255331+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "ed93ad87-15f6-4baa-a9a7-6666b875107f",
+          "variant_id": "74ad57a4-b8c3-4255-9a3b-08ad22427180",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=RiteBite+Daily+Protein+Bar+Choco+Berry+50g+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:41.255331+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "b37d622b-32c1-426b-b7a2-6e9a7b95d902",
+          "variant_id": "74ad57a4-b8c3-4255-9a3b-08ad22427180",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=RiteBite+Daily+Protein+Bar+Choco+Berry+50g+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:41.255331+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "a496a971-e1e8-4fda-a9e6-74527454aea5",
+          "variant_id": "74ad57a4-b8c3-4255-9a3b-08ad22427180",
+          "platform": "instamart",
+          "url": "https://www.swiggy.com/instamart/search?query=RiteBite+Daily+Protein+Bar+Choco+Berry+50g+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:41.255331+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "4e943bd5-b962-40fd-a12c-3b877f419f08",
+          "variant_id": "74ad57a4-b8c3-4255-9a3b-08ad22427180",
+          "platform": "d2c",
+          "url": "https://ritebite.com/products/daily-protein-bar-choco-berry",
+          "platform_price_inr": 70.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:41.255331+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "ritebite-daily-protein-bar-choco-almond": {
+      "product": {
+        "id": "44611bee-7730-4c52-a786-d4c6a17c9005",
+        "brand_id": "d92caa90-5153-486a-b45b-6ce0e24bd913",
+        "category_id": "41c479d9-d190-4eca-be46-cfc059f542bc",
+        "name": "Daily Protein Bar Choco Almond",
+        "slug": "ritebite-daily-protein-bar-choco-almond",
+        "description": "Satisfying snack bar packed with roasted crunchy almonds, chocolate chips, and 10g balanced protein for afternoon hunger.",
+        "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/files/Max_Protein_Daily_Choco_Almond_Bar_2.png?v=1787739677",
+        "is_active": true,
+        "created_at": "2026-10-26T15:36:43.001096+00:00",
+        "updated_at": "2026-10-27T11:07:37.043298+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "f71ff53f-97e8-469b-ba9d-963351773716",
+          "product_id": "44611bee-7730-4c52-a786-d4c6a17c9005",
+          "variant_name": "50g Bar",
+          "slug": "ritebite-daily-protein-bar-choco-almond-50g-bar",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 70.0,
+          "net_weight_g": 50.0,
+          "serving_size_g": 50.0,
+          "servings_per_pack": 1,
+          "serving_size_label": "50 g (1 bar)",
+          "calories_kcal": 188.0,
+          "protein_g": 10.0,
+          "total_fat_g": 6.0,
+          "saturated_fat_g": 2.4,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 22.5,
+          "dietary_fiber_g": 5.0,
+          "total_sugars_g": 6.5,
+          "added_sugars_g": 3.5,
+          "sodium_mg": 75.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Protein Blend (Soy Protein Nuggets, Whey Protein Concentrate)",
+            "Roasted California Almonds (12%)",
+            "Dark Chocolate Coating",
+            "Dietary Fibre",
+            "Rolled Oats",
+            "Honey",
+            "Vitamins & Minerals"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Protein Blend (Soy Protein Nuggets, Whey Protein Concentrate)",
+              "position": 1
+            },
+            {
+              "name": "Roasted California Almonds (12%)",
+              "position": 2
+            },
+            {
+              "name": "Dark Chocolate Coating",
+              "position": 3
+            },
+            {
+              "name": "Dietary Fibre",
+              "position": 4
+            },
+            {
+              "name": "Rolled Oats",
+              "position": 5
+            },
+            {
+              "name": "Honey",
+              "position": 6
+            },
+            {
+              "name": "Vitamins & Minerals",
+              "position": 7
+            }
+          ],
+          "allergens": [
+            "Milk",
+            "Soy",
+            "Almonds",
+            "Oats"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "High-Fibre"
+          ],
+          "primary_protein_source": "Whey Protein Concentrate",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 7.0,
+          "protein_density_pct": 21.28,
+          "true_net_carbs_g": 17.5,
+          "image_url": "https://cdn.shopify.com/s/files/1/0512/8827/7146/files/Max_Protein_Daily_Choco_Almond_Bar_2.png?v=1787739677",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:36:42.562422+00:00",
+          "created_at": "2026-10-26T15:36:43.33296+00:00",
+          "updated_at": "2026-10-27T11:07:37.128537+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 70.0,
+          "best_cost_per_g_protein": 7.0,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "577f15b3-0396-48ae-84c3-7ffd08b73d7b",
+          "variant_id": "f71ff53f-97e8-469b-ba9d-963351773716",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=RiteBite+Daily+Protein+Bar+Choco+Almond+50g+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:44.239966+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "945f99e2-dda0-490b-90a2-b235a8f86a34",
+          "variant_id": "f71ff53f-97e8-469b-ba9d-963351773716",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=RiteBite+Daily+Protein+Bar+Choco+Almond+50g+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:44.239966+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "d567b578-3f11-4717-b81f-7018e34fda2d",
+          "variant_id": "f71ff53f-97e8-469b-ba9d-963351773716",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=RiteBite+Daily+Protein+Bar+Choco+Almond+50g+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:44.239966+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "6b9adf80-3dd1-4c19-bd04-8e779f9ce6ac",
+          "variant_id": "f71ff53f-97e8-469b-ba9d-963351773716",
+          "platform": "instamart",
+          "url": "https://www.swiggy.com/instamart/search?query=RiteBite+Daily+Protein+Bar+Choco+Almond+50g+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:44.239966+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "a5ee53e0-6525-4d33-94ca-202afccdfd8f",
+          "variant_id": "f71ff53f-97e8-469b-ba9d-963351773716",
+          "platform": "d2c",
+          "url": "https://ritebite.com/products/daily-protein-bar-choco-almond",
+          "platform_price_inr": 70.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:36:44.239966+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "muscleblaze-fuel-one-whey-protein": {
+      "product": {
+        "id": "5a846616-e2d2-4b42-ad13-083886b1f718",
+        "brand_id": "c305c76b-eb49-44de-8277-d2fb4197129a",
+        "category_id": "20b37e92-1f3b-4a80-a1a5-f75b5733308a",
+        "name": "Fuel One Whey Protein",
+        "slug": "muscleblaze-fuel-one-whey-protein",
+        "description": null,
+        "image_url": "https://img4.hkrtcdn.com/32384/prd_3238333-Fuel-One-Whey-Protein-2.2-lb-Unflavoured_o.jpg",
+        "is_active": true,
+        "created_at": "2026-10-18T08:33:51.570639+00:00",
+        "updated_at": "2026-10-27T11:07:16.359133+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "0365cf03-13d4-4cd7-9c20-dccece33e3dd",
+          "product_id": "5a846616-e2d2-4b42-ad13-083886b1f718",
+          "variant_name": "Chocolate 1kg",
+          "slug": "muscleblaze-fuel-one-whey-protein-chocolate-1kg",
+          "sku": "fuel-one-1kg",
+          "barcode_ean": null,
+          "mrp_inr": 2199.0,
+          "net_weight_g": 1000.0,
+          "serving_size_g": 39.0,
+          "servings_per_pack": 26,
+          "serving_size_label": "1 Heaping Scoop (39g)",
+          "calories_kcal": 150.77,
+          "protein_g": 24.0,
+          "total_fat_g": 2.11,
+          "saturated_fat_g": 1.35,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 64.49,
+          "total_carbs_g": 8.78,
+          "dietary_fiber_g": 0.0,
+          "total_sugars_g": 5.85,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 200.85,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Whey Protein Concentrate",
+            "Skimmed Milk Powder",
+            "Cocoa Powder",
+            "Nature Identical Flavouring Substances",
+            "Sodium Chloride",
+            "Emulsifier (INS 322(i))",
+            "Sweetener (INS 955)"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Whey Protein Concentrate",
+              "position": 1
+            },
+            {
+              "name": "Skimmed Milk Powder",
+              "position": 2
+            },
+            {
+              "name": "Cocoa Powder",
+              "position": 3
+            },
+            {
+              "name": "Nature Identical Flavouring Substances",
+              "position": 4
+            },
+            {
+              "name": "Sodium Chloride",
+              "position": 5
+            },
+            {
+              "name": "Emulsifier (INS 322(i))",
+              "position": 6
+            },
+            {
+              "name": "Sweetener (INS 955)",
+              "position": 7
+            }
+          ],
+          "allergens": [
+            "milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Whey Protein Concentrate",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 3.57,
+          "protein_density_pct": 63.67,
+          "true_net_carbs_g": 8.78,
+          "image_url": "https://img4.hkrtcdn.com/32384/prd_3238333-Fuel-One-Whey-Protein-2.2-lb-Unflavoured_o.jpg",
+          "is_active": true,
+          "last_verified_at": "2026-10-18T08:33:52.076923+00:00",
+          "created_at": "2026-10-18T08:33:51.884984+00:00",
+          "updated_at": "2026-10-27T11:07:16.448441+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 1899.0,
+          "best_cost_per_g_protein": 3.09,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "5a757ee8-6d61-4bc0-aea7-48de72dfd499",
+          "variant_id": "0365cf03-13d4-4cd7-9c20-dccece33e3dd",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=MuscleBlaze+Fuel+One+Whey+Protein+Chocolate+1kg",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-18T08:33:52.410251+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "76ebef6a-700f-4f7a-a97e-b0f37220b47e",
+          "variant_id": "0365cf03-13d4-4cd7-9c20-dccece33e3dd",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=MuscleBlaze+Fuel+One+Whey+Protein+Chocolate+1kg",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-18T08:33:52.410251+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "1c136bdf-013c-47c5-b59a-3ff10541445c",
+          "variant_id": "0365cf03-13d4-4cd7-9c20-dccece33e3dd",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=MuscleBlaze+Fuel+One+Whey+Protein+Chocolate+1kg",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-18T08:33:52.410251+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "ae1be41f-4b20-4f28-99bb-43bfddbc546a",
+          "variant_id": "0365cf03-13d4-4cd7-9c20-dccece33e3dd",
+          "platform": "instamart",
+          "url": "https://www.swiggy.com/instamart/search?query=MuscleBlaze+Fuel+One+Whey+Protein+Chocolate+1kg",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-18T08:33:52.410251+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "b6bda8f5-fad8-4d16-be83-16ae22643613",
+          "variant_id": "0365cf03-13d4-4cd7-9c20-dccece33e3dd",
+          "platform": "d2c",
+          "url": "https://www.muscleblaze.com/sv/fuel-one-whey-protein/SP-72739",
+          "platform_price_inr": 1899.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-18T08:33:52.410251+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "phab-warm-cocoa-protein-bar": {
+      "product": {
+        "id": "e17d3321-e431-4d44-912b-6071dea3da61",
+        "brand_id": "09f80122-7e05-4c5c-afa5-c429c259c09a",
+        "category_id": "41c479d9-d190-4eca-be46-cfc059f542bc",
+        "name": "Warm Cocoa Protein Bar",
+        "slug": "phab-warm-cocoa-protein-bar",
+        "description": "Phab Chocolate Warm Cocoa Protein Bar provides rich chocolate fudge flavor with 17g high quality whey and milk protein.",
+        "image_url": "https://cdn.shopify.com/s/files/1/0563/1891/8790/files/Frame2087330034.webp?v=1784525025",
+        "is_active": true,
+        "created_at": "2026-10-04T11:00:33.723205+00:00",
+        "updated_at": "2026-10-18T08:35:33.075724+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "d0aa742b-81be-47d3-9ff9-3733bb9d431d",
+          "product_id": "e17d3321-e431-4d44-912b-6071dea3da61",
+          "variant_name": "Single Bar 55g",
+          "slug": "phab-warm-cocoa-protein-bar-single-bar-55g",
+          "sku": "PHAB-WARM-COCOA-55G",
+          "barcode_ean": null,
+          "mrp_inr": 130.0,
+          "net_weight_g": 55.0,
+          "serving_size_g": 55.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 210.0,
+          "protein_g": 17.0,
+          "total_fat_g": 7.0,
+          "saturated_fat_g": 2.0,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 5.0,
+          "total_carbs_g": 22.0,
+          "dietary_fiber_g": 6.0,
+          "total_sugars_g": 2.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 85.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Whey Protein Concentrate",
+            "Milk Protein Isolate",
+            "Almonds",
+            "Fructooligosaccharides",
+            "Cocoa Mass",
+            "Steviol Glycosides"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk",
+            "Tree Nuts"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free"
+          ],
+          "primary_protein_source": "Whey Protein Concentrate",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 7.65,
+          "protein_density_pct": 32.38,
+          "true_net_carbs_g": 16.0,
+          "image_url": "https://cdn.shopify.com/s/files/1/0563/1891/8790/files/Frame2087330034.webp?v=1784525025",
+          "is_active": true,
+          "last_verified_at": "2026-10-13T07:44:10.922649+00:00",
+          "created_at": "2026-10-04T11:00:34.031987+00:00",
+          "updated_at": "2026-10-13T07:44:11.181434+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 130.0,
+          "best_cost_per_g_protein": 7.65,
+          "is_combo": false,
+          "is_available": true
+        },
+        {
+          "id": "ec89fc31-d4a9-4a67-ad27-f7544bda33e6",
+          "product_id": "e17d3321-e431-4d44-912b-6071dea3da61",
+          "variant_name": "Single Bar 55g",
+          "slug": "phab-warm-cocoa-protein-bar-phab-warm-cocoa-protein-bar-single-bar-55g",
+          "sku": "PHAB-WARM-COCOA-55G",
+          "barcode_ean": null,
+          "mrp_inr": 130.0,
+          "net_weight_g": 55.0,
+          "serving_size_g": 55.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 210.0,
+          "protein_g": 17.0,
+          "total_fat_g": 7.0,
+          "saturated_fat_g": 2.0,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 5.0,
+          "total_carbs_g": 22.0,
+          "dietary_fiber_g": 6.0,
+          "total_sugars_g": 2.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 85.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Whey Protein Concentrate",
+            "Milk Protein Isolate",
+            "Almonds",
+            "Fructooligosaccharides",
+            "Cocoa Mass",
+            "Steviol Glycosides"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk",
+            "Tree Nuts"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free"
+          ],
+          "primary_protein_source": "Whey Protein Concentrate",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 7.65,
+          "protein_density_pct": 32.38,
+          "true_net_carbs_g": 16.0,
+          "image_url": "https://cdn.shopify.com/s/files/1/0563/1891/8790/files/Frame2087330034.webp?v=1784525025",
+          "is_active": true,
+          "last_verified_at": "2026-10-18T08:35:33.424568+00:00",
+          "created_at": "2026-10-14T17:37:21.136162+00:00",
+          "updated_at": "2026-10-18T08:35:33.218363+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 130.0,
+          "best_cost_per_g_protein": 7.65,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "027719f1-c885-4963-b0dd-8404133d47de",
+          "variant_id": "d0aa742b-81be-47d3-9ff9-3733bb9d431d",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=Phab+Warm+Cocoa+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:34.633427+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "b91bb4b5-aaa5-47d3-bdac-d47e3d3f86fc",
+          "variant_id": "d0aa742b-81be-47d3-9ff9-3733bb9d431d",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Phab+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:11.883472+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "cf127e33-da40-4262-8704-59585615b941",
+          "variant_id": "d0aa742b-81be-47d3-9ff9-3733bb9d431d",
+          "platform": "d2c",
+          "url": "https://getphab.com/products/phab-21g-protein-bar-chocolate-brownie",
+          "platform_price_inr": 130.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:11.883472+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "42ac818d-bab6-497a-a104-90c4e6f44dd8",
+          "variant_id": "ec89fc31-d4a9-4a67-ad27-f7544bda33e6",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=Phab+Warm+Cocoa+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:21.355297+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "2000c9d2-d663-429b-9b7e-c267fa559022",
+          "variant_id": "ec89fc31-d4a9-4a67-ad27-f7544bda33e6",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Phab+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:21.355297+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "e958ec78-9c00-4075-a953-25bdb704db50",
+          "variant_id": "ec89fc31-d4a9-4a67-ad27-f7544bda33e6",
+          "platform": "d2c",
+          "url": "https://getphab.com/products/phab-21g-protein-bar-chocolate-brownie",
+          "platform_price_inr": 130.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:21.355297+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "yoga-bar-high-protein-oats-crisps": {
+      "product": {
+        "id": "9acb607c-3e4d-4f78-9918-1096f52a3a6a",
+        "brand_id": "b03a0479-74dc-4d91-a25a-50963af8fad3",
+        "category_id": "928184e6-3fbf-4d4f-958c-4a6b6518e067",
+        "name": "High Protein Oats Crisps",
+        "slug": "yoga-bar-high-protein-oats-crisps",
+        "description": "Crunchy roasted oats crisps seasoned with fiery Peri Peri spices and boosted with 8g pure whey protein.",
+        "image_url": "https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=800&q=80",
+        "is_active": true,
+        "created_at": "2026-10-04T11:00:49.383853+00:00",
+        "updated_at": "2026-10-18T08:35:20.438663+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "b9ebb4d7-57a3-40c2-9c7a-63a5443261dd",
+          "product_id": "9acb607c-3e4d-4f78-9918-1096f52a3a6a",
+          "variant_name": "Peri Peri 50g",
+          "slug": "yoga-bar-high-protein-oats-crisps-peri-peri-50g",
+          "sku": "YOGABAR-OATS-CRISPS-PERIPERI-50G",
+          "barcode_ean": null,
+          "mrp_inr": 75.0,
+          "net_weight_g": 50.0,
+          "serving_size_g": 50.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 195.0,
+          "protein_g": 8.0,
+          "total_fat_g": 6.5,
+          "saturated_fat_g": 1.0,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 26.0,
+          "dietary_fiber_g": 4.0,
+          "total_sugars_g": 2.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 240.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Rolled Oats (45%)",
+            "Whey Protein Concentrate",
+            "Rice Crisps",
+            "High Oleic Sunflower Oil",
+            "Peri Peri Seasoning",
+            "Sea Salt"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian"
+          ],
+          "primary_protein_source": "Whey Protein Concentrate",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 9.38,
+          "protein_density_pct": 16.41,
+          "true_net_carbs_g": 22.0,
+          "image_url": "https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=800&q=80",
+          "is_active": true,
+          "last_verified_at": "2026-10-13T07:44:29.405295+00:00",
+          "created_at": "2026-10-04T11:00:49.683048+00:00",
+          "updated_at": "2026-10-13T07:44:29.657142+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "is_combo": false,
+          "is_available": true
+        },
+        {
+          "id": "cd41acf9-b31b-4b32-9cb7-96285bf38e9b",
+          "product_id": "9acb607c-3e4d-4f78-9918-1096f52a3a6a",
+          "variant_name": "Peri Peri 50g",
+          "slug": "yoga-bar-high-protein-oats-crisps-yoga-bar-high-protein-oats-crisps-peri-peri-50g",
+          "sku": "YOGABAR-OATS-CRISPS-PERIPERI-50G",
+          "barcode_ean": null,
+          "mrp_inr": 75.0,
+          "net_weight_g": 50.0,
+          "serving_size_g": 50.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 195.0,
+          "protein_g": 8.0,
+          "total_fat_g": 6.5,
+          "saturated_fat_g": 1.0,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 26.0,
+          "dietary_fiber_g": 4.0,
+          "total_sugars_g": 2.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 240.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Rolled Oats (45%)",
+            "Whey Protein Concentrate",
+            "Rice Crisps",
+            "High Oleic Sunflower Oil",
+            "Peri Peri Seasoning",
+            "Sea Salt"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian"
+          ],
+          "primary_protein_source": "Whey Protein Concentrate",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 9.38,
+          "protein_density_pct": 16.41,
+          "true_net_carbs_g": 22.0,
+          "image_url": "https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=800&q=80",
+          "is_active": true,
+          "last_verified_at": "2026-10-18T08:35:20.780675+00:00",
+          "created_at": "2026-10-14T17:37:14.567303+00:00",
+          "updated_at": "2026-10-18T08:35:20.56604+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "ca198964-bf84-4bd7-9788-cf33c25bd656",
+          "variant_id": "b9ebb4d7-57a3-40c2-9c7a-63a5443261dd",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=Yoga+Bar+High+Protein+Oats+Crisps",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:50.29281+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "45f44a2d-375d-4b70-b9bc-2f17cd1a91a0",
+          "variant_id": "b9ebb4d7-57a3-40c2-9c7a-63a5443261dd",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Yoga+Bar+Oats+Crisps",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:50.29281+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "cf27c2c6-6b28-4205-aa30-17535497dd13",
+          "variant_id": "cd41acf9-b31b-4b32-9cb7-96285bf38e9b",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=Yoga+Bar+High+Protein+Oats+Crisps",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:14.785249+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "45025ddf-4db1-44bb-87e2-031a4e8df9ad",
+          "variant_id": "cd41acf9-b31b-4b32-9cb7-96285bf38e9b",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Yoga+Bar+Oats+Crisps",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:14.785249+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "the-whole-truth-protein-namkeen-mixture": {
+      "product": {
+        "id": "8daa45d2-7dc9-4d41-8e9e-b39889f50ab7",
+        "brand_id": "fdfc1fbf-b3b0-40eb-8289-e080c1f2c64c",
+        "category_id": "dbfb27d4-18e2-459f-addd-e2a4f492e0ac",
+        "name": "Protein Namkeen Mixture",
+        "slug": "the-whole-truth-protein-namkeen-mixture",
+        "description": "Slow roasted clean protein namkeen mixture made with whole moong dal, roasted nuts, and cold-pressed oil with zero palm oil or fillers.",
+        "image_url": "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?auto=format&fit=crop&w=800&q=80",
+        "is_active": true,
+        "created_at": "2026-10-04T11:00:44.832383+00:00",
+        "updated_at": "2026-10-18T08:35:31.134234+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "9db5d13c-5f91-42ab-ba40-0cececc079fa",
+          "product_id": "8daa45d2-7dc9-4d41-8e9e-b39889f50ab7",
+          "variant_name": "Roasted Mixture 120g",
+          "slug": "the-whole-truth-protein-namkeen-mixture-roasted-mixture-120g",
+          "sku": "TWT-NAMKEEN-MIXTURE-120G",
+          "barcode_ean": null,
+          "mrp_inr": 199.0,
+          "net_weight_g": 120.0,
+          "serving_size_g": 40.0,
+          "servings_per_pack": 3,
+          "serving_size_label": null,
+          "calories_kcal": 180.0,
+          "protein_g": 10.0,
+          "total_fat_g": 8.0,
+          "saturated_fat_g": 1.8,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 18.0,
+          "dietary_fiber_g": 4.0,
+          "total_sugars_g": 1.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 220.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Moong Dal",
+            "Pea Protein Isolate",
+            "Roasted Cashews",
+            "Spices (Chilli, Turmeric, Cumin)",
+            "Cold Pressed Groundnut Oil",
+            "Rock Salt"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Tree Nuts",
+            "Peanuts"
+          ],
+          "dietary_tags": [
+            "Vegan",
+            "Gluten-Free",
+            "Palm-Oil-Free"
+          ],
+          "primary_protein_source": "Pea Protein Isolate",
+          "protein_tier": "Tier 3 \u2013 Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 6.63,
+          "protein_density_pct": 22.22,
+          "true_net_carbs_g": 14.0,
+          "image_url": "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?auto=format&fit=crop&w=800&q=80",
+          "is_active": true,
+          "last_verified_at": "2026-10-13T07:44:23.955694+00:00",
+          "created_at": "2026-10-04T11:00:45.136451+00:00",
+          "updated_at": "2026-10-13T07:44:24.208878+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "is_combo": false,
+          "is_available": true
+        },
+        {
+          "id": "1661d3d3-e9a5-4b34-8373-01d1efa22f6e",
+          "product_id": "8daa45d2-7dc9-4d41-8e9e-b39889f50ab7",
+          "variant_name": "Roasted Mixture 120g",
+          "slug": "the-whole-truth-protein-namkeen-mixture-the-whole-truth-protein-namkeen-mixture-roasted-mixture-120g",
+          "sku": "TWT-NAMKEEN-MIXTURE-120G",
+          "barcode_ean": null,
+          "mrp_inr": 199.0,
+          "net_weight_g": 120.0,
+          "serving_size_g": 40.0,
+          "servings_per_pack": 3,
+          "serving_size_label": null,
+          "calories_kcal": 180.0,
+          "protein_g": 10.0,
+          "total_fat_g": 8.0,
+          "saturated_fat_g": 1.8,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 18.0,
+          "dietary_fiber_g": 4.0,
+          "total_sugars_g": 1.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 220.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Moong Dal",
+            "Pea Protein Isolate",
+            "Roasted Cashews",
+            "Spices (Chilli, Turmeric, Cumin)",
+            "Cold Pressed Groundnut Oil",
+            "Rock Salt"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Tree Nuts",
+            "Peanuts"
+          ],
+          "dietary_tags": [
+            "Vegan",
+            "Gluten-Free",
+            "Palm-Oil-Free"
+          ],
+          "primary_protein_source": "Pea Protein Isolate",
+          "protein_tier": "Tier 3 \u2013 Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 6.63,
+          "protein_density_pct": 22.22,
+          "true_net_carbs_g": 14.0,
+          "image_url": "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?auto=format&fit=crop&w=800&q=80",
+          "is_active": true,
+          "last_verified_at": "2026-10-18T08:35:31.483993+00:00",
+          "created_at": "2026-10-14T17:37:20.322543+00:00",
+          "updated_at": "2026-10-18T08:35:31.26469+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "319dc827-33ef-4577-a5d6-b8d31be0cc45",
+          "variant_id": "1661d3d3-e9a5-4b34-8373-01d1efa22f6e",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=The+Whole+Truth+Protein+Namkeen+Mixture",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:20.572941+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "3be9ab04-fd80-4205-a06e-192c0753d708",
+          "variant_id": "1661d3d3-e9a5-4b34-8373-01d1efa22f6e",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=The+Whole+Truth+Protein+Namkeen",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:20.572941+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "db5e00cb-accb-4a07-85ac-64f07b2b34a3",
+          "variant_id": "9db5d13c-5f91-42ab-ba40-0cececc079fa",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=The+Whole+Truth+Protein+Namkeen+Mixture",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:45.742812+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "a2973829-8b36-499b-b6ee-714ea3c8702d",
+          "variant_id": "9db5d13c-5f91-42ab-ba40-0cececc079fa",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=The+Whole+Truth+Protein+Namkeen",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:45.742812+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "the-whole-truth-protein-cookie-dark-chocolate": {
+      "product": {
+        "id": "381b01d9-8c02-4f82-9e49-46389d45b740",
+        "brand_id": "fdfc1fbf-b3b0-40eb-8289-e080c1f2c64c",
+        "category_id": "846caa1c-1367-4b31-a678-88d539000304",
+        "name": "Protein Cookie Dark Chocolate",
+        "slug": "the-whole-truth-protein-cookie-dark-chocolate",
+        "description": "100% clean-label baked protein cookie with only 7 real pantry ingredients. Sweetened exclusively with whole dates \u2014 zero refined sugar, zero artificial sweeteners, zero maida.",
+        "image_url": "https://thewholetruthfoods.com/cdn/shop/products/protein_cookie_dark_chocolate_50g.jpg",
+        "is_active": true,
+        "created_at": "2026-10-26T15:34:10.646753+00:00",
+        "updated_at": "2026-10-26T15:34:10.646753+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "6806a2a2-4357-4a5a-9204-22f5daffaa82",
+          "product_id": "381b01d9-8c02-4f82-9e49-46389d45b740",
+          "variant_name": "50g Cookie",
+          "slug": "the-whole-truth-protein-cookie-dark-chocolate-50g-cookie",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 80.0,
+          "net_weight_g": 50.0,
+          "serving_size_g": 50.0,
+          "servings_per_pack": 1,
+          "serving_size_label": "50 g (1 cookie)",
+          "calories_kcal": 218.0,
+          "protein_g": 10.0,
+          "total_fat_g": 9.5,
+          "saturated_fat_g": 2.2,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 2.0,
+          "total_carbs_g": 23.0,
+          "dietary_fiber_g": 4.5,
+          "total_sugars_g": 9.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 40.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Whey Protein Concentrate",
+            "Dates",
+            "Rolled Oats",
+            "Raw Cacao Powder (12%)",
+            "Almond Butter",
+            "Cocoa Butter",
+            "Pink Himalayan Salt"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Whey Protein Concentrate",
+              "position": 1
+            },
+            {
+              "name": "Dates",
+              "position": 2
+            },
+            {
+              "name": "Rolled Oats",
+              "position": 3
+            },
+            {
+              "name": "Raw Cacao Powder (12%)",
+              "position": 4
+            },
+            {
+              "name": "Almond Butter",
+              "position": 5
+            },
+            {
+              "name": "Cocoa Butter",
+              "position": 6
+            },
+            {
+              "name": "Pink Himalayan Salt",
+              "position": 7
+            }
+          ],
+          "allergens": [
+            "Milk",
+            "Oats",
+            "Almonds"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Clean Label",
+            "High-Fibre",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Whey Protein Concentrate",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 8.0,
+          "protein_density_pct": 18.35,
+          "true_net_carbs_g": 18.5,
+          "image_url": "https://thewholetruthfoods.com/cdn/shop/products/protein_cookie_dark_chocolate_50g.jpg",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:34:10.20125+00:00",
+          "created_at": "2026-10-26T15:34:10.990093+00:00",
+          "updated_at": "2026-10-26T15:34:10.990093+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 80.0,
+          "best_cost_per_g_protein": 8.0,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "6de6cffe-38e6-4550-84f9-44fc5b35c53a",
+          "variant_id": "6806a2a2-4357-4a5a-9204-22f5daffaa82",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=The+Whole+Truth+Protein+Cookie+Dark+Chocolate+50g+Cookie",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:11.67776+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "58a91d43-996e-442e-bc56-72633fe94666",
+          "variant_id": "6806a2a2-4357-4a5a-9204-22f5daffaa82",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=The+Whole+Truth+Protein+Cookie+Dark+Chocolate+50g+Cookie",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:11.67776+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "ff51a5f3-6fa8-46d9-bf7b-9a762e92437a",
+          "variant_id": "6806a2a2-4357-4a5a-9204-22f5daffaa82",
+          "platform": "d2c",
+          "url": "https://thewholetruthfoods.com/products/protein-cookie-dark-chocolate",
+          "platform_price_inr": 80.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:11.67776+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "1b6220bc-fd2b-4128-834f-1a54b7755126",
+          "variant_id": "6806a2a2-4357-4a5a-9204-22f5daffaa82",
+          "platform": "instamart",
+          "url": "https://www.swiggy.com/instamart/search?query=The+Whole+Truth+Protein+Cookie+Dark+Chocolate+50g+Cookie",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:11.67776+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "51acec57-dbae-4084-b28a-27e8c3f4d041",
+          "variant_id": "6806a2a2-4357-4a5a-9204-22f5daffaa82",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=The+Whole+Truth+Protein+Cookie+Dark+Chocolate+50g+Cookie",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:11.67776+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "the-whole-truth-protein-cookie-cranberry-almond": {
+      "product": {
+        "id": "79014168-054c-46cc-bfde-495250f12e84",
+        "brand_id": "fdfc1fbf-b3b0-40eb-8289-e080c1f2c64c",
+        "category_id": "846caa1c-1367-4b31-a678-88d539000304",
+        "name": "Protein Cookie Cranberry & Almond",
+        "slug": "the-whole-truth-protein-cookie-cranberry-almond",
+        "description": "Clean baked cookie made with whole roasted almonds, tangy cranberries, and grass-fed whey protein. Naturally sweetened with whole dates.",
+        "image_url": "https://thewholetruthfoods.com/cdn/shop/products/protein_cookie_cranberry_almond_50g.jpg",
+        "is_active": true,
+        "created_at": "2026-10-26T15:34:13.068164+00:00",
+        "updated_at": "2026-10-26T15:34:13.068164+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "5c3a8533-5f4a-421b-a759-f59ee3eff453",
+          "product_id": "79014168-054c-46cc-bfde-495250f12e84",
+          "variant_name": "50g Cookie",
+          "slug": "the-whole-truth-protein-cookie-cranberry-almond-50g-cookie",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 80.0,
+          "net_weight_g": 50.0,
+          "serving_size_g": 50.0,
+          "servings_per_pack": 1,
+          "serving_size_label": "50 g (1 cookie)",
+          "calories_kcal": 215.0,
+          "protein_g": 10.0,
+          "total_fat_g": 9.0,
+          "saturated_fat_g": 1.8,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 2.0,
+          "total_carbs_g": 23.5,
+          "dietary_fiber_g": 4.2,
+          "total_sugars_g": 10.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 35.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Whey Protein Concentrate",
+            "Dates",
+            "Rolled Oats",
+            "Roasted Almonds (15%)",
+            "Dried Cranberries",
+            "Almond Butter",
+            "Vanilla Extract",
+            "Pink Himalayan Salt"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Whey Protein Concentrate",
+              "position": 1
+            },
+            {
+              "name": "Dates",
+              "position": 2
+            },
+            {
+              "name": "Rolled Oats",
+              "position": 3
+            },
+            {
+              "name": "Roasted Almonds (15%)",
+              "position": 4
+            },
+            {
+              "name": "Dried Cranberries",
+              "position": 5
+            },
+            {
+              "name": "Almond Butter",
+              "position": 6
+            },
+            {
+              "name": "Vanilla Extract",
+              "position": 7
+            },
+            {
+              "name": "Pink Himalayan Salt",
+              "position": 8
+            }
+          ],
+          "allergens": [
+            "Milk",
+            "Oats",
+            "Almonds"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Clean Label",
+            "High-Fibre",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Whey Protein Concentrate",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 8.0,
+          "protein_density_pct": 18.6,
+          "true_net_carbs_g": 19.3,
+          "image_url": "https://thewholetruthfoods.com/cdn/shop/products/protein_cookie_cranberry_almond_50g.jpg",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:34:13.45958+00:00",
+          "created_at": "2026-10-26T15:34:14.219959+00:00",
+          "updated_at": "2026-10-26T15:34:14.219959+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 80.0,
+          "best_cost_per_g_protein": 8.0,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "27aa8a23-b7db-4d58-a177-4fcd0815c64b",
+          "variant_id": "5c3a8533-5f4a-421b-a759-f59ee3eff453",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=The+Whole+Truth+Protein+Cookie+Cranberry+%26+Almond+50g+Cookie",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:15.037677+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "af2fc2e5-5bf1-48b2-86c9-398a31a4800c",
+          "variant_id": "5c3a8533-5f4a-421b-a759-f59ee3eff453",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=The+Whole+Truth+Protein+Cookie+Cranberry+%26+Almond+50g+Cookie",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:15.037677+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "d54203c4-c965-4902-826f-fede2309be65",
+          "variant_id": "5c3a8533-5f4a-421b-a759-f59ee3eff453",
+          "platform": "d2c",
+          "url": "https://thewholetruthfoods.com/products/protein-cookie-cranberry-almond",
+          "platform_price_inr": 80.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:15.037677+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "dfd251e8-7281-4934-9147-9888cea9f16f",
+          "variant_id": "5c3a8533-5f4a-421b-a759-f59ee3eff453",
+          "platform": "instamart",
+          "url": "https://www.swiggy.com/instamart/search?query=The+Whole+Truth+Protein+Cookie+Cranberry+%26+Almond+50g+Cookie",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:15.037677+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "626e8564-28fd-4351-bab8-07bdc29e0443",
+          "variant_id": "5c3a8533-5f4a-421b-a759-f59ee3eff453",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=The+Whole+Truth+Protein+Cookie+Cranberry+%26+Almond+50g+Cookie",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:15.037677+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "epigamia-high-protein-greek-yogurt-drink": {
+      "product": {
+        "id": "4fbceffa-6859-455f-b98f-9a54a9bd05b3",
+        "brand_id": "68f293f2-d68a-47a6-a994-2d3b745d4c6f",
+        "category_id": "c001a73e-b8dc-4667-ac50-7e5b06a66807",
+        "name": "High Protein Greek Yogurt Drink",
+        "slug": "epigamia-high-protein-greek-yogurt-drink",
+        "description": "Epigamia Strawberry Greek Yogurt Drink offers creamy dairy protein smoothie made with real strawberries and zero preservatives.",
+        "image_url": "https://epigamiastore.com/cdn/shop/files/Smoothie_Strawberry_01_750afe84-af22-4e0d-981a-c029eb1ef633.png?v=1750323334",
+        "is_active": true,
+        "created_at": "2026-10-04T11:00:22.908815+00:00",
+        "updated_at": "2026-10-18T08:35:15.849248+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "f3e900d5-0944-48c5-af91-306a929c53d7",
+          "product_id": "4fbceffa-6859-455f-b98f-9a54a9bd05b3",
+          "variant_name": "Strawberry 180ml",
+          "slug": "epigamia-high-protein-greek-yogurt-drink-strawberry-180ml",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 80.0,
+          "net_weight_g": 180.0,
+          "serving_size_g": 180.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 120.0,
+          "protein_g": 10.0,
+          "total_fat_g": 2.0,
+          "saturated_fat_g": 1.1,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 15.0,
+          "dietary_fiber_g": 1.0,
+          "total_sugars_g": 12.0,
+          "added_sugars_g": 6.0,
+          "sodium_mg": 70.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Pasteurized Double Toned Milk",
+            "Milk Solids",
+            "Strawberry Puree",
+            "Permitted Starter Cultures"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free"
+          ],
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 8.0,
+          "protein_density_pct": 33.33,
+          "true_net_carbs_g": 14.0,
+          "image_url": "https://epigamiastore.com/cdn/shop/files/Smoothie_Strawberry_01_750afe84-af22-4e0d-981a-c029eb1ef633.png?v=1750323334",
+          "is_active": true,
+          "last_verified_at": "2026-10-04T11:01:01.050527+00:00",
+          "created_at": "2026-10-04T11:00:23.200487+00:00",
+          "updated_at": "2026-10-13T07:45:05.250193+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "is_combo": false,
+          "is_available": true
+        },
+        {
+          "id": "61a2c6b3-d1a1-43c1-a6d8-9a33660db434",
+          "product_id": "4fbceffa-6859-455f-b98f-9a54a9bd05b3",
+          "variant_name": "Strawberry 200ml",
+          "slug": "epigamia-high-protein-greek-yogurt-drink-strawberry-200ml",
+          "sku": "EPIGAMIA-SMOOTHIE-STRAWBERRY-200ML",
+          "barcode_ean": null,
+          "mrp_inr": 80.0,
+          "net_weight_g": 200.0,
+          "serving_size_g": 200.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 140.0,
+          "protein_g": 10.0,
+          "total_fat_g": 2.2,
+          "saturated_fat_g": 1.4,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 6.0,
+          "total_carbs_g": 19.8,
+          "dietary_fiber_g": 1.0,
+          "total_sugars_g": 15.0,
+          "added_sugars_g": 6.0,
+          "sodium_mg": 80.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Pasteurized Double Toned Milk",
+            "Milk Solids",
+            "Strawberry Puree",
+            "Sugar",
+            "Pectin (INS 440)",
+            "Permitted Starter Cultures"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free"
+          ],
+          "primary_protein_source": "Milk Protein (Skimmed Milk / Milk Solids)",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 8.0,
+          "protein_density_pct": 28.57,
+          "true_net_carbs_g": 18.8,
+          "image_url": "https://epigamiastore.com/cdn/shop/files/Smoothie_Strawberry_01_750afe84-af22-4e0d-981a-c029eb1ef633.png?v=1750323334",
+          "is_active": true,
+          "last_verified_at": "2026-10-13T07:43:59.598459+00:00",
+          "created_at": "2026-10-13T07:43:59.863159+00:00",
+          "updated_at": "2026-10-13T07:43:59.863159+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 80.0,
+          "best_cost_per_g_protein": 8.0,
+          "is_combo": false,
+          "is_available": true
+        },
+        {
+          "id": "b0503a54-6a04-443d-b89e-588f71f40c88",
+          "product_id": "4fbceffa-6859-455f-b98f-9a54a9bd05b3",
+          "variant_name": "Strawberry 180ml",
+          "slug": "epigamia-high-protein-greek-yogurt-drink-epigamia-high-protein-greek-yogurt-drink-strawberry-180ml",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 80.0,
+          "net_weight_g": 180.0,
+          "serving_size_g": 180.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 120.0,
+          "protein_g": 10.0,
+          "total_fat_g": 2.0,
+          "saturated_fat_g": 1.1,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 15.0,
+          "dietary_fiber_g": 1.0,
+          "total_sugars_g": 12.0,
+          "added_sugars_g": 6.0,
+          "sodium_mg": 70.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Pasteurized Double Toned Milk",
+            "Milk Solids",
+            "Strawberry Puree",
+            "Permitted Starter Cultures"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free"
+          ],
+          "primary_protein_source": "Milk Protein (Skimmed Milk / Milk Solids)",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 8.0,
+          "protein_density_pct": 33.33,
+          "true_net_carbs_g": 14.0,
+          "image_url": "https://epigamiastore.com/cdn/shop/files/Smoothie_Strawberry_01_750afe84-af22-4e0d-981a-c029eb1ef633.png?v=1750323334",
+          "is_active": true,
+          "last_verified_at": "2026-10-18T08:35:16.360473+00:00",
+          "created_at": "2026-10-14T17:37:12.522587+00:00",
+          "updated_at": "2026-10-18T08:35:16.141247+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "is_combo": false,
+          "is_available": true
+        },
+        {
+          "id": "17288df6-40f0-4652-9ed6-69b20cd0458c",
+          "product_id": "4fbceffa-6859-455f-b98f-9a54a9bd05b3",
+          "variant_name": "Strawberry 200ml",
+          "slug": "epigamia-high-protein-greek-yogurt-drink-epigamia-high-protein-greek-yogurt-drink-strawberry-200ml",
+          "sku": "EPIGAMIA-SMOOTHIE-STRAWBERRY-200ML",
+          "barcode_ean": null,
+          "mrp_inr": 80.0,
+          "net_weight_g": 200.0,
+          "serving_size_g": 200.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 140.0,
+          "protein_g": 10.0,
+          "total_fat_g": 2.2,
+          "saturated_fat_g": 1.4,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 6.0,
+          "total_carbs_g": 19.8,
+          "dietary_fiber_g": 1.0,
+          "total_sugars_g": 15.0,
+          "added_sugars_g": 6.0,
+          "sodium_mg": 80.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Pasteurized Double Toned Milk",
+            "Milk Solids",
+            "Strawberry Puree",
+            "Sugar",
+            "Pectin (INS 440)",
+            "Permitted Starter Cultures"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free"
+          ],
+          "primary_protein_source": "Milk Protein (Skimmed Milk / Milk Solids)",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 8.0,
+          "protein_density_pct": 28.57,
+          "true_net_carbs_g": 18.8,
+          "image_url": "https://epigamiastore.com/cdn/shop/files/Smoothie_Strawberry_01_750afe84-af22-4e0d-981a-c029eb1ef633.png?v=1750323334",
+          "is_active": true,
+          "last_verified_at": "2026-10-18T08:35:16.360473+00:00",
+          "created_at": "2026-10-14T17:37:12.948473+00:00",
+          "updated_at": "2026-10-18T08:35:17.188644+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 80.0,
+          "best_cost_per_g_protein": 8.0,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "23f27654-8bc8-4154-8002-1405f61ce397",
+          "variant_id": "17288df6-40f0-4652-9ed6-69b20cd0458c",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=Epigamia+High+Protein+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:13.155252+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "c0ea397f-f439-4ce2-97a3-9de6c3c0a8ca",
+          "variant_id": "17288df6-40f0-4652-9ed6-69b20cd0458c",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Epigamia+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:13.155252+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "8c1e9d04-9013-4410-abfe-5eda79a0c20a",
+          "variant_id": "17288df6-40f0-4652-9ed6-69b20cd0458c",
+          "platform": "d2c",
+          "url": "https://epigamiastore.com/products/high-protein-smoothie-strawberry",
+          "platform_price_inr": 80.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:13.155252+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "78021e39-c1cc-421e-843c-9109b603f4fc",
+          "variant_id": "17288df6-40f0-4652-9ed6-69b20cd0458c",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=Epigamia+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:13.155252+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "d76b5514-78c6-4d5d-839a-8eeb689c8a3c",
+          "variant_id": "61a2c6b3-d1a1-43c1-a6d8-9a33660db434",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=Epigamia+High+Protein+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:00.597742+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "3089eeca-c639-4d83-a862-53657fad60e2",
+          "variant_id": "61a2c6b3-d1a1-43c1-a6d8-9a33660db434",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Epigamia+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:00.597742+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "529292f3-af85-4216-ab05-7d97d05edf37",
+          "variant_id": "61a2c6b3-d1a1-43c1-a6d8-9a33660db434",
+          "platform": "d2c",
+          "url": "https://epigamiastore.com/products/high-protein-smoothie-strawberry",
+          "platform_price_inr": 80.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:00.597742+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "94a69c60-129e-4dfc-8c64-672f35da5d47",
+          "variant_id": "61a2c6b3-d1a1-43c1-a6d8-9a33660db434",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=Epigamia+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:00.597742+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "497cd536-2dcc-4645-ac54-b0fca13131c0",
+          "variant_id": "b0503a54-6a04-443d-b89e-588f71f40c88",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=Epigamia+High+Protein+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:12.745474+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "1dcacb0a-47b3-468c-8e0f-a51679a2fa47",
+          "variant_id": "b0503a54-6a04-443d-b89e-588f71f40c88",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Epigamia+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:12.745474+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "778dea5c-c9c1-45e9-bfbb-8ecdd14cdce9",
+          "variant_id": "b0503a54-6a04-443d-b89e-588f71f40c88",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=Epigamia+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:12.745474+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "198fecd5-784e-4a77-b569-05a0450ab4d4",
+          "variant_id": "f3e900d5-0944-48c5-af91-306a929c53d7",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=Epigamia+High+Protein+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:23.826317+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "6e98fa99-86b7-427f-b579-5797760c65f9",
+          "variant_id": "f3e900d5-0944-48c5-af91-306a929c53d7",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Epigamia+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:23.826317+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "f7b12312-1ded-4008-8187-7a4f4cad1a46",
+          "variant_id": "f3e900d5-0944-48c5-af91-306a929c53d7",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=Epigamia+Greek+Yogurt+Drink",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:23.826317+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "amul-high-protein-rose-shake": {
+      "product": {
+        "id": "cb716576-8579-4b9a-9c14-d0a89fe45c10",
+        "brand_id": "729b4c05-0578-4a1c-9ce8-2c4e9becdf64",
+        "category_id": "8eaabd6c-486f-4f1a-a37a-c1be5e709e2b",
+        "name": "High Protein Rose Shake",
+        "slug": "amul-high-protein-rose-shake",
+        "description": "Refreshing rose flavoured high protein shake made with milk solids and natural rose aroma. Delivers 15g high quality dairy protein per 200ml with no added sugar.",
+        "image_url": "https://shop.amul.com/media/catalog/product/h/p/hp_rose_shake_front.png",
+        "is_active": true,
+        "created_at": "2026-10-26T15:30:12.085815+00:00",
+        "updated_at": "2026-10-26T15:30:12.085815+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "e18ffa2a-5c18-4095-bd8a-76251b6e3f23",
+          "product_id": "cb716576-8579-4b9a-9c14-d0a89fe45c10",
+          "variant_name": "Rose Shake 200ml (Carton of 30)",
+          "slug": "amul-high-protein-rose-shake-rose-shake-200ml-carton-of-30",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 1050.0,
+          "net_weight_g": 6000.0,
+          "serving_size_g": 200.0,
+          "servings_per_pack": 30,
+          "serving_size_label": "1 pack (200ml)",
+          "calories_kcal": 95.0,
+          "protein_g": 15.0,
+          "total_fat_g": 0.3,
+          "saturated_fat_g": 0.2,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 5.0,
+          "total_carbs_g": 8.0,
+          "dietary_fiber_g": 0.0,
+          "total_sugars_g": 8.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 110.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Standardised Toned Milk",
+            "Milk Solids (Isolate/Concentrate)",
+            "Nature Identical Flavours (Rose)",
+            "Non-Caloric Sweetener (Sucralose)"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Standardised Toned Milk",
+              "position": 1
+            },
+            {
+              "name": "Milk Solids (Isolate/Concentrate)",
+              "position": 2
+            },
+            {
+              "name": "Nature Identical Flavours (Rose)",
+              "position": 3
+            },
+            {
+              "name": "Non-Caloric Sweetener (Sucralose)",
+              "position": 4
+            }
+          ],
+          "allergens": [
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Milk Protein (Skimmed Milk / Milk Solids)",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 2.33,
+          "protein_density_pct": 63.16,
+          "true_net_carbs_g": 8.0,
+          "image_url": "https://shop.amul.com/media/catalog/product/h/p/hp_rose_shake_front.png",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:30:11.644396+00:00",
+          "created_at": "2026-10-26T15:30:12.413966+00:00",
+          "updated_at": "2026-10-26T15:30:12.413966+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 1050.0,
+          "best_cost_per_g_protein": 2.33,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "e63597eb-5861-4c13-8c9f-813845418333",
+          "variant_id": "e18ffa2a-5c18-4095-bd8a-76251b6e3f23",
+          "platform": "d2c",
+          "url": "https://shop.amul.com/en/browse/protein",
+          "platform_price_inr": 1050.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:30:13.069244+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "amul-high-protein-cafe-latte-shake": {
+      "product": {
+        "id": "c53bfff4-a1ca-4f72-a853-7b8eb9ed431e",
+        "brand_id": "729b4c05-0578-4a1c-9ce8-2c4e9becdf64",
+        "category_id": "8eaabd6c-486f-4f1a-a37a-c1be5e709e2b",
+        "name": "High Protein Cafe Latte Shake",
+        "slug": "amul-high-protein-cafe-latte-shake",
+        "description": "Rich coffee flavoured high protein shake crafted from fresh milk and natural coffee extracts. Offers 15g protein per 200ml pack with zero added sugar.",
+        "image_url": "https://shop.amul.com/media/catalog/product/h/p/hp_cafe_latte_front.png",
+        "is_active": true,
+        "created_at": "2026-10-26T15:30:14.401893+00:00",
+        "updated_at": "2026-10-26T15:30:14.401893+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "d149732e-1417-4c0e-b065-7f4218065e96",
+          "product_id": "c53bfff4-a1ca-4f72-a853-7b8eb9ed431e",
+          "variant_name": "Cafe Latte 200ml (Carton of 30)",
+          "slug": "amul-high-protein-cafe-latte-shake-cafe-latte-200ml-carton-of-30",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 1050.0,
+          "net_weight_g": 6000.0,
+          "serving_size_g": 200.0,
+          "servings_per_pack": 30,
+          "serving_size_label": "1 pack (200ml)",
+          "calories_kcal": 95.0,
+          "protein_g": 15.0,
+          "total_fat_g": 0.3,
+          "saturated_fat_g": 0.2,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 5.0,
+          "total_carbs_g": 8.0,
+          "dietary_fiber_g": 0.0,
+          "total_sugars_g": 8.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 110.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Standardised Toned Milk",
+            "Milk Solids",
+            "Coffee Extract",
+            "Non-Caloric Sweetener (Sucralose)"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Standardised Toned Milk",
+              "position": 1
+            },
+            {
+              "name": "Milk Solids",
+              "position": 2
+            },
+            {
+              "name": "Coffee Extract",
+              "position": 3
+            },
+            {
+              "name": "Non-Caloric Sweetener (Sucralose)",
+              "position": 4
+            }
+          ],
+          "allergens": [
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Milk Protein (Skimmed Milk / Milk Solids)",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 2.33,
+          "protein_density_pct": 63.16,
+          "true_net_carbs_g": 8.0,
+          "image_url": "https://shop.amul.com/media/catalog/product/h/p/hp_cafe_latte_front.png",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:30:14.019731+00:00",
+          "created_at": "2026-10-26T15:30:14.77538+00:00",
+          "updated_at": "2026-10-26T15:30:14.77538+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 1050.0,
+          "best_cost_per_g_protein": 2.33,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "d6545d35-5ccf-46ae-8a94-50499550106c",
+          "variant_id": "d149732e-1417-4c0e-b065-7f4218065e96",
+          "platform": "d2c",
+          "url": "https://shop.amul.com/en/browse/protein",
+          "platform_price_inr": 1050.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:30:15.427679+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "amul-high-protein-kesar-shake": {
+      "product": {
+        "id": "41bb9db8-34cc-43d1-8628-51a2e194e913",
+        "brand_id": "729b4c05-0578-4a1c-9ce8-2c4e9becdf64",
+        "category_id": "8eaabd6c-486f-4f1a-a37a-c1be5e709e2b",
+        "name": "High Protein Kesar Shake",
+        "slug": "amul-high-protein-kesar-shake",
+        "description": "Exotic saffron (kesar) infused high protein dairy drink. Delivers 15g bioavailable protein per single pack with zero added sucrose.",
+        "image_url": "https://shop.amul.com/media/catalog/product/h/p/hp_kesar_shake_front.png",
+        "is_active": true,
+        "created_at": "2026-10-26T15:30:16.824069+00:00",
+        "updated_at": "2026-10-26T15:30:16.824069+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "816eeb3f-5b17-41b8-893c-6db1f6d42b79",
+          "product_id": "41bb9db8-34cc-43d1-8628-51a2e194e913",
+          "variant_name": "Kesar Shake 200ml (Carton of 30)",
+          "slug": "amul-high-protein-kesar-shake-kesar-shake-200ml-carton-of-30",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 1050.0,
+          "net_weight_g": 6000.0,
+          "serving_size_g": 200.0,
+          "servings_per_pack": 30,
+          "serving_size_label": "1 pack (200ml)",
+          "calories_kcal": 95.0,
+          "protein_g": 15.0,
+          "total_fat_g": 0.3,
+          "saturated_fat_g": 0.2,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 5.0,
+          "total_carbs_g": 8.0,
+          "dietary_fiber_g": 0.0,
+          "total_sugars_g": 8.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 110.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Standardised Toned Milk",
+            "Milk Solids",
+            "Saffron Extract & Nature Identical Flavours",
+            "Non-Caloric Sweetener (Sucralose)"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Standardised Toned Milk",
+              "position": 1
+            },
+            {
+              "name": "Milk Solids",
+              "position": 2
+            },
+            {
+              "name": "Saffron Extract & Nature Identical Flavours",
+              "position": 3
+            },
+            {
+              "name": "Non-Caloric Sweetener (Sucralose)",
+              "position": 4
+            }
+          ],
+          "allergens": [
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Milk Protein (Skimmed Milk / Milk Solids)",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 2.33,
+          "protein_density_pct": 63.16,
+          "true_net_carbs_g": 8.0,
+          "image_url": "https://shop.amul.com/media/catalog/product/h/p/hp_kesar_shake_front.png",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:30:16.518944+00:00",
+          "created_at": "2026-10-26T15:30:17.271324+00:00",
+          "updated_at": "2026-10-26T15:30:17.271324+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 1050.0,
+          "best_cost_per_g_protein": 2.33,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "597a3b73-356b-4d19-983a-cd1d29606dbf",
+          "variant_id": "816eeb3f-5b17-41b8-893c-6db1f6d42b79",
+          "platform": "d2c",
+          "url": "https://shop.amul.com/en/browse/protein",
+          "platform_price_inr": 1050.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:30:18.085997+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "amul-high-protein-chocolate-milkshake": {
+      "product": {
+        "id": "c0ae605c-058e-44fe-b136-e8fe1ef60046",
+        "brand_id": "729b4c05-0578-4a1c-9ce8-2c4e9becdf64",
+        "category_id": "8eaabd6c-486f-4f1a-a37a-c1be5e709e2b",
+        "name": "High Protein Chocolate Milkshake",
+        "slug": "amul-high-protein-chocolate-milkshake",
+        "description": "Classic rich cocoa chocolate high protein shake made with pure cow milk and premium cocoa. Delivers 15g protein per 200ml serving with no added sugar.",
+        "image_url": "https://shop.amul.com/media/catalog/product/h/p/hp_chocolate_shake_front.png",
+        "is_active": true,
+        "created_at": "2026-10-26T15:30:19.646533+00:00",
+        "updated_at": "2026-10-26T15:30:19.646533+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "cc9d66c7-70e0-4067-9ee1-fc8f389727d8",
+          "product_id": "c0ae605c-058e-44fe-b136-e8fe1ef60046",
+          "variant_name": "Chocolate Shake 200ml (Carton of 30)",
+          "slug": "amul-high-protein-chocolate-milkshake-chocolate-shake-200ml-carton-of-30",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 1050.0,
+          "net_weight_g": 6000.0,
+          "serving_size_g": 200.0,
+          "servings_per_pack": 30,
+          "serving_size_label": "1 pack (200ml)",
+          "calories_kcal": 100.0,
+          "protein_g": 15.0,
+          "total_fat_g": 0.5,
+          "saturated_fat_g": 0.3,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 6.0,
+          "total_carbs_g": 9.0,
+          "dietary_fiber_g": 1.0,
+          "total_sugars_g": 8.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 115.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Standardised Toned Milk",
+            "Milk Solids",
+            "Cocoa Powder (1.2%)",
+            "Nature Identical Chocolate Flavours",
+            "Non-Caloric Sweetener (Sucralose)"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Standardised Toned Milk",
+              "position": 1
+            },
+            {
+              "name": "Milk Solids",
+              "position": 2
+            },
+            {
+              "name": "Cocoa Powder (1.2%)",
+              "position": 3
+            },
+            {
+              "name": "Nature Identical Chocolate Flavours",
+              "position": 4
+            },
+            {
+              "name": "Non-Caloric Sweetener (Sucralose)",
+              "position": 5
+            }
+          ],
+          "allergens": [
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Milk Protein (Skimmed Milk / Milk Solids)",
+          "protein_tier": "Tier 2 \u2013 Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 2.33,
+          "protein_density_pct": 60.0,
+          "true_net_carbs_g": 8.0,
+          "image_url": "https://shop.amul.com/media/catalog/product/h/p/hp_chocolate_shake_front.png",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:30:19.200278+00:00",
+          "created_at": "2026-10-26T15:30:19.976358+00:00",
+          "updated_at": "2026-10-26T15:30:19.976358+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 1050.0,
+          "best_cost_per_g_protein": 2.33,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "5af86df1-eaa7-4695-8777-40f1416651ee",
+          "variant_id": "cc9d66c7-70e0-4067-9ee1-fc8f389727d8",
+          "platform": "d2c",
+          "url": "https://shop.amul.com/en/browse/protein",
+          "platform_price_inr": 1050.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:30:20.74688+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "amul-fresh-malai-paneer-block": {
+      "product": {
+        "id": "8f304837-e531-4866-ba47-8ddf26d0ca7e",
+        "brand_id": "729b4c05-0578-4a1c-9ce8-2c4e9becdf64",
+        "category_id": "8eaabd6c-486f-4f1a-a37a-c1be5e709e2b",
+        "name": "Fresh Malai Paneer Block",
+        "slug": "amul-fresh-malai-paneer-block",
+        "description": "India's beloved pure dairy paneer made from fresh cow and buffalo milk. Rich in calcium and casein protein, yielding 18g protein per 100g block for traditional vegetarian dishes.",
+        "image_url": "https://shop.amul.com/media/catalog/product/p/a/paneer_200g_front.png",
+        "is_active": true,
+        "created_at": "2026-10-26T15:33:59.393454+00:00",
+        "updated_at": "2026-10-26T15:33:59.393454+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "50d35e58-bb60-4301-ab49-1c2c773bb8e5",
+          "product_id": "8f304837-e531-4866-ba47-8ddf26d0ca7e",
+          "variant_name": "200g Block",
+          "slug": "amul-fresh-malai-paneer-block-200g-block",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 95.0,
+          "net_weight_g": 200.0,
+          "serving_size_g": 100.0,
+          "servings_per_pack": 2,
+          "serving_size_label": "100 g",
+          "calories_kcal": 289.0,
+          "protein_g": 18.0,
+          "total_fat_g": 22.0,
+          "saturated_fat_g": 14.0,
+          "trans_fat_g": 0.5,
+          "cholesterol_mg": 60.0,
+          "total_carbs_g": 4.0,
+          "dietary_fiber_g": 0.0,
+          "total_sugars_g": 4.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 40.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Pasteurised Milk",
+            "Coagulant (Citric Acid)"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Pasteurised Milk",
+              "position": 1
+            },
+            {
+              "name": "Coagulant (Citric Acid)",
+              "position": 2
+            }
+          ],
+          "allergens": [
+            "Milk"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free",
+            "Keto-Friendly",
+            "Diabetic-Friendly",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 2.64,
+          "protein_density_pct": 24.91,
+          "true_net_carbs_g": 4.0,
+          "image_url": "https://shop.amul.com/media/catalog/product/p/a/paneer_200g_front.png",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:33:58.95016+00:00",
+          "created_at": "2026-10-26T15:33:59.72374+00:00",
+          "updated_at": "2026-10-26T15:33:59.72374+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 95.0,
+          "best_cost_per_g_protein": 2.64,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "1b03ad2f-dcfb-4c00-8680-fa96a27359f0",
+          "variant_id": "50d35e58-bb60-4301-ab49-1c2c773bb8e5",
+          "platform": "d2c",
+          "url": "https://shop.amul.com/en/browse/dairy",
+          "platform_price_inr": 95.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:34:00.605518+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "the-whole-truth-peanut-butter-protein-bar": {
+      "product": {
+        "id": "fd7befb5-7e2f-4597-94b9-28e0dc767190",
+        "brand_id": "fdfc1fbf-b3b0-40eb-8289-e080c1f2c64c",
+        "category_id": "41c479d9-d190-4eca-be46-cfc059f542bc",
+        "name": "Peanut Butter Protein Bar",
+        "slug": "the-whole-truth-peanut-butter-protein-bar",
+        "description": "Rich roasted peanut butter protein bar with whey protein isolate and dates. No preservatives, artificial flavors, or sugar alcohols.",
+        "image_url": "https://cdn.grofers.com/cdn-cgi/image/f=auto,fit=scale-down,q=70,metadata=none,w=1080/da/cms-assets/cms/product/0f01bcdb-e6ca-4b96-b195-acb8655a7d1b.png",
+        "is_active": true,
+        "created_at": "2026-10-04T11:00:27.130239+00:00",
+        "updated_at": "2026-10-18T08:35:24.117832+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "565e6d7b-237f-4e12-af68-cff4b687d14d",
+          "product_id": "fd7befb5-7e2f-4597-94b9-28e0dc767190",
+          "variant_name": "Single Bar 52g",
+          "slug": "the-whole-truth-peanut-butter-protein-bar-single-bar-52g",
+          "sku": "TWT-BAR-PEANUT-BUTTER-52G",
+          "barcode_ean": null,
+          "mrp_inr": 150.0,
+          "net_weight_g": 52.0,
+          "serving_size_g": 52.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 220.0,
+          "protein_g": 15.0,
+          "total_fat_g": 9.0,
+          "saturated_fat_g": 2.0,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 18.0,
+          "dietary_fiber_g": 5.0,
+          "total_sugars_g": 8.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 110.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Whey Protein Isolate",
+            "Roasted Peanuts",
+            "Dates",
+            "Chicory Root Fiber",
+            "Sea Salt"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk",
+            "Peanuts"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free",
+            "Clean Label",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Whey Protein Isolate",
+          "protein_tier": "Tier 3 \u2013 Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 10.0,
+          "protein_density_pct": 27.27,
+          "true_net_carbs_g": 13.0,
+          "image_url": "https://cdn.grofers.com/cdn-cgi/image/f=auto,fit=scale-down,q=70,metadata=none,w=1080/da/cms-assets/cms/product/0f01bcdb-e6ca-4b96-b195-acb8655a7d1b.png",
+          "is_active": true,
+          "last_verified_at": "2026-10-13T07:44:03.555123+00:00",
+          "created_at": "2026-10-04T11:00:27.425959+00:00",
+          "updated_at": "2026-10-13T07:44:03.803875+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 150.0,
+          "best_cost_per_g_protein": 10.0,
+          "is_combo": false,
+          "is_available": true
+        },
+        {
+          "id": "a17cfbde-4802-406c-a98a-5fdacbadd5e5",
+          "product_id": "fd7befb5-7e2f-4597-94b9-28e0dc767190",
+          "variant_name": "Single Bar 52g",
+          "slug": "the-whole-truth-peanut-butter-protein-bar-the-whole-truth-peanut-butter-protein-bar-single-bar-52g",
+          "sku": "TWT-BAR-PEANUT-BUTTER-52G",
+          "barcode_ean": null,
+          "mrp_inr": 150.0,
+          "net_weight_g": 52.0,
+          "serving_size_g": 52.0,
+          "servings_per_pack": 1,
+          "serving_size_label": null,
+          "calories_kcal": 220.0,
+          "protein_g": 15.0,
+          "total_fat_g": 9.0,
+          "saturated_fat_g": 2.0,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 18.0,
+          "dietary_fiber_g": 5.0,
+          "total_sugars_g": 8.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 110.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Whey Protein Isolate",
+            "Roasted Peanuts",
+            "Dates",
+            "Chicory Root Fiber",
+            "Sea Salt"
+          ],
+          "ingredient_deck_raw": [],
+          "allergens": [
+            "Milk",
+            "Peanuts"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Gluten-Free",
+            "Clean Label",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Whey Protein Isolate",
+          "protein_tier": "Tier 3 \u2013 Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 10.0,
+          "protein_density_pct": 27.27,
+          "true_net_carbs_g": 13.0,
+          "image_url": "https://cdn.grofers.com/cdn-cgi/image/f=auto,fit=scale-down,q=70,metadata=none,w=1080/da/cms-assets/cms/product/0f01bcdb-e6ca-4b96-b195-acb8655a7d1b.png",
+          "is_active": true,
+          "last_verified_at": "2026-10-18T08:35:24.626536+00:00",
+          "created_at": "2026-10-14T17:37:16.603177+00:00",
+          "updated_at": "2026-10-18T08:35:24.407124+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 150.0,
+          "best_cost_per_g_protein": 10.0,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "9da739ab-3b7d-49b6-ab29-0e5d1e90d6d0",
+          "variant_id": "565e6d7b-237f-4e12-af68-cff4b687d14d",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=The+Whole+Truth+Peanut+Butter+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-04T11:00:28.001843+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "1064f4d8-2a08-483b-b473-e826b86595cd",
+          "variant_id": "565e6d7b-237f-4e12-af68-cff4b687d14d",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=The+Whole+Truth+Peanut+Butter+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:05.060744+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "63068fe6-373f-4b5d-be98-0e0aea3a340e",
+          "variant_id": "565e6d7b-237f-4e12-af68-cff4b687d14d",
+          "platform": "d2c",
+          "url": "https://thewholetruthfoods.com/product/peanut-butter-protein-bar",
+          "platform_price_inr": 150.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-13T07:44:05.060744+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "54f0b7e0-b25f-4717-bfa3-c693a0672194",
+          "variant_id": "a17cfbde-4802-406c-a98a-5fdacbadd5e5",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=The+Whole+Truth+Peanut+Butter+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:17.002199+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "6a43ba53-38ee-43b9-be66-657678cd92a6",
+          "variant_id": "a17cfbde-4802-406c-a98a-5fdacbadd5e5",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=The+Whole+Truth+Peanut+Butter+Protein+Bar",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:17.002199+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "f1320588-7af0-4199-84a5-9d365f3aeb05",
+          "variant_id": "a17cfbde-4802-406c-a98a-5fdacbadd5e5",
+          "platform": "d2c",
+          "url": "https://thewholetruthfoods.com/product/peanut-butter-protein-bar",
+          "platform_price_inr": 150.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-14T17:37:17.002199+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    },
+    "the-whole-truth-dark-chocolate-high-protein-muesli": {
+      "product": {
+        "id": "d1e87ed3-9001-4fbd-a02f-a0a01b03fb1d",
+        "brand_id": "fdfc1fbf-b3b0-40eb-8289-e080c1f2c64c",
+        "category_id": "928184e6-3fbf-4d4f-958c-4a6b6518e067",
+        "name": "Dark Chocolate High Protein Muesli",
+        "slug": "the-whole-truth-dark-chocolate-high-protein-muesli",
+        "description": "100% clean-label protein muesli made with whole rolled oats, whey isolate, and dark raw cacao. Sweetened exclusively with dates \u2014 0 refined sugar, 0 artificial sweeteners.",
+        "image_url": "https://thewholetruthfoods.com/cdn/shop/products/dark_chocolate_protein_muesli_400g.jpg",
+        "is_active": true,
+        "created_at": "2026-10-26T15:33:47.283864+00:00",
+        "updated_at": "2026-10-26T15:33:47.283864+00:00",
+        "is_vegan": false
+      },
+      "variants": [
+        {
+          "id": "4cf37230-9c4a-4d56-9dd2-b6a4c34e1581",
+          "product_id": "d1e87ed3-9001-4fbd-a02f-a0a01b03fb1d",
+          "variant_name": "400g",
+          "slug": "the-whole-truth-dark-chocolate-high-protein-muesli-400g",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 499.0,
+          "net_weight_g": 400.0,
+          "serving_size_g": 50.0,
+          "servings_per_pack": 8,
+          "serving_size_label": "50 g",
+          "calories_kcal": 215.0,
+          "protein_g": 10.5,
+          "total_fat_g": 7.5,
+          "saturated_fat_g": 1.8,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 26.0,
+          "dietary_fiber_g": 4.8,
+          "total_sugars_g": 7.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 40.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Rolled Oats (45%)",
+            "Whey Protein Isolate",
+            "Dates",
+            "Raw Cacao Powder (10%)",
+            "Roasted Almonds",
+            "Chia Seeds",
+            "Flax Seeds"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Rolled Oats (45%)",
+              "position": 1
+            },
+            {
+              "name": "Whey Protein Isolate",
+              "position": 2
+            },
+            {
+              "name": "Dates",
+              "position": 3
+            },
+            {
+              "name": "Raw Cacao Powder (10%)",
+              "position": 4
+            },
+            {
+              "name": "Roasted Almonds",
+              "position": 5
+            },
+            {
+              "name": "Chia Seeds",
+              "position": 6
+            },
+            {
+              "name": "Flax Seeds",
+              "position": 7
+            }
+          ],
+          "allergens": [
+            "Milk",
+            "Oats",
+            "Almonds"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Clean Label",
+            "High-Fibre",
+            "No Added Sugar"
+          ],
+          "primary_protein_source": "Whey Protein Isolate",
+          "protein_tier": "Tier 1 \u2013 Premium Isolate/Hydrolysate",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 5.94,
+          "protein_density_pct": 19.53,
+          "true_net_carbs_g": 21.2,
+          "image_url": "https://thewholetruthfoods.com/cdn/shop/products/dark_chocolate_protein_muesli_400g.jpg",
+          "is_active": true,
+          "last_verified_at": "2026-10-26T15:33:47.022039+00:00",
+          "created_at": "2026-10-26T15:33:47.783789+00:00",
+          "updated_at": "2026-10-26T15:33:47.783789+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 450.0,
+          "best_cost_per_g_protein": 5.36,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "e73340ed-5419-4a5a-8169-ca495ae16851",
+          "variant_id": "4cf37230-9c4a-4d56-9dd2-b6a4c34e1581",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=The+Whole+Truth+Dark+Chocolate+High+Protein+Muesli+400g",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:33:51.981438+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "25f4d538-1e3e-4391-b836-746a08026b59",
+          "variant_id": "4cf37230-9c4a-4d56-9dd2-b6a4c34e1581",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=The+Whole+Truth+Dark+Chocolate+High+Protein+Muesli+400g",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:33:51.981438+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "9cc8e2a5-e15c-4a7c-b536-90752f723f65",
+          "variant_id": "4cf37230-9c4a-4d56-9dd2-b6a4c34e1581",
+          "platform": "d2c",
+          "url": "https://thewholetruthfoods.com/products/dark-chocolate-protein-muesli",
+          "platform_price_inr": 450.0,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:33:51.981438+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "644fda44-42b2-4a9e-87a0-9674b8c3b3a1",
+          "variant_id": "4cf37230-9c4a-4d56-9dd2-b6a4c34e1581",
+          "platform": "instamart",
+          "url": "https://www.swiggy.com/instamart/search?query=The+Whole+Truth+Dark+Chocolate+High+Protein+Muesli+400g",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:33:51.981438+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "eaa54594-60f2-4885-9037-fc05b0dca9be",
+          "variant_id": "4cf37230-9c4a-4d56-9dd2-b6a4c34e1581",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=The+Whole+Truth+Dark+Chocolate+High+Protein+Muesli+400g",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-10-26T15:33:51.981438+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    }
+  }
+}

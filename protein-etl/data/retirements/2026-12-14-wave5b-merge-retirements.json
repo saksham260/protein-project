@@ -1,0 +1,267 @@
+[
+ {
+  "slug": "optimum-nutrition-gold-standard-100-whey-alphonso-mango",
+  "reason": "Wave 5 Part B grouping fix (Optimum Nutrition Gold Standard 100% Whey): merged: Alphonso Mango becomes a variant of the Gold Standard 100% Whey card",
+  "kept_instead": "optimum-nutrition-gold-standard-100-whey-protein"
+ },
+ {
+  "slug": "optimum-nutrition-gold-standard-100-whey-double-rich-chocolate",
+  "reason": "Wave 5 Part B grouping fix (Optimum Nutrition Gold Standard 100% Whey): duplicate: same Double Rich Chocolate 907 g tub is already a variant of the Gold Standard 100% Whey card (store reading 145)",
+  "kept_instead": "optimum-nutrition-gold-standard-100-whey-protein"
+ },
+ {
+  "slug": "optimum-nutrition-gold-standard-100-whey-unflavoured",
+  "reason": "Wave 5 Part B grouping fix (Optimum Nutrition Gold Standard 100% Whey): duplicate: same Unflavoured 907 g tub is already a variant of the Gold Standard 100% Whey card (store reading 148)",
+  "kept_instead": "optimum-nutrition-gold-standard-100-whey-protein"
+ },
+ {
+  "slug": "optimum-nutrition-gold-standard-100-whey-vanilla-ice-cream",
+  "reason": "Wave 5 Part B grouping fix (Optimum Nutrition Gold Standard 100% Whey): duplicate: same Vanilla Ice Cream 907 g tub is already a variant of the Gold Standard 100% Whey card (store reading 147)",
+  "kept_instead": "optimum-nutrition-gold-standard-100-whey-protein"
+ },
+ {
+  "slug": "optimum-nutrition-serious-mass-weight-gainer-vanilla",
+  "reason": "Wave 5 Part B grouping fix (Optimum Nutrition Serious Mass): merged: Vanilla becomes a variant of the Serious Mass Gainer card",
+  "kept_instead": "optimum-nutrition-serious-mass-gainer"
+ },
+ {
+  "slug": "isopure-low-carb-100-whey-protein-isolate-cookies-cream",
+  "reason": "Wave 5 Part B grouping fix (Isopure Low Carb Whey Protein Isolate): merged: Cookies & Cream becomes a variant of the Isopure Low Carb Whey Protein Isolate card",
+  "kept_instead": "isopure-low-carb-whey-protein-isolate"
+ },
+ {
+  "slug": "isopure-low-carb-100-whey-protein-isolate",
+  "reason": "Wave 5 Part B grouping fix (Isopure Low Carb Whey Protein Isolate): duplicate: same Dutch Chocolate 1 kg tub is already the Isopure Low Carb Whey Protein Isolate card (store reading 150)",
+  "kept_instead": "isopure-low-carb-whey-protein-isolate"
+ },
+ {
+  "slug": "dymatize-iso100-hydrolyzed-whey-protein-isolate-gourmet-chocolate",
+  "reason": "Wave 5 Part B grouping fix (Dymatize ISO100): merged: the 5 lb Gourmet Chocolate tub becomes a variant of the ISO100 Hydrolyzed Whey Isolate card",
+  "kept_instead": "dymatize-iso100-hydrolyzed-whey-isolate"
+ },
+ {
+  "slug": "dymatize-iso100-hydrolyzed-whey-protein-isolate-birthday-cake",
+  "reason": "Wave 5 Part B grouping fix (Dymatize ISO100): merged: Birthday Cake becomes a variant of the ISO100 Hydrolyzed Whey Isolate card",
+  "kept_instead": "dymatize-iso100-hydrolyzed-whey-isolate"
+ },
+ {
+  "slug": "origin-nutrition-daily-plant-protein-mocha",
+  "reason": "Wave 5 Part B grouping fix (Origin Daily Plant Protein): merged: Mocha becomes a variant of the Daily Plant Protein card",
+  "kept_instead": "origin-nutrition-daily-plant-protein"
+ },
+ {
+  "slug": "wellbeing-nutrition-superfood-plant-protein-french-vanilla",
+  "reason": "Wave 5 Part B grouping fix (Wellbeing Superfood Plant Protein): merged: French Vanilla becomes a variant of the Superfood Plant Protein card",
+  "kept_instead": "wellbeing-nutrition-superfood-plant-protein"
+ },
+ {
+  "slug": "yoga-bar-proclean-plant-protein-with-monk-fruit-coffee",
+  "reason": "Wave 5 Part B grouping fix (Yoga Bar ProClean Plant Protein): merged: Coffee becomes a variant of the ProClean Plant Protein with Monk Fruit card",
+  "kept_instead": "yoga-bar-proclean-plant-protein-with-monk-fruit"
+ },
+ {
+  "slug": "proburst-whey-supreme-coffee",
+  "reason": "Wave 5 Part B grouping fix (Proburst Whey Supreme): merged: Coffee becomes a variant of the Whey Supreme Protein Powder card",
+  "kept_instead": "proburst-whey-supreme-protein-powder"
+ },
+ {
+  "slug": "fastup-plant-protein-powder",
+  "reason": "Wave 5 Part B grouping fix (Fast&Up Plant Protein): merged: Alphonso Mango and Cookies & Cream become variants of the Fast&Up Plant Protein card",
+  "kept_instead": "fastup-plant-protein"
+ },
+ {
+  "slug": "fastup-yeast-protein-powder",
+  "reason": "Wave 5 Part B grouping fix (Fast&Up Yeast Protein): merged: Unflavoured and Coffee become variants of the Fast&Up Yeast Protein card",
+  "kept_instead": "fastup-yeast-protein"
+ },
+ {
+  "slug": "the-whole-truth-100-pure-whey-isolate-unflavoured",
+  "reason": "Wave 5 Part B grouping fix (The Whole Truth Pure Whey Isolate): duplicate: same Unflavoured Pure Whey Protein Isolate as the store card (reading 230, same thewholetruthfoods.com product page)",
+  "kept_instead": "the-whole-truth-100-pure-whey-protein-isolate"
+ },
+ {
+  "slug": "the-whole-truth-plant-protein-double-cocoa",
+  "reason": "Wave 5 Part B grouping fix (The Whole Truth Plant Protein): duplicate: Double Cocoa is already a variant of the 100% Plant Protein Powder card (reading 234, same product page)",
+  "kept_instead": "the-whole-truth-100-plant-protein-powder"
+ },
+ {
+  "slug": "the-whole-truth-plant-protein-pista-badaam",
+  "reason": "Wave 5 Part B grouping fix (The Whole Truth Plant Protein): duplicate: Pista Badaam is already a variant of the 100% Plant Protein Powder card (reading 235, same product page)",
+  "kept_instead": "the-whole-truth-100-plant-protein-powder"
+ },
+ {
+  "slug": "cosmix-no-nonsense-plant-protein-mahabaleshwar-strawberry",
+  "reason": "Wave 5 Part B grouping fix (Cosmix No-Nonsense Plant Protein): merged: Mahabaleshwar Strawberry becomes a variant of the No-Nonsense Plant Protein card",
+  "kept_instead": "cosmix-plant-protein-powder"
+ },
+ {
+  "slug": "cosmix-plant-protein-kerala-vanilla-bean",
+  "reason": "Wave 5 Part B grouping fix (Cosmix No-Nonsense Plant Protein Pro): merged: the 500 g Kerala Vanilla Bean pouch of Plant Protein Pro (manual entry URL is the Pro page) becomes a variant of the Plant Protein Pro card, read from the current store label",
+  "kept_instead": "cosmix-no-nonsense-plant-protein-pro"
+ },
+ {
+  "slug": "cosmix-plant-protein-malnad-arabica-coffee",
+  "reason": "Wave 5 Part B grouping fix (Cosmix No-Nonsense Plant Protein Pro): merged: the 500 g Malnad Arabica Coffee pouch of Plant Protein Pro (manual entry URL is the Pro page) becomes a variant of the Plant Protein Pro card, read from the current store label",
+  "kept_instead": "cosmix-no-nonsense-plant-protein-pro"
+ },
+ {
+  "slug": "cosmix-no-nonsense-fermented-yeast-protein-peanut-butter-fudge",
+  "reason": "Wave 5 Part B grouping fix (Cosmix No-Nonsense Fermented Yeast Protein): renamed: the flavour-specific card becomes the generic No-Nonsense Fermented Yeast Protein card (6 flavours); the slug changes with the name",
+  "kept_instead": "cosmix-no-nonsense-fermented-yeast-protein"
+ },
+ {
+  "slug": "superyou-chocolate-fermented-yeast-protein",
+  "reason": "Wave 5 Part B grouping fix (SuperYou Fermented Yeast Protein): merged: one card per flavour becomes one Fermented Yeast Protein card with the flavours as variants",
+  "kept_instead": "superyou-fermented-yeast-protein"
+ },
+ {
+  "slug": "superyou-kesar-badam-fermented-yeast-protein",
+  "reason": "Wave 5 Part B grouping fix (SuperYou Fermented Yeast Protein): merged: one card per flavour becomes one Fermented Yeast Protein card with the flavours as variants",
+  "kept_instead": "superyou-fermented-yeast-protein"
+ },
+ {
+  "slug": "superyou-unflavoured-fermented-yeast-protein",
+  "reason": "Wave 5 Part B grouping fix (SuperYou Fermented Yeast Protein): merged: one card per flavour becomes one Fermented Yeast Protein card with the flavours as variants",
+  "kept_instead": "superyou-fermented-yeast-protein"
+ },
+ {
+  "slug": "superyou-vanilla-fermented-yeast-protein",
+  "reason": "Wave 5 Part B grouping fix (SuperYou Fermented Yeast Protein): merged: one card per flavour becomes one Fermented Yeast Protein card with the flavours as variants",
+  "kept_instead": "superyou-fermented-yeast-protein"
+ },
+ {
+  "slug": "superyou-cold-coffee-fermented-yeast-protein",
+  "reason": "Wave 5 Part B grouping fix (SuperYou Fermented Yeast Protein): merged: one card per flavour becomes one Fermented Yeast Protein card with the flavours as variants",
+  "kept_instead": "superyou-fermented-yeast-protein"
+ },
+ {
+  "slug": "superyou-strawberry-fermented-yeast-protein",
+  "reason": "Wave 5 Part B grouping fix (SuperYou Fermented Yeast Protein): merged: one card per flavour becomes one Fermented Yeast Protein card with the flavours as variants",
+  "kept_instead": "superyou-fermented-yeast-protein"
+ },
+ {
+  "slug": "labrada-muscle-mass-gainer-chocolate",
+  "reason": "Wave 5 Part B grouping fix (Labrada Muscle Mass Gainer): merged: one card per flavour becomes one Muscle Mass Gainer card with the flavours as variants",
+  "kept_instead": "labrada-muscle-mass-gainer"
+ },
+ {
+  "slug": "labrada-muscle-mass-gainer-vanilla",
+  "reason": "Wave 5 Part B grouping fix (Labrada Muscle Mass Gainer): merged: one card per flavour becomes one Muscle Mass Gainer card with the flavours as variants",
+  "kept_instead": "labrada-muscle-mass-gainer"
+ },
+ {
+  "slug": "labrada-muscle-mass-gainer-mocha",
+  "reason": "Wave 5 Part B grouping fix (Labrada Muscle Mass Gainer): merged: one card per flavour becomes one Muscle Mass Gainer card with the flavours as variants",
+  "kept_instead": "labrada-muscle-mass-gainer"
+ },
+ {
+  "slug": "labrada-super-mass-gainer-chocolate-ice-cream",
+  "reason": "Wave 5 Part B grouping fix (Labrada Super Mass Gainer): merged: one card per flavour becomes one Super Mass Gainer card with the flavours as variants",
+  "kept_instead": "labrada-super-mass-gainer"
+ },
+ {
+  "slug": "labrada-super-mass-gainer-malai-kulfi",
+  "reason": "Wave 5 Part B grouping fix (Labrada Super Mass Gainer): merged: one card per flavour becomes one Super Mass Gainer card with the flavours as variants",
+  "kept_instead": "labrada-super-mass-gainer"
+ },
+ {
+  "slug": "bigmuscles-nutrition-mass-forge-high-calorie-mass-gainer-rich-chocolate",
+  "reason": "Wave 5 Part B grouping fix (Bigmuscles Mass Forge): merged: one card per flavour becomes one Mass Forge High Calorie Mass Gainer card with the flavours as variants",
+  "kept_instead": "bigmuscles-nutrition-mass-forge-high-calorie-mass-gainer"
+ },
+ {
+  "slug": "bigmuscles-nutrition-mass-forge-high-calorie-mass-gainer-cookie-creme",
+  "reason": "Wave 5 Part B grouping fix (Bigmuscles Mass Forge): merged: one card per flavour becomes one Mass Forge High Calorie Mass Gainer card with the flavours as variants",
+  "kept_instead": "bigmuscles-nutrition-mass-forge-high-calorie-mass-gainer"
+ },
+ {
+  "slug": "bigmuscles-nutrition-smart-gainer-chocolate-eclair",
+  "reason": "Wave 5 Part B grouping fix (Bigmuscles Smart Gainer): merged: one card per flavour becomes one Smart Gainer card with the flavours as variants",
+  "kept_instead": "bigmuscles-nutrition-smart-gainer"
+ },
+ {
+  "slug": "bigmuscles-nutrition-smart-gainer-cookie-cream",
+  "reason": "Wave 5 Part B grouping fix (Bigmuscles Smart Gainer): merged: one card per flavour becomes one Smart Gainer card with the flavours as variants",
+  "kept_instead": "bigmuscles-nutrition-smart-gainer"
+ },
+ {
+  "slug": "bigmuscles-nutrition-smart-gainer-malai-kulfi",
+  "reason": "Wave 5 Part B grouping fix (Bigmuscles Smart Gainer): merged: one card per flavour becomes one Smart Gainer card with the flavours as variants",
+  "kept_instead": "bigmuscles-nutrition-smart-gainer"
+ },
+ {
+  "slug": "bigmuscles-nutrition-xtreme-muscle-fusion-chocolate-eclair",
+  "reason": "Wave 5 Part B grouping fix (Bigmuscles Xtreme Muscle Fusion): merged: one card per flavour becomes one Xtreme Muscle Fusion card with the flavours as variants",
+  "kept_instead": "bigmuscles-nutrition-xtreme-muscle-fusion"
+ },
+ {
+  "slug": "bigmuscles-nutrition-xtreme-muscle-fusion-cookie-cream",
+  "reason": "Wave 5 Part B grouping fix (Bigmuscles Xtreme Muscle Fusion): merged: one card per flavour becomes one Xtreme Muscle Fusion card with the flavours as variants",
+  "kept_instead": "bigmuscles-nutrition-xtreme-muscle-fusion"
+ },
+ {
+  "slug": "bigmuscles-nutrition-xtreme-muscle-fusion-malai-kulfi",
+  "reason": "Wave 5 Part B grouping fix (Bigmuscles Xtreme Muscle Fusion): merged: one card per flavour becomes one Xtreme Muscle Fusion card with the flavours as variants",
+  "kept_instead": "bigmuscles-nutrition-xtreme-muscle-fusion"
+ },
+ {
+  "slug": "gnc-india-amp-amplified-mass-xxx-chocolate",
+  "reason": "Wave 5 Part B grouping fix (GNC AMP Amplified Mass XXX): merged: one card per flavour becomes one AMP Amplified Mass XXX card with the flavours as variants",
+  "kept_instead": "gnc-india-amp-amplified-mass-xxx"
+ },
+ {
+  "slug": "gnc-india-amp-amplified-mass-xxx-vanilla",
+  "reason": "Wave 5 Part B grouping fix (GNC AMP Amplified Mass XXX): merged: one card per flavour becomes one AMP Amplified Mass XXX card with the flavours as variants",
+  "kept_instead": "gnc-india-amp-amplified-mass-xxx"
+ },
+ {
+  "slug": "gnc-india-pro-performance-weight-gainer-double-chocolate",
+  "reason": "Wave 5 Part B grouping fix (GNC Pro Performance Weight Gainer): merged: one card per flavour becomes one Pro Performance Weight Gainer card with the flavours as variants",
+  "kept_instead": "gnc-india-pro-performance-weight-gainer"
+ },
+ {
+  "slug": "gnc-india-pro-performance-weight-gainer-vanilla-ice-cream",
+  "reason": "Wave 5 Part B grouping fix (GNC Pro Performance Weight Gainer): merged: one card per flavour becomes one Pro Performance Weight Gainer card with the flavours as variants",
+  "kept_instead": "gnc-india-pro-performance-weight-gainer"
+ },
+ {
+  "slug": "as-it-is-nutrition-atom-mass-gainer-double-rich-chocolate",
+  "reason": "Wave 5 Part B grouping fix (AS-IT-IS ATOM Mass Gainer): merged: one card per flavour becomes one ATOM Mass Gainer card with the flavours as variants",
+  "kept_instead": "as-it-is-nutrition-atom-mass-gainer"
+ },
+ {
+  "slug": "as-it-is-nutrition-atom-mass-gainer-mango-fusion",
+  "reason": "Wave 5 Part B grouping fix (AS-IT-IS ATOM Mass Gainer): merged: one card per flavour becomes one ATOM Mass Gainer card with the flavours as variants",
+  "kept_instead": "as-it-is-nutrition-atom-mass-gainer"
+ },
+ {
+  "slug": "as-it-is-nutrition-atom-weight-gainer-double-rich-chocolate",
+  "reason": "Wave 5 Part B grouping fix (AS-IT-IS ATOM Weight Gainer): merged: one card per flavour becomes one ATOM Weight Gainer card with the flavours as variants",
+  "kept_instead": "as-it-is-nutrition-atom-weight-gainer"
+ },
+ {
+  "slug": "as-it-is-nutrition-atom-weight-gainer-kesar-elaichi",
+  "reason": "Wave 5 Part B grouping fix (AS-IT-IS ATOM Weight Gainer): merged: one card per flavour becomes one ATOM Weight Gainer card with the flavours as variants",
+  "kept_instead": "as-it-is-nutrition-atom-weight-gainer"
+ },
+ {
+  "slug": "xlr8-sports-nutrition-whey-protein-powder-4-lbs",
+  "reason": "Wave 5 Part B grouping fix (XLR8 Whey Protein Powder): merged: one card per pack size becomes one Whey Protein Powder card with the sizes as variants",
+  "kept_instead": "xlr8-sports-nutrition-whey-protein-powder"
+ },
+ {
+  "slug": "xlr8-sports-nutrition-whey-protein-powder-2-lbs",
+  "reason": "Wave 5 Part B grouping fix (XLR8 Whey Protein Powder): merged: one card per pack size becomes one Whey Protein Powder card with the sizes as variants",
+  "kept_instead": "xlr8-sports-nutrition-whey-protein-powder"
+ },
+ {
+  "slug": "xlr8-sports-nutrition-whey-protein-powder-pack-of-4-sachets",
+  "reason": "Wave 5 Part B grouping fix (XLR8 Whey Protein Powder): merged: one card per pack size becomes one Whey Protein Powder card with the sizes as variants",
+  "kept_instead": "xlr8-sports-nutrition-whey-protein-powder"
+ },
+ {
+  "slug": "plantigo-organic-plant-protein",
+  "reason": "Wave 5 Part B grouping fix (Plantigo Plant Protein with Moringa): replaced: its plantigo.in product page (plant-protein-powered-by-moringa) now sells Plant Protein with Moringa, a different recipe; the new card is read from the current labels",
+  "kept_instead": "plantigo-plant-protein-with-moringa"
+ }
+]

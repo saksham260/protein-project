@@ -6,12 +6,17 @@ Replaces the old batch scripts that hard-deleted products from lists that were n
     python scripts/retire_products.py data/retirements/2026-11-xx-duplicates.json --apply    # live
 
 The list file is a JSON array of {"slug": ..., "reason": ..., "kept_instead": optional slug}.
+To hide only some variants of a product that stays live (e.g. variants left behind after a merge or
+the 12-variant cap), add "variant_slugs": [...]: those product_variants rows are hidden and the
+product itself is left as it is.
 Commit it with the change so every removal can be traced.
 
 What --apply does:
   1. Saves the full product, variant, red-flag and link rows to data/retirements/backups/.
-  2. Sets is_active = false on the product and its variants. Nothing is deleted, so a product
-     can be brought back with:  update products set is_active = true where slug = '...';
+  2. Sets is_active = false on the product and its variants (or only on the listed variant_slugs).
+     Nothing is deleted, so a product can be brought back with:
+     update products set is_active = true where slug = '...';
+     and a variant with:  update product_variants set is_active = true where slug = '...';
 """
 
 from __future__ import annotations
@@ -44,6 +49,12 @@ def load_retirements(path: Path) -> list[dict]:
             problems.append(f"{slug}: give a reason (duplicate of X / product does not exist / ...)")
         if e.get("kept_instead") == slug:
             problems.append(f"{slug}: kept_instead points at itself")
+        variant_slugs = e.get("variant_slugs")
+        if variant_slugs is not None:
+            if not isinstance(variant_slugs, list) or not variant_slugs or not all(isinstance(v, str) and v for v in variant_slugs):
+                problems.append(f"{slug}: variant_slugs must be a non-empty list of variant slugs")
+            elif e.get("kept_instead"):
+                problems.append(f"{slug}: kept_instead is for whole products, not variant_slugs")
     if problems:
         raise SystemExit("Retirement list rejected:\n  " + "\n  ".join(problems))
     return entries
@@ -69,7 +80,7 @@ def main() -> None:
 
     entries = load_retirements(args.list_file)
     kept = {e["kept_instead"] for e in entries if e.get("kept_instead")}
-    retiring = {e["slug"] for e in entries}
+    retiring = {e["slug"] for e in entries if not e.get("variant_slugs")}
     if kept & retiring:
         raise SystemExit(f"These are both retired and named as the product kept instead: {sorted(kept & retiring)}")
 
@@ -84,14 +95,31 @@ def main() -> None:
             raise SystemExit(f"'{slug}' is named as the product kept instead, but it is not live. Stopping.")
 
     snapshots = {}
+    variant_ids: dict[str, list[str]] = {}
     for e in entries:
         snap = snapshot(client, e["slug"])
-        print(f"{'RETIRE' if snap else 'NOT LIVE'}  {e['slug']}  ({e['reason']})")
-        if snap:
-            snapshots[e["slug"]] = snap
+        wanted = e.get("variant_slugs")
+        if not wanted:
+            print(f"{'RETIRE' if snap else 'NOT LIVE'}  {e['slug']}  ({e['reason']})")
+            if snap:
+                snapshots[e["slug"]] = snap
+            continue
+        if not snap:
+            raise SystemExit(f"'{e['slug']}' is not live, so its variants cannot be hidden. Stopping.")
+        by_slug = {v["slug"]: v for v in snap["variants"]}
+        missing = [v for v in wanted if v not in by_slug]
+        if missing:
+            raise SystemExit(f"'{e['slug']}' has no variants {missing}. Stopping.")
+        if all(v in wanted or not by_slug[v]["is_active"] for v in by_slug):
+            raise SystemExit(f"'{e['slug']}': this would hide every active variant; retire the product instead. Stopping.")
+        for v in wanted:
+            print(f"HIDE VARIANT  {v}  of {e['slug']}  ({e['reason']})")
+        snapshots[e["slug"]] = snap
+        variant_ids[e["slug"]] = [by_slug[v]["id"] for v in wanted]
 
     if not args.apply:
-        print(f"\nDry run: {len(snapshots)} live products would be hidden. Re-run with --apply.")
+        print(f"\nDry run: {len(snapshots) - len(variant_ids)} live products and "
+              f"{sum(len(v) for v in variant_ids.values())} variants would be hidden. Re-run with --apply.")
         return
 
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
@@ -101,9 +129,13 @@ def main() -> None:
     print(f"Backup written: {backup}")
 
     for slug, snap in snapshots.items():
+        if slug in variant_ids:
+            client.table("product_variants").update({"is_active": False}).in_("id", variant_ids[slug]).execute()
+            continue
         client.table("product_variants").update({"is_active": False}).eq("product_id", snap["product"]["id"]).execute()
         client.table("products").update({"is_active": False}).eq("id", snap["product"]["id"]).execute()
-    print(f"Hidden {len(snapshots)} products. Commit {args.list_file} and the backup with this change.")
+    print(f"Hidden {len(snapshots) - len(variant_ids)} products and {sum(len(v) for v in variant_ids.values())} variants. "
+          f"Commit {args.list_file} and the backup with this change.")
 
 
 if __name__ == "__main__":

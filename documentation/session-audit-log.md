@@ -2495,3 +2495,1215 @@ This document serves as the complete, chronological audit history of all tasks, 
   3. Committed atomically on `livepricingupdate` and pushed to `origin/livepricingupdate` (`https://github.com/saksham260/protein-project.git`).
 - **Git & Safety Status**:
   - Explicitly authorized by user; `main` untouched; no `.env` or `protein-etl/scratch/*` files staged; no test suites run (per Rule 3).
+
+---
+
+### Entry 98: Audited Product-Expansion Guidelines, ETL Pipeline & Live Supabase State Ahead of Implementation Plan (2026-12-13)
+- **Timestamp**: 2026-12-13 19:56 IST
+- **Request**: User requested an implementation plan to expand the current product database, asked for all clarifying questions needed to avoid assumptions, and noted existing guidelines in the project.
+- **End-to-End Discovery Performed**:
+  1. **Located & Read Project Product-Expansion Guidelines**:
+     - [`documentation/agent-guide-product-scraping.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/agent-guide-product-scraping.md): Ground rules (public brand Shopify `/products.json` feeds only; never scrape Amazon/Blinkit/Zepto/Instamart; zero invented nutrition; append-only `picks.txt` + `readings.jsonl` + `store_snapshot.json`; `find_label_photos.py` -> visual label reading -> `build_demo_catalog.py` -> `verify_demo_catalog.py --live` -> human spot-check -> `seed.py`).
+     - [`documentation/product-discovery-pipeline-walkthrough.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/product-discovery-pipeline-walkthrough.md), [`documentation/data-quality/expansion-discovery-2026-10-14.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/data-quality/expansion-discovery-2026-10-14.md), [`documentation/data-quality/2026-11-09-data-incident.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/data-quality/2026-11-09-data-incident.md), [`protein-etl/src/image_policy.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/src/image_policy.py), [`protein-etl/scripts/build_demo_catalog.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/scripts/build_demo_catalog.py), [`protein-etl/scripts/verify_demo_catalog.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/scripts/verify_demo_catalog.py), [`protein-etl/scripts/seed.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/scripts/seed.py), and [`protein-etl/src/db/supabase_client.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/src/db/supabase_client.py).
+  2. **Audited Current Catalog Baseline & Open Artifacts**:
+     - `seedCatalog.json`: **476 products** (`567` variants) across **66 brands** and **11 categories**, with **23 products missing images** and **3 duplicate brand-casing variants** (`Cosmix`/`CosMix`, `Eat Better`/`Eat Better Co`, `Max Protein`/`RiteBite Max Protein`/`RiteBite`).
+     - `protein-etl/data/retirements/2026-11-03-restore-candidates.json`: **46 pre-incident real products** (Ensure, PediaSure, Horlicks, Complan, Myprotein, MuscleTech, Ultimate Nutrition, Milky Mist, Nutrela, Fortune, Aashirvaad, etc.) awaiting restoration decision.
+  3. **Checked Live Supabase Connectivity & Migration Requirements**:
+     - Read-only connection probe returned Cloudflare HTTP `526` (`hibernation-pool-ap-south-1.supabase.com`), confirming the Supabase Free-Tier project is currently paused/hibernated due to inactivity and needs unpausing in the Supabase Dashboard before live DB operations.
+     - Verified `SupabaseUploader._require_migrations()` requires [`008_variant_flags_breakfast.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/008_variant_flags_breakfast.sql) (`product_variants.is_combo,is_available`, previously noted missing on live Supabase in Entry 90) and [`010_vegan_cookies.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/010_vegan_cookies.sql) (`products.is_vegan`).
+- **Action Taken**:
+  - Presented findings and asked 8 structured clarifying questions via `ask_question` before drafting the implementation plan.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - Read-only discovery + audit log update; no application/ETL code modified; no git commits, pushes, or test runs performed (per Rule 3).
+
+---
+
+### Entry 99: Authored Zero-Assumption Product Database Expansion Implementation Plan (476 → ~635 Products) (2026-12-13)
+- **Timestamp**: 2026-12-13 20:06 IST
+- **Request**: User answered all 8 clarifying questions and requested a thorough, zero-assumption implementation plan to expand the product database while strictly following existing project guidelines.
+- **Confirmed User Decisions Incorporated (Zero Assumptions)**:
+  1. **Target Growth**: `+125 to +175 net products` (`476` → `~625–645` active products).
+  2. **Priority Categories**: Under-represented categories (`breakfast-cereals`, `cookies-baked`, `staples`, `rtd-drinks`, `protein-spreads`) + core high-demand categories (`protein-powders`, `protein-bars`, `savory-snacks`), with no new 12th category tab.
+  3. **Brand Scope**: Both existing-brand SKU gap fills and new major Indian/imported brands sold in India (*Myprotein*, *MuscleTech*, *Ultimate Nutrition*, *Nutrabox*, *Kellogg's*, *Bagrry's*, *Tata Sampann*, *Nutrela*, *Fortune*, *Aashirvaad*, *Milky Mist*, *Provilac*, *Ensure*, *PediaSure*, *Taali Foods*, *Snackible*, etc.).
+  4. **Wave 1 Hygiene & Restores**: Fix all `23` existing missing-image (`image_url: null`) products, resolve the `4` `unknown.com` store rows in `picks.txt`, merge the `3` duplicate brand spellings (`CosMix` → `Cosmix`, `Eat Better Co` → `Eat Better`, `RiteBite Max Protein` / `RiteBite` → `Max Protein`), and audit/restore valid real items from the `46` pre-incident candidates in [`2026-11-03-restore-candidates.json`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/data/retirements/2026-11-03-restore-candidates.json).
+  5. **Store & Image Hosting**: Both public Shopify D2C feeds and non-Shopify official brand D2C pages (`manual_entries.jsonl`), hosting verified official front-of-pack `.webp` pack shots (`<= 1200x1200`, quality `85`) in the public Supabase Storage bucket `product-images`.
+  6. **Nutrition & QA SOP**: Strict visual per-serving label inspection per [`agent-guide-product-scraping.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/agent-guide-product-scraping.md) and [`2026-11-09-data-incident.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/data-quality/2026-11-09-data-incident.md) (`0` problems in `build_demo_catalog.py`, `0` errors in `verify_demo_catalog.py --live`, `0` failures in `audit_image_urls.py`, `0` TypeScript errors in `tsc --noEmit`).
+  7. **Variant Grouping Policy**: `protein-powders` & `mass-gainers` grouped under 1 product card per product line (`"g"` key, max 12 variants); all other 9 categories split into 1 product card per distinct flavour with pack weights/counts grouped as variants.
+  8. **Rollout Cadence**: Phase 0 prerequisite (unpause hibernated Supabase Free-Tier project, apply missing idempotent migrations `008`–`016`, verify `product-images` bucket, re-sync 139 historical batch flags) followed by **5 Phased Approval Waves (~30–40 products/wave)**, stopping after each wave's dry-run and QA report for explicit user approval before running `scripts/seed.py --slugs-file`.
+- **End-to-End Verification Before Writing Plan**:
+  - Inspected [`protein-web/next.config.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/next.config.ts) and [`protein-web/src/lib/imageLoader.ts`](file:///c:/Users/Saksham/Documents/new-project/protein-web/src/lib/imageLoader.ts) (confirmed `loader: "custom"` with `**.supabase.co` and `cdn.shopify.com` support), [`protein-etl/scripts/find_label_photos.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/scripts/find_label_photos.py), [`protein-etl/scripts/audit_image_urls.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/scripts/audit_image_urls.py), [`protein-etl/scripts/retire_products.py`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/scripts/retire_products.py), [`protein-etl/data/demo_catalog/manual_entries.jsonl`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/data/demo_catalog/manual_entries.jsonl), and [`protein-etl/data/demo_catalog/readings.jsonl`](file:///c:/Users/Saksham/Documents/new-project/protein-etl/data/demo_catalog/readings.jsonl).
+- **Files Created / Modified**:
+  - Created user-facing plan artifact [`catalog_expansion_plan.md`](file:///C:/Users/Saksham/.gemini/antigravity/brain/346f9a42-2522-4951-ba45-70562ffb216f/catalog_expansion_plan.md)
+  - Created workspace plan document [`documentation/catalog-expansion-plan-2026-12-13.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/catalog-expansion-plan-2026-12-13.md)
+  - Updated [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - Plan-only delivery; no catalog JSON/JSONL files or database rows modified; no git commits, pushes, or test runs executed (per Rules 3 & 4).
+
+---
+
+### Entry 100: Phase 0 Verification of Active Live Supabase Instance, Schema Audit & Dry-Run Resync (2026-12-13)
+- **Timestamp**: 2026-12-13 20:11 IST
+- **Request**: User restored/unpaused Supabase (`"supabase is active"`).
+- **Phase 0 Diagnostics & Findings**:
+  1. **Connectivity (`check_connection.py`)**: Passed all 6 checks (`11` categories, `477` active products, `587` product variants, `2,801` redirect links, `4` availability reports, `service_role` write/delete verified).
+  2. **Storage (`product-images` bucket)**: Confirmed `public = True` with `176` hosted image objects.
+  3. **Live vs Local Catalog Diff (`477` live vs `476` local)**:
+     - Live has 1 extra product not in local `seedCatalog.json`: `phab-warm-cocoa-protein-bar` (to be audited in Wave 1).
+     - Confirmed why the `23` products with `image_url: null` in local `seedCatalog.json` had `0` null images on live Supabase: on live Supabase, those 23 rows still hold legacy policy-refused or 404 URLs (`8` `hkrtcdn.com`, `1` `flixcart.com`, `2` `unsplash.com` stock photos, `1` `grofers.com`, `5` broken `shop.amul.com` paths, `3` broken `protinex.com` paths, `3` old `thewholetruthfoods.com` 404 paths) that `image_policy.py` / `image_url_blocklist.json` stripped locally. Wave 1 will replace all 23 with verified official front-of-pack `.webp` images in `product-images`.
+  4. **Live Schema Migration Status**:
+     - Already applied on live DB: all 11 categories (`007`–`010`, `013`), [`016_data_incident_repair.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/016_data_incident_repair.sql) (`0` bad Tier 1 rows remaining), and [`017_location_prices.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/017_location_prices.sql) (`location_prices` table active).
+     - **Missing required catalog columns** checked by `SupabaseUploader._require_migrations()`:
+       - `public.product_variants.is_combo` and `public.product_variants.is_available` (from [`008_variant_flags_breakfast.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/008_variant_flags_breakfast.sql))
+       - `public.products.is_vegan` (from [`010_vegan_cookies.sql`](file:///c:/Users/Saksham/Documents/new-project/supabase/migrations/010_vegan_cookies.sql))
+     - Because `SUPABASE_DB_URL` is not configured locally (PostgREST cannot execute `ALTER TABLE`), prepared the exact idempotent DDL block for the user to run in the Supabase SQL Editor.
+  5. **139-Slug Flag Resync Dry-Run**:
+     - Executed `python scripts/seed.py --dry-run --slugs-file data/resync/2026-11-09-batch-synced-slugs.json` — passed with `0` errors across all `139` products.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - Read-only live DB checks + offline `--dry-run` only; no live DB rows modified (`check_connection.py` cleaned up its temporary test row); no git commits, pushes, or test runs executed (per Rule 3).
+
+---
+
+### Entry 101: Completed Phase 0 Schema Verification & Live Resync of 139 Batch Product Flags (2026-12-13)
+- **Timestamp**: 2026-12-13 20:20 IST
+- **Request**: User confirmed running the idempotent DDL snippet (`product_variants.is_combo`, `product_variants.is_available`, `products.is_vegan`) in the Supabase SQL Editor.
+- **Actions Executed**:
+  1. Instantiated `SupabaseUploader(dry_run=False)` and verified `_require_migrations()` passed cleanly against live Supabase.
+  2. Executed `python scripts/seed.py --slugs-file data/resync/2026-11-09-batch-synced-slugs.json` against live Supabase (`exit code 0`, `139` products re-synced with `is_vegan`, `is_combo`, and `is_available` flags populated, resolving the remaining flag sync item from [`2026-11-09-data-incident.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/data-quality/2026-11-09-data-incident.md)).
+  3. Completed initial Wave 1 live D2C URL & Shopify feed probe (`wave1_probe.py` in conversation scratch directory), confirming active Shopify feeds for `yogabars.in`, `epigamiastore.com`, `cosmix.in`, `eatbetterco.com`, and `getphab.com`, and identifying exact stale/fabricated Nov-2 D2C URLs across the 23 missing-image entries and 46 restore candidates prior to Wave 1 remediation.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - Phase 0 live flag resync completed via sanctioned `scripts/seed.py --slugs-file`; no git commits, pushes, or test runs executed (per Rule 3).
+
+---
+
+### Entry 102: Wave 1 Deep Live-Store Audit & Rule 4 Escalation on Duplicates, Synthetic SKUs & Discontinued Candidates (2026-12-13)
+- **Timestamp**: 2026-12-13 20:28 IST
+- **Actions Executed**:
+  1. Probed official D2C feeds and sitemaps across all Wave 1 brands (`optimumnutrition.co.in`, `oziva.in`, `protein.horlicks.in`, `urbanplatter.com`, `wellversed.in`, `ultimatenutrition.com`, `nutrelanutrition.com`, `patanjaliayurved.net`, `thewholetruthfoods.com`, `yogabars.in`, `epigamiastore.com`, `cosmix.in`, `eatbetterco.com`, `getphab.com`, `fuelone.in`, `muscleblaze.com`, `protinex.com`, `family.abbott/in-en`, `fortunefoods.com`, `aashirvaad.com`, `gritzo.com`, `plixlife.com`, `kapiva.in`, `milkymist.com`, `complan.in`, `myprotein.co.in`, `shop.amul.com`).
+  2. **Uncovered Three Catalog Edge Cases Requiring User Decision (Rule 4)**:
+     - **6 Exact Duplicate Slugs (5 in catalog + 1 live-only orphan)**:
+       - `ritebite-max-protein-choco-slim-protein-bar` (`i=360`) duplicates `max-protein-active-bar-choco-slim`
+       - `ritebite-max-protein-protein-chips` (`i=370`) duplicates `max-protein-7-grain-protein-chips-spanish-tomato`
+       - `ritebite-daily-protein-bar-choco-berry` (`i=452`) duplicates `max-protein-daily-bar-choco-berry`
+       - `ritebite-daily-protein-bar-choco-almond` (`i=453`) duplicates `max-protein-daily-bar-choco-almond`
+       - `muscleblaze-fuel-one-whey-protein` (`i=224`, missing image) duplicates `fuel-one-whey-protein` (`i=346`)
+       - `phab-warm-cocoa-protein-bar` (orphan row on live Supabase only, created `2026-10-04`, pointing to `phab-21g-protein-bar-chocolate-brownie`)
+     - **4 Non-Existent Synthetic SKUs Among the 23 Missing-Image Products** (absent from brands' official sitemaps/feeds; previously held Unsplash stock photos or 404 guessed URLs):
+       - `yoga-bar-high-protein-oats-crisps` (`i=365`, `unknown.com`)
+       - `the-whole-truth-protein-namkeen-mixture` (`i=371`, `unknown.com`)
+       - `the-whole-truth-protein-cookie-dark-chocolate` (`i=445`)
+       - `the-whole-truth-protein-cookie-cranberry-almond` (`i=446`)
+       - *(Also noted `the-whole-truth-dark-chocolate-high-protein-muesli` at `i=438` corresponds to The Whole Truth's real chocolate muesli SKU `Choco Fruit Crunch Muesli` on `thewholetruthfoods.com`.)*
+     - **6 Discontinued / Overlapping Entries Among the 46 Restore Candidates**:
+       - 4 Ketofy food SKUs (`ketofy-high-protein-keto-flour-atta`, `ketofy-chocolate-keto-cookies-ultra-low-carb`, `ketofy-high-protein-keto-bhujia-sev`, `ketofy-high-protein-keto-nachos-peri-peri`) — `ketofy.in` shut down and parent store `wellversed.in` discontinued Ketofy's flour/cookie/snack lines.
+       - 2 existing overlaps: `labrada-muscle-mass-gainer` (already active as `labrada-muscle-mass-gainer-chocolate`) and `optimum-nutrition-gold-standard-100-whey-extreme-milk-chocolate` (should merge as a variant under existing `optimum-nutrition-gold-standard-100-whey-protein` per powder grouping rule).
+  3. Paused before modifying catalog data files to confirm handling of these three edge cases with the user per Rule 4.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - Read-only discovery only; no catalog files or live DB rows modified; no git commits, pushes, or test runs executed (per Rules 3 & 4).
+
+---
+
+### Entry 103: Verified Working Rules Are Present in Antigravity Instruction Files (2026-12-13)
+- **Timestamp**: 2026-12-13 23:20 IST
+- **Request**: User restated the four working rules (end-to-end flow tracing; single markdown audit log in the documentation folder at repo root, updated after every action item; strict scope with no commits, pushes or test runs without asking; stop and explain when a small request reveals blockers or extra complexity) and asked for them to be inserted into the instructions markdown file that Antigravity uses.
+- **Investigation (read-only)**:
+  1. Listed the repository root and located every agent instruction file:
+     - `AGENTS.md` (repo root, 2007 bytes)
+     - `GEMINI.md` (repo root, 2007 bytes)
+     - `.agents/rules/session-rules.md` (Antigravity workspace rules folder, 2007 bytes)
+     - `protein-web/AGENTS.md` (auto-generated Next.js agent block written by `next dev`; not a session-rules file) and `protein-web/CLAUDE.md` (contains only `@AGENTS.md`).
+  2. Compared the three root-level rule files by MD5 checksum: all three are byte-identical (`c18eb69c9ec338948d329cd9e3ec2ee3`).
+  3. Read their content ("Antigravity Session Instructions & Behavioral Rules") and compared it rule by rule with the user's message:
+     - Rule 1 (End-to-End Flow Tracing): present, including the add/remove-button example (frontend placement, state, handler, backend/API/DB call).
+     - Rule 2 (Session Audit History Document): present, pointing to `documentation/session-audit-log.md`, to be updated after every completed action item.
+     - Rule 3 (Strict Scope Adherence): present, including no git commit, no GitHub push, no test runs without explicit permission, and reporting what was done in chat.
+     - Rule 4 (Cautious Escalation): present, including stop, report full context, wait for direction, and caution over proactivity.
+  4. Confirmed the audit log already exists at `documentation/session-audit-log.md` (Entries 1 to 102 before this one) and that its header restates the same four rules.
+- **Decision**: No edit was made to `AGENTS.md`, `GEMINI.md` or `.agents/rules/session-rules.md`, because the four rules are already in them in full; re-inserting them would only duplicate content. No new `documentations/` folder was created, because the existing single audit log in `documentation/` already serves that purpose and a second folder would split the audit history.
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (this entry only)
+- **Git & Safety Status**:
+  - Read-only investigation plus this log append; no git commits, pushes, or test runs executed (per Rule 3).
+
+---
+
+### Entry 104: Located Where the Catalog Expansion Work Stopped (2026-12-13)
+- **Timestamp**: 2026-12-13 23:20 IST
+- **Request**: User asked to pick up the catalog expansion work and whether its state is visible in the logs. Read-only review; no changes requested.
+- **Investigation (read-only)**:
+  1. Read `documentation/catalog-expansion-plan-2026-12-13.md` (plan: 476 → ~636 products in Phase 0 plus 5 waves, each wave ending in a STOP & user-approval gate before live seeding).
+  2. Read audit log Entries 98 to 102 (plan authored, Phase 0 completed, Wave 1 live-store audit and Rule 4 escalation).
+  3. Listed `protein-etl/data/` modification times: the only files changed on 2026-12-13 are the `dry_run_exports/*.json` written by the Phase 0 139-slug dry-run at 20:10 IST. No changes to `demo_catalog/picks.txt`, `readings.jsonl`, `manual_entries.jsonl` or any wave manifest, so no Wave 1 edit is half-finished.
+- **Finding**: Work is paused at Wave 1, Entry 102, awaiting the user's decision on three Rule 4 edge cases (6 duplicate slugs, 4 synthetic SKUs among the 23 missing-image products, 6 discontinued/overlapping restore candidates).
+- **Files Modified**:
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md) (this entry only)
+- **Git & Safety Status**:
+  - Read-only review; no catalog files or live DB rows modified; no git commits, pushes, or test runs executed (per Rule 3).
+
+---
+
+### Entry 105: Reviewed Catalog Expansion Plan for Overlooked Cases and Corrected It (2026-12-13)
+- **Timestamp**: 2026-12-13 23:40 IST
+- **Request**: User approved the Entry 102 edge-case handling (retire the 6 duplicates and 4 non-existent SKUs, drop the 4 Ketofy candidates, skip the Labrada overlap, merge ON Gold Standard Extreme Milk Chocolate as a variant) and asked to first review the expansion plan for overlooked points or cases, fix them, and report back.
+- **End-to-End Review (read-only)**:
+  1. Read `protein-etl/scripts/build_demo_catalog.py`, `seed.py`, `retire_products.py`, `audit_image_urls.py`, `verify_demo_catalog.py`, `src/db/supabase_client.py`, `src/models.py`, `src/image_policy.py`, `documentation/agent-guide-product-scraping.md`, `documentation/data-quality/2026-11-09-data-incident.md`, and `protein-web/src/lib/data.ts` / `catalog.ts`.
+  2. Counted data: `picks.txt` 567 lines, `readings.jsonl` 567 readings building 476 products; 23 null-image products in `seedCatalog.json`; 46 restore candidates by category (powders 15, adult-nutrition 11, staples 7, dairy 4, mass-gainers 3, savory-snacks 3, rtd-drinks 1, breakfast-cereals 1, cookies-baked 1); 150 entries in `2026-11-03-removed-products-review.json`, all still `TODO`.
+- **Gaps Found**:
+  - A: `build_demo_catalog.py` preserves every `seedCatalog.json` product whose slug is not rebuilt, so deleting a reading does not remove a product.
+  - B: `_live_upsert` always sets `is_active: true`, so re-seeding a retired slug (or a full `seed.py` without `--slugs-file`) un-retires it.
+  - C: `_live_upsert` never deactivates variants dropped from a product; live already has 587 variants vs 567 local; `retire_products.py` is product-level only.
+  - D: product slug = `slugify(brand-name)`, so `Eat Better Co` → `Eat Better` (line 451) changes a slug; `CosMix` → `Cosmix` does not; the 4 RiteBite lines are exactly the duplicates being retired.
+  - E: Wave 1 numbers did not match the candidate file and the approved decisions (corrected to +31 net, 476 → 507; 18 images to fix; only lines 363 and 368 need `unknown.com` mapping; overall target ~649).
+  - F: restore path unspecified; copying into `seed_products.json` is overwritten by the next build; candidate tiers predate the incident fixes.
+  - G: plan's Atwater formula differed from the gate scripts.
+  - H: Entry 102's kept slug `phab-21g-protein-bar-chocolate-brownie` is a variant slug; the product slug is `phab-21g-protein-bar`.
+  - I: Phase 0 still shown as pending.
+- **Plan Changes** (`documentation/catalog-expansion-plan-2026-12-13.md`): title/status updated; new Decision 9 recording the approved Wave 1 edge cases; brand count clarified (66 spellings = 62 brands); Section 3 Wave 1 column, targets and totals recalculated with a count-basis note; Rule 1 now requires removing retired/renamed slugs from `seedCatalog.json` and allows in-place column edits; Rule 3 quotes the scripts' real formulas; Phase 0 marked complete; Steps 1.1–1.4 rewritten (per-brand merge handling, retirement list, restores via picks/readings only, extra gate checks); new Section 7 (gaps and fixes) and Section 8 (open items needing a decision: existing powder/gainer grouping violations across ~14 lines / ~35 cards, the 104 unreviewed Nov-2 wave removals, how to hide stale live variants, orphan brand rows, and an Amul link-exception bug noted but not fixed).
+- **Files Modified**:
+  - [`documentation/catalog-expansion-plan-2026-12-13.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/catalog-expansion-plan-2026-12-13.md)
+  - [`documentation/session-audit-log.md`](file:///c:/Users/Saksham/Documents/new-project/documentation/session-audit-log.md)
+- **Git & Safety Status**:
+  - Plan document and audit log only; no catalog data, code, or live DB rows modified; no git commits, pushes, or test runs executed (per Rules 3 & 4). Wave 1 execution is on hold for the Section 8 decisions.
+
+---
+
+### Entry 106: Recorded Section 8 Decisions, Added Variant-Hiding Step, Prepared Wave 1 Retirements Locally (2026-12-13)
+- **Timestamp**: 2026-12-13 23:55 IST
+- **Request**: User answered the plan's open items: (1) grouping violations: leave for Wave 5; (2) 104 Nov-2 wave removals: out of scope; (3) stale live variants: add a small step; (4) orphan `eat-better-co` brand row: go ahead. Proceed with Wave 1.
+- **Actions Executed**:
+  1. **Plan updated** (`documentation/catalog-expansion-plan-2026-12-13.md`, Section 8): decisions table added above the original item wording.
+  2. **`protein-etl/scripts/retire_products.py` variant step** (end-to-end trace: list file → `load_retirements()` validation → `main()` dry-run report → `--apply` backup → Supabase `product_variants.is_active` update):
+     - A list entry may now carry `"variant_slugs": [...]`. Only those `product_variants` rows (matched by `slug` within the product's snapshot) are set `is_active = false`; the product row stays active.
+     - Validation: `variant_slugs` must be a non-empty list of strings and cannot be combined with `kept_instead`. Variant-only entries are not counted as retired products in the kept/retired overlap check.
+     - Live safety: stops if the product is not live, if a listed variant slug does not exist, or if the entry would hide every active variant (retire the product instead). The full product/variant/link/flag snapshot is still written to `data/retirements/backups/` before any update.
+     - Docstring documents the new field and the variant restore SQL. Whole-product behaviour is unchanged. Checked with `python3 -m py_compile` only (syntax); no tests run (Rule 3).
+  3. **Wave 1 retirement list** created: `protein-etl/data/retirements/2026-12-13-wave1-retirements.json` (10 slugs: 4 RiteBite duplicates, the Fuel One duplicate, the live-only Phab orphan with `kept_instead: phab-21g-protein-bar`, and the 4 non-existent SKUs, each with a reason). Not applied to live.
+  4. **Local catalog removals** (Plan Rule 1 / gap A): removed readings `i` = 224, 360, 365, 370, 371, 445, 446, 452, 453 from `readings.jsonl` (567 → 558 readings; `picks.txt` untouched) and removed the same 9 product slugs from `protein-web/src/data/seedCatalog.json` and `protein-etl/data/seed_products.json` (476 → 467 products each). JSON written in the build's own format (`indent=2`, `ensure_ascii=False`; round-trip verified identical before editing).
+  5. **Blocker found on item 4 (Rule 4)**: `products.brand_id` references `brands(id) ON DELETE CASCADE` (`supabase/migrations/001_schema.sql`). The retired old `eat-better-co-…` product keeps its row, so deleting the `eat-better-co` brand would hard-delete it. Proposed: re-point that retired row to the `eat-better` brand first, then delete the brand row. The website never queries the `brands` table directly, so the orphan row is not visible meanwhile. Awaiting user confirmation.
+  6. **Blocker found for the remaining Wave 1 steps (Rule 4)**: the Linux sandbox on the user's machine has no network (Supabase, PyPI and brand stores all unreachable) and lacks the ETL dependencies; the cloud workspace's network does not allow brand store domains or Supabase. Label photos, pack shots, `build_demo_catalog.py`, `verify_demo_catalog.py --live`, image upload and seeding must run on the user's Windows machine. Asked the user how to proceed.
+- **Deferred to the build step** (so `seedCatalog.json` is not left inconsistent): picks line 392 brand `CosMix` → `Cosmix` and line 451 `Eat Better Co` → `Eat Better`.
+- **Files Modified / Created**:
+  - `documentation/catalog-expansion-plan-2026-12-13.md`
+  - `protein-etl/scripts/retire_products.py`
+  - `protein-etl/data/retirements/2026-12-13-wave1-retirements.json` (new)
+  - `protein-etl/data/demo_catalog/readings.jsonl`
+  - `protein-web/src/data/seedCatalog.json`
+  - `protein-etl/data/seed_products.json`
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**:
+  - No live DB changes, no git commits or pushes, no tests run (per Rules 3 & 4).
+
+---
+
+### Entry 107: Wave 1 Step 1 — Brand Merge (Cosmix, Eat Better) and Post-Seed Retirement List (2026-12-13)
+- **Timestamp**: 2026-12-13 23:36 IST
+- **Request**: Continue Wave 1 on the user's Windows machine (coordinator brief, approved scope: local pipeline only; no live Supabase writes, no Storage upload, no SQL, no `seed.py` without `--dry-run`, no `retire_products.py --apply`, no commits/pushes, no tests). Step 1: brand merge `CosMix` → `Cosmix` (picks line 392) and `Eat Better Co` → `Eat Better` (picks line 451), then remove the old Eat Better Co slug and write a post-seed retirement list.
+- **Context re-read**: `AGENTS.md`, `documentation/catalog-expansion-plan-2026-12-13.md` (Decision 9, Sections 3, 4, 5 Phase 1, 7, 8), `documentation/agent-guide-product-scraping.md`, `documentation/data-quality/2026-11-09-data-incident.md`, audit log Entries 98–106, and `protein-etl/scripts/build_demo_catalog.py` in full.
+- **Baseline saved** (for the Step 5 slug diff and for rollback): `protein-etl/scratch/wave1/seedCatalog_before.json`, `seed_products_before.json`, `picks_before.txt`, `readings_before.jsonl`, `manual_entries_before.jsonl`, and `seedCatalog_slugs_before.json` (467 products, 558 variants).
+- **End-to-end trace**:
+  - `build_demo_catalog.py` reads `picks.txt` columns `store|handle|category|brand`; `brand` feeds `ProductCreate.brand_name`, and the product slug is `slugify(brand + "-" + name)` (`src/models.py`). `find_product()` resolves line 392 and 451 through `manual_entries.jsonl` (store `manual`), keyed by the handle column, which is unchanged, so URL, price and image still resolve.
+  - Line 392: `slugify("CosMix-...")` and `slugify("Cosmix-...")` are identical, so slug `cosmix-no-nonsense-plant-protein-mahabaleshwar-strawberry` is unchanged; only the displayed brand name changes.
+  - Line 451: slug changes from `eat-better-co-better-seed-mix-spiced-jaggery-nut-free` to `eat-better-better-seed-mix-spiced-jaggery-nut-free`. The build preserves every old `seedCatalog.json` slug it did not rebuild (gap A), so the old slug had to be deleted by hand after the build.
+  - On live, `seed.py` upserts the brand by name (`Eat Better` brand row already exists) and creates the new product slug; the old product row must then be hidden with `retire_products.py` (gap B/D).
+- **Actions Executed**:
+  1. `protein-etl/data/demo_catalog/picks.txt`: line 392 brand column `CosMix` → `Cosmix`; line 451 brand column `Eat Better Co` → `Eat Better`. Edited bytes in place (CRLF kept, still 567 lines, no other line touched; both old lines asserted before editing).
+  2. Ran `python scripts/build_demo_catalog.py`: rebuilt 467 + preserved 1 (the old Eat Better Co slug) = 468 products; 62 brands. Output saved to `protein-etl/scratch/wave1/build_step1.txt`. The only `PROBLEM` lines are `IMAGE DROPPED` for the 18 known null-image products (each printed twice) — these are Step 4's work.
+  3. Removed `eat-better-co-better-seed-mix-spiced-jaggery-nut-free` from `protein-web/src/data/seedCatalog.json` and `protein-etl/data/seed_products.json` (468 → 467 each), after confirming the new `eat-better-better-seed-mix-spiced-jaggery-nut-free` (brand `Eat Better`) is present in both.
+  4. Created `protein-etl/data/retirements/2026-12-13-wave1-post-seed-retirements.json`: retires the old slug with `kept_instead: eat-better-better-seed-mix-spiced-jaggery-nut-free`. It must only be dry-run/applied after the Wave 1 seed creates the new slug (`retire_products.py` refuses a `kept_instead` that is not live). Not applied.
+- **Not done (per user decision, Entry 106 / brief)**: the live `eat-better-co` brand row is not touched.
+- **Files Modified / Created**:
+  - `protein-etl/data/demo_catalog/picks.txt`
+  - `protein-web/src/data/seedCatalog.json`
+  - `protein-etl/data/seed_products.json`
+  - `protein-etl/data/retirements/2026-12-13-wave1-post-seed-retirements.json` (new)
+  - `protein-etl/scratch/wave1/` (new, baseline copies and build output)
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**:
+  - Local files only; no live DB or Storage changes; no git commits or pushes; no tests run (per Rules 3 & 4).
+
+---
+
+### Entry 108: Wave 1 Step 2 — `unknown.com` Picks 363 and 368 Checked Against the Real Stores; Rule 4 Stop (2026-12-13)
+- **Timestamp**: 2026-12-13 23:50 IST
+- **Request**: Step 2 of the Wave 1 brief: find the real official D2C product for picks line 363 (Epigamia Greek Yogurt Drink) and line 368 (Cosmix Plant Protein) and map them with a verified URL.
+- **End-to-end trace**:
+  - Both lines have store `unknown.com` and no `manual_entries.jsonl` row, so `find_product()` reads the fake `unknown.com` block in `store_snapshot.json` (URL `https://unknown.com/products/...`, which becomes the `d2c` redirect link).
+  - Line 363 is not a card of its own: its reading shares `"g": "epigamia-high-protein-greek-yogurt-drink"` with line 364 (`epigamiastore.com|high-protein-smoothie-strawberry`), so it is one variant of the card `epigamia-high-protein-greek-yogurt-drink` (2 variants: Strawberry 180ml, Strawberry 200ml).
+  - Line 368 is also a variant: its reading shares `"g": "cosmix-plant-protein-powder"` with line 369 (`cosmix.in|real-indonesian-cacao`), card `cosmix-plant-protein-powder` (Indonesian Cacao 750g and 500g).
+- **Live store checks** (official Shopify JSON only, ≥1.1 s between requests):
+  - `epigamiastore.com/products/high-protein-smoothie-strawberry` (line 364's URL): **HTTP 404**; also 404 on `epigamia.com`. No "high protein" smoothie or Greek yogurt drink exists in the store feed (3 pages checked).
+  - The real product matching line 363 is `epigamiastore.com/products/greek-yogurt-smoothie-strawberry-180-ml` ("greek yogurt smoothie, strawberry", 180 ml, ₹80). Its label photo (saved to `protein-etl/scratch/wave1/labels_363/05.jpg`) reads per 180 ml: 151 kcal, protein 8 g, carbs 23 g, total sugars 23 g, added sugars 18 g, fat 2.9 g, sat fat 2 g, trans 0 g, cholesterol 9 mg, sodium 48 mg. **Reading 363 says 120 kcal, protein 10 g, carbs 15 g, sugar 12 g, added 6 g, sodium 70 mg — it does not match the real label.** The card name "High Protein Greek Yogurt Drink" is also not the product's name (8 g protein per bottle).
+  - `cosmix.in/products/real-indonesian-cacao` exists ("No-Nonsense Plant Protein - Indonesian Cacao") with variants **1kg ₹1,944, 500g ₹1,103, Sachet x 6 ₹793 — no 750 g pack**, so line 368's "750g (20 Servings)" variant does not exist. Its nutrition panel (saved to `protein-etl/scratch/wave1/labels_368/03_crop.jpg`) reads per 38 g serving: 140.63 kcal, protein 23.43 g, carbs 10.4 g, sugar 3.72 g, added sugar 0 g, fibre 3.65 g, fat 0.59 g, sat fat 0.29 g, trans 0 g, sodium 182.48 mg. **Readings 368 and 369 (145 kcal, 25/24 g protein, 6 g carbs, 2.5 g fat, 110 mg sodium) both do not match**, and 369's ₹1,650 price override does not match the live ₹1,103.
+- **Decision (Rule 4)**: mapping only the URL, as the brief describes, would publish nutrition that the real labels contradict and a pack size that does not exist. The fix touches 4 readings and 2 whole cards (including slug changes and retirements), which is bigger than described. Stopped here without changing any data for Step 2 and reported the options to the user. Steps 3–5 not started.
+- **Files Modified / Created**:
+  - `protein-etl/scratch/wave1/labels_363/` and `labels_368/` (downloaded official label photos + contact sheets, evidence only)
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**:
+  - Read-only store checks; no catalog data changed in this step; no live DB or Storage changes; no git commits or pushes; no tests run (per Rules 3 & 4).
+
+---
+
+### Entry 109: Wave 1 Step 2 — Epigamia and Cosmix Cards Rebuilt From the Real Labels (2026-12-13)
+- **Timestamp**: 2026-12-14 00:00 IST
+- **Request**: User replied "go ahead" to the Entry 108 recommendations. The coordinator relayed the agreed details: (1) Epigamia: drop readings 363 and 364, remove card `epigamia-high-protein-greek-yogurt-drink` locally, add it to `2026-12-13-wave1-retirements.json` as a non-existent product (no `kept_instead`), add the real Greek Yogurt Smoothie Strawberry 180 ml as a new picks line read from its label; (2) Cosmix: drop reading 368, re-read 369 from the real label with the store's 500 g price, add the 1 kg pack as a new variant line under the same `g` key; (3) images: save WebPs and a planned-URL list locally only, leave catalog image URLs untouched, run the gate with the 18 images empty and report their "image dropped" lines separately. Then continue Steps 3–5 under the same hard limits.
+- **Actions Executed**:
+  1. `picks.txt` (append only, CRLF): line 568 `epigamiastore.com|greek-yogurt-smoothie-strawberry-180-ml|rtd-drinks|Epigamia`; line 569 `cosmix.in|real-indonesian-cacao|protein-powders|Cosmix` (1 kg pack). Now 569 lines.
+  2. `python scripts/find_label_photos.py --only 369,568,569`: refreshed `store_snapshot.json` for both handles (Cosmix now 1kg ₹1,944 / 500g ₹1,103 / sachets ₹793 with real SKUs, replacing the old one-variant "500g (13 Servings)" entry; Epigamia ₹80) and wrote label photos and contact sheets to the git-ignored `labels/` folder.
+  3. `readings.jsonl` (CRLF kept; 558 → 557 readings):
+     - Removed i=363, 364 (Epigamia, did not match any real label) and i=368 (Cosmix 750 g, pack does not exist).
+     - Replaced i=369 with a fresh reading of the Cosmix Indonesian Cacao nutrition panel (`labels/369_sheet.jpg` photo 3): v=1 (500 g), serving 38 g, n = [140.63, 23.43, 10.4, 0.59, 0.29, 0, null (cholesterol not printed), 3.65, 3.72, 0, 182.48]. No `price`/`mrp` override, so the live ₹1,103 / MRP ₹1,379 from the snapshot are used. No product photo shows an ingredient list, so `ing` is `""` (previous unverified list dropped) and no protein source/tier was hand-set (Unclassified). Tags from the pack front: `Vegetarian` (green mark), `No Added Sugar` ("neither stevia, nor added sugar"). Name kept "Plant Protein Powder" so the card slug `cosmix-plant-protein-powder` is unchanged.
+     - Added i=569: same label, v=0 (1 kg, ₹1,944 / MRP ₹2,492), same `g` key.
+     - Added i=568: Epigamia Greek Yogurt Smoothie Strawberry from the store's label photos (`scratch/wave1/labels_363/05.jpg`, `06.jpg`): per 180 ml 151 kcal, protein 8 g, carbs 23 g, fat 2.9 g, sat fat 2 g, trans 0 g, cholesterol 9 mg, fibre null (not printed), sugars 23 g, added sugars 18 g, sodium 48 mg; ingredients transcribed verbatim; allergens `milk`; tag `Vegetarian`. Atwater check: 4·8 + 4·23 + 9·2.9 = 150.1 vs 151 kcal.
+  4. Removed card `epigamia-high-protein-greek-yogurt-drink` from `seedCatalog.json` and `seed_products.json` (467 → 466) and appended it to `data/retirements/2026-12-13-wave1-retirements.json` (now 11 entries; reason: product does not exist, URL 404; no `kept_instead`).
+  5. Ran `build_demo_catalog.py`: 467 products rebuilt, 0 preserved (so no stale slugs remain), 62 brands. New card `epigamia-greek-yogurt-smoothie-strawberry` (Tier 2 whole dairy, d2c ₹80, Shopify image). Card `cosmix-plant-protein-powder` now has 1 kg ₹1,944 and 500 g ₹1,103 variants, both linking to `https://cosmix.in/products/real-indonesian-cacao`. Only PROBLEM lines: the 18 known `IMAGE DROPPED` lines.
+- **Note**: the card's `is_vegan` stays `true` because `scratch/vegan_audit.json` (an earlier audit) overrides it in the build; not changed (out of scope).
+- **Files Modified**:
+  - `protein-etl/data/demo_catalog/picks.txt`, `readings.jsonl`, `store_snapshot.json`
+  - `protein-web/src/data/seedCatalog.json`, `protein-etl/data/seed_products.json`
+  - `protein-etl/data/retirements/2026-12-13-wave1-retirements.json`
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**:
+  - Local files only; no live DB or Storage changes; no git commits or pushes; no tests run (per Rules 3 & 4).
+
+---
+
+### Entry 110: Wave 1 Step 3 — 7 Pre-Wave Products Restored From Real Labels, 39 Skipped With Reasons (2026-12-13)
+- **Timestamp**: 2026-12-13 23:57 IST (the clock shows Entry 109's "2026-12-14 00:00" was stamped about 15 minutes too late; left unchanged)
+- **Request**: Step 3 of the Wave 1 brief, continued under the user's "go ahead": restore the candidates in `data/retirements/2026-11-03-restore-candidates.json` (46 entries; brief excludes the 4 Ketofy SKUs and `labrada-muscle-mass-gainer`), append picks, read fresh labels into `readings.jsonl` (never reuse the old candidate nutrition, tiers or prices), and record each decision in `2026-11-03-removed-products-review.json` for these 46 only.
+- **End-to-end trace**: each new picks line N maps to reading `"i": N`. Shopify stores (`horlicks.in`, `www.urbanplatter.com`) are read from `store_snapshot.json` (refreshed by `find_label_photos.py`). Non-Shopify stores use `store: manual` plus a row in `manual_entries.jsonl` keyed by handle (`find_product()` picks the manual row). `build_demo_catalog.py` groups readings into cards (slug = slugify(brand + name)) and writes `seed_products.json` and `protein-web/src/data/seedCatalog.json`; `seed.py` would later upsert those slugs live (not run).
+- **Sources checked** (official brand stores only, at most 1 request/s; the built-in browser was used for the JavaScript-only Amul and Plix sites):
+  - `horlicks.in` (Shopify): Protein Plus Chocolate and Vanilla 400 g, Rs 570. Labels read per 100 g, converted to the 30 g serving (x0.3).
+  - `www.urbanplatter.com` (Shopify): Firm Tofu 200 g, Rs 195. Label read per 100 g, converted to a 50 g serving.
+  - `patanjaliayurved.net` (official Patanjali store): Nutrela Soya Chunks 1 kg Rs 190 (id 7135), Soya Bari Mini Chunks 200 g Rs 50 (id 7240), Soya Bari Chura Granules 1 kg Rs 190 (id 3215). All three labels print the same per 100 g values: 354.14 kcal, protein 53.19 g, carbs 33.5 g, total sugars 7.18 g, added sugars 0.0 g, fat 0.82 g, sat fat 0.19 g, trans fat 0.0 g, sodium 8.0 mg; serving 25 g; ingredients "Defatted Soy". Cholesterol and fibre are not printed (null).
+  - `shop.amul.com` (browser): Amul High Protein Milk 250 mL, Pack of 8, Rs 880. The label photo (`07-ni-table`) reads per 250 mL pack: 225 kcal, fat 0.5 g, sat fat 0.3 g, trans 0.0 g, cholesterol 1 mg, carbs 20 g, total sugars 20 g, added sugars 0.0 g, protein 35 g, sodium 57 mg; fibre not printed. Ingredients (`06-ingredients`): "Water, Milk solids, enzyme (beta-galactosidase), artificial flavouring substances (vanilla)". Allergen: milk. The old candidate URL (Pack of 30) returns 404.
+- **Actions Executed**:
+  1. `picks.txt` (append only, CRLF): lines 570-572 had been appended earlier in this step (Horlicks Chocolate, Horlicks Vanilla, Urban Platter tofu). Added 573 `manual|nutrela-soya-chunks-1kg|staples|Nutrela`, 574 `manual|nutrela-soya-mini-chunks-200g|staples|Nutrela`, 575 `manual|nutrela-soya-granules-1kg|staples|Nutrela`, 576 `manual|amul-high-protein-milk-250ml-pack-of-8|dairy|Amul`. Now 576 lines.
+  2. `manual_entries.jsonl`: appended 4 rows (store `manual`; price = MRP = compare_at_price as shown on the store; in stock; product URL and the store's own front-of-pack image). All 4 image URLs pass `src/image_policy.image_problem()`.
+  3. `readings.jsonl` (CRLF; 557 → 564 readings): added i=570-576. Per-serving n values:
+     - 570 Horlicks Protein Plus Chocolate 400 g, serving 30 g: [112.2, 10.2, 15.6, 1.2, null, null, null, 0.9, 7.5, 0.0, null]; 571 Vanilla: the same except sugar 9.0. Ingredients verbatim; allergens milk, soy, gluten.
+     - 572 Urban Platter Firm Tofu 200 g, serving 50 g: [66.4, 8.0, 2.3, 2.8, 0.4, 0.0, 0.0, 0.2, 0.2, 0.0, 3.5]; ingredients "Soybeans, Water, Firming Agent (E511)"; allergen soy.
+     - 573-575 Nutrela (per 100 g x 0.25): [88.54, 13.3, 8.38, 0.21, 0.05, 0.0, null, null, 1.8, 0.0, 2.0]; allergen soy; tags Vegetarian, No Added Sugar. Atwater check: 4x13.3 + 4x8.38 + 9x0.21 = 88.6 kcal.
+     - 576 Amul High Protein Milk, serving 250 mL: [225, 35, 20, 0.5, 0.3, 0.0, 1, null, 20, 0.0, 57]. Atwater check: 224.5 kcal.
+  4. Ran `build_demo_catalog.py` (output in `protein-etl/scratch/wave1/build_step3.txt`): 474 products rebuilt, 0 preserved. The only PROBLEM lines are the 18 known `IMAGE DROPPED` lines (36 lines, because each one prints twice). New slugs compared with the Wave 1 baseline: `amul-high-protein-milk` (same slug as the retired card, so the seed would reactivate it), `horlicks-protein-plus-chocolate`, `horlicks-protein-plus-vanilla`, `urban-platter-firm-tofu`, `nutrela-soya-chunks`, `nutrela-soya-mini-chunks`, `nutrela-soya-granules`, plus the Step 1/2 slugs `eat-better-better-seed-mix-spiced-jaggery-nut-free` and `epigamia-greek-yogurt-smoothie-strawberry`.
+  5. `data/retirements/2026-11-03-removed-products-review.json`: set `decision` on the 46 candidate entries only (104 remain TODO). 7 "restore (Wave 1, 2026-12-13): new card <slug> ...", 39 "skipped in Wave 1 (2026-12-13): <reason>". The file was rewritten with 4-space indentation and CRLF (`<` is no longer escaped as `<`); no other entries changed.
+- **Skipped (39) and why**:
+  - Excluded by the brief (5): 4 Ketofy SKUs and `labrada-muscle-mass-gainer`.
+  - Not on the brand's store (10): ON casein, Platinum Hydrowhey, plant protein, and Extreme Milk Chocolate (not in the 130-product `optimumnutrition.co.in` feed, so the planned ON Gold Standard variant was not added); OZiva for women (not in the feed); Kapiva x2 (not on `kapiva.in`); Plix green protein (not in the sitemap); Eat Better spicy trail mix (not in the feed); Amul probiotic dahi (not in the protein range on `shop.amul.com`).
+  - No official D2C store (10): Abbott x6 (Ensure x3, Glucerna, PediaSure x2), Milky Mist x2, Complan, Fortune soya chunks.
+  - Store unreachable, blocked or unusable (8): Aashirvaad (`itcstore.in` does not resolve); MuscleTech x3 (Cloudflare 403); Ultimate Nutrition x2 (USD prices only); Plix women's protein (the product page loads no product data); Avvatar mass gainer (old URL 404, not on the site).
+  - Forbidden sources (4): Gritzo x2 and MuscleBlaze Fuel One shake (HealthKart platform; images only on `hkrtcdn.com`); HealthKart muesli (`healthkart.com` is never scraped).
+  - Other (2): Myprotein Impact Whey Isolate (every variant out of stock and no nutrition label image on `myprotein.co.in`); Myprotein Clear Whey (old URL 404).
+- **Files Modified**:
+  - `protein-etl/data/demo_catalog/picks.txt`, `readings.jsonl`, `manual_entries.jsonl`, `store_snapshot.json` (refreshed for 570-572 earlier in this step)
+  - `protein-web/src/data/seedCatalog.json`, `protein-etl/data/seed_products.json` (build output)
+  - `protein-etl/data/retirements/2026-11-03-removed-products-review.json`
+  - `protein-etl/scratch/wave1/` (feeds, pages, label image crops, `new_readings.json`, `build_step3.txt`; evidence only)
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**:
+  - Local files only; no live DB or Storage changes; no git commits or pushes; no tests run (per Rules 3 & 4).
+
+---
+
+### Entry 111: Wave 1 Step 4 — Missing Pack Shots: 3 Saved Locally, 15 Have No Allowed Official Source (2026-12-14)
+- **Timestamp**: 2026-12-14 00:20 IST
+- **Request**: Step 4 of the Wave 1 brief, as narrowed by the user's approval: for the 18 cards whose image is dropped by the image policy, find the official front-of-pack image and save it as WebP (at most 1200x1200, quality 85) under `protein-etl/data/wave1_images/`, with a contact sheet and a list of planned Supabase Storage URLs. Do not upload, and do not change any catalog image URL.
+- **End-to-end trace**: `build_demo_catalog.py` passes each card's `image_url` through `src/image_policy.image_problem()`. Refused URLs (retailer CDNs such as HealthKart, Flipkart and Blinkit, or URLs that return a web page) are dropped and printed as `PROBLEM IMAGE DROPPED`, so the card ships without an image. After an approved upload, the planned fix is to point each card's `image_url` at `https://xggxmlfilnufcacmeiwc.supabase.co/storage/v1/object/public/product-images/<slug>.webp`. That step has not been taken.
+- **Findings per group**:
+  - **Protinex x3 (saved)**: `protinex.com` (Danone's official site) serves the packs as transparent PNGs (440x550). I saved `original.png` → `protinex-original-hydrolysed-protein.webp`, `rich-chocolate.png` → `protinex-tasty-chocolate-adult-protein.webp` and `diabetes.png` (Creamy Vanilla) → `protinex-diabetes-care-vanilla.webp`, with alpha kept and no upscaling.
+    - Note: the "Tasty Chocolate" card's description says "rich chocolate", so it is mapped to the Rich Chocolate pack. On protinex.com, "Tasty Chocolate" is the Diabetes Care chocolate flavour, so this needs confirming.
+    - Observation, not changed (out of scope): the official packs for Original and Rich Chocolate say "ZERO added sugar", but readings 420 and 421 list sucrose and 5 g / 7 g added sugar. These readings may not match the current labels.
+  - **MuscleBlaze x4 and Fuel One x4 (not done)**: both are HealthKart brands, and their only official pack shots are on `img*.hkrtcdn.com`. `image_policy` refuses that host and HealthKart is on the never-scrape list, so nothing was downloaded. `muscleblaze-biozyme-whey-isolate` currently uses a Flipkart image.
+  - **The Whole Truth x2 (not done)**: `/products/peanut-butter-protein-bar` and `/products/dark-chocolate-protein-muesli` both return 404. The site's 290-URL `sitemap.xml` lists neither product. The bars are now "Peanut Cocoa"; the muesli range is 5-grain, choco fruit crunch, and nuts-fruits-seeds.
+  - **Amul x5 (not done)**: I checked `shop.amul.com` in the built-in browser.
+    - Its full protein range (25 items) has no "High Protein Rose / Cafe Latte / Kesar / Chocolate Shake 200 ml, carton of 30". The nearest products are "Kool Protein Milkshake" 180 mL (Kesar, Chocolate, Vanilla, Arabica Coffee), which are different packs.
+    - Fresh Malai Paneer is not sold on the store.
+    - `amul.com` shows a maintenance page.
+    - These cards may not correspond to real current products. I did not change them (out of scope).
+- **Files Created**:
+  - `protein-etl/data/wave1_images/protinex-original-hydrolysed-protein.webp`, `protinex-tasty-chocolate-adult-protein.webp`, `protinex-diabetes-care-vanilla.webp`
+  - `protein-etl/data/wave1_images/contact_sheet.jpg`
+  - `protein-etl/data/wave1_images/planned_urls.json`. It holds 3 "ready" entries (source URL, sizes, sha256, planned Storage URL) and 15 "not_found" entries with reasons.
+  - `protein-etl/scratch/wave1/imgs/ptx/`, `pages/ptx_*.html`, `pages/twt_*.html`, `images_manifest_partial.json` (evidence)
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**:
+  - Nothing uploaded to Storage; no catalog image URLs changed; no live DB changes; no git commits or pushes; no tests run (per Rules 3 & 4).
+
+---
+
+### Entry 112: Wave 1 Step 5 — Gate Results, Wave Slug List and Dry Runs; Stopped at the Gate (2026-12-14)
+- **Timestamp**: 2026-12-14 00:50 IST
+- **Request**: Step 5 of the Wave 1 brief: run the gate (build, `verify_demo_catalog.py --live`, `audit_image_urls.py`, `tsc --noEmit`), diff the slugs against the baseline, write `data/waves/wave1_slugs.json`, run `seed.py --dry-run` on it and `retire_products.py` (dry run) on both retirement lists, then stop and report.
+- **Gate results**:
+  1. **`build_demo_catalog.py`** (`protein-etl/scratch/wave1/gate_build.txt`): exit 0. 474 products rebuilt, 0 preserved. The only PROBLEM lines are the 18 expected `IMAGE DROPPED` lines (36 printed, because each prints twice). There are 0 other problems.
+  2. **`verify_demo_catalog.py --live`** (report `documentation/data-quality/2026-12-14.md`): Products 564 · **Errors 0** · Warnings 2 · "Price changes" 393.
+     - The unmodified script crashed partway through. `nutrabay.com` and `plixlife.com` answer `/products/<handle>.json` with an HTML page and HTTP 200, and `resp.json()` raises on that page.
+     - The script was not changed. Instead, `protein-etl/scratch/wave1/verify_live_wrapper.py` runs it unchanged with two additions:
+       - At least 1.05 s between requests to the same host. The script itself has no throttle, but the brief allows at most 1 request/s per store.
+       - Those non-JSON 200 replies are reported as "page gone (HTTP 520)" instead of crashing. The affected URLs are in `scratch/wave1/gate_verify_err.txt`.
+     - The 393 count breaks down as follows:
+       - 198 "store unreachable": `manual` and `unknown.com` picks, which have no Shopify endpoint by design.
+       - 69 "page gone".
+       - 40 non-JSON (Nutrabay and Plix).
+       - 86 real price changes against the older snapshot.
+     - All of these are on pre-existing lines. None of the Wave 1 Shopify lines (369, 568-572) reported a price change. Lines 573-576 are `manual` (unreachable by design).
+     - The 2 warnings are Cosmix 369 and 569: there is no ingredient list, because no product photo shows one.
+  3. **`audit_image_urls.py`** (no `--update`; `scratch/wave1/gate_audit_images.txt`): 5 of 471 URLs fail with HTTP 404. All 5 are pre-existing cards not touched in Wave 1: `cosmix-no-nonsense-fermented-yeast-protein-peanut-butter-fudge`, `gnc-india-select-yeast-protein`, `beastlife-isorich-blend-whey-protein`, `steadfast-nutrition-whey-protein-sachets-box-of-30`, `steadfast-nutrition-peanut-butter-honey-crunchy`. The blocklist was not updated.
+  4. **`tsc --noEmit`** (protein-web): exit 0.
+- **Slug diff against the Wave 1 baseline** (`scratch/wave1/seedCatalog_slugs_before.json`, 467 products and 558 variants → 474 products and 564 variants):
+  - 9 new: `amul-high-protein-milk`, `eat-better-better-seed-mix-spiced-jaggery-nut-free`, `epigamia-greek-yogurt-smoothie-strawberry`, `horlicks-protein-plus-chocolate`, `horlicks-protein-plus-vanilla`, `nutrela-soya-chunks`, `nutrela-soya-granules`, `nutrela-soya-mini-chunks`, `urban-platter-firm-tofu`.
+  - 2 gone: `eat-better-co-better-seed-mix-spiced-jaggery-nut-free` and `epigamia-high-protein-greek-yogurt-drink`. Both are on the retirement lists.
+  - 9 changed:
+    - `cosmix-plant-protein-powder`: variants.
+    - `cosmix-no-nonsense-plant-protein-mahabaleshwar-strawberry`: brand CosMix → Cosmix, and redirect links.
+    - **7 cards flipped `is_vegan` true → false**: `alpino-chocolate-peanut-butter-crunch`, `alpino-chocolate-peanut-butter-smooth`, `alpino-super-peanut-butter-chocolate-crunch-with-ashwagandha`, `cosmix-no-nonsense-protein-bar-choco-peanut`, `origin-nutrition-daily-plant-protein`, `yoga-bar-proclean-plant-protein-with-monk-fruit`, `yoga-bar-proclean-plant-protein-with-monk-fruit-coffee`.
+  - The `is_vegan` flips are not caused by Wave 1 data edits. The build applies `data/demo_catalog/scratch/vegan_audit.json` (dated 2026-10-18), which marks these false. The checked-in `seedCatalog.json` had not been rebuilt since then.
+    - The audit's evidence looks wrong for at least the 4 peanut butter items: "butter" is matched inside "peanut butter".
+    - These 7 are left out of the wave slug list. This is not fixed (out of scope).
+  - Category counts: adult-nutrition +2, dairy +1, staples +4; all others unchanged.
+- **Wave slug list**:
+  - `protein-etl/data/waves/wave1_slugs.json` holds 11 slugs: the 9 new ones, `cosmix-plant-protein-powder` and `cosmix-no-nonsense-plant-protein-mahabaleshwar-strawberry`. None of them is in either retirement list, and no retired slug is still in the catalog.
+  - The 18 image-fix slugs are **not** in this list. The user said not to change image URLs before the upload is approved, and seeding them now would push their current (dropped) image state.
+  - The 3 slugs with a ready WebP are listed separately in `data/waves/wave1_image_slugs_after_upload.json`, for use after an approved upload and URL change.
+- **Dry runs**:
+  - `seed.py --dry-run --slugs-file data/waves/wave1_slugs.json`: Mode DRY-RUN (Local), 11 products, completed (`scratch/wave1/gate_seed_dry.txt`).
+  - `retire_products.py data/retirements/2026-12-13-wave1-retirements.json`: "Dry run: 11 live products and 0 variants would be hidden" (`gate_retire1.txt`).
+  - `retire_products.py data/retirements/2026-12-13-wave1-post-seed-retirements.json`: refused as expected. `eat-better-better-seed-mix-spiced-jaggery-nut-free` is not live until the seed runs (`gate_retire2.txt`).
+- **Not done (outside the hard limits)**: the live seed, the `--apply` retirements, the Storage upload, and moving the retired Eat Better Co product to the "Eat Better" brand and then deleting the `eat-better-co` brand row (the user said "sure" to this order, but it is a live write).
+- **Files Modified / Created**:
+  - `protein-etl/data/waves/wave1_slugs.json`, `protein-etl/data/waves/wave1_image_slugs_after_upload.json`
+  - `documentation/data-quality/2026-12-14.md` (written by the verify script)
+  - `protein-web/src/data/seedCatalog.json`, `protein-etl/data/seed_products.json` (rebuilt; same content as after Step 3)
+  - `protein-etl/scratch/wave1/gate_*.txt`, `verify_live_wrapper.py`
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**:
+  - Only the approved local pipeline was run; no live DB writes, no SQL, no Storage upload; no git commits or pushes; no pytest/npm test (per Rules 3 & 4). Stopped at the gate.
+
+---
+
+### Entry 113: Wave 1 Go-Live Prep — Vegan Fixes, Protinex Re-Read, 7 Discontinued Cards Retired Locally, Protinex Images Uploaded, Gate Re-Run (2026-12-14)
+- **Timestamp**: 2026-12-14 01:30 IST
+- **Request**: The user replied "all as suggested" to the 6 decisions in the Entry 112 report. The coordinator relayed the approved order:
+  - A. Fix the vegan check file.
+  - B. Re-read the Protinex labels before any upload.
+  - C. Retire the 4 Amul shakes, Amul Malai Paneer and the 2 The Whole Truth cards locally.
+  - D. Re-run the full gate.
+  - E. Live steps: upload the Protinex images and point the cards at them, seed, apply the retirements, then the Eat Better brand cleanup in the safe order.
+  - F. Leave the 8 MuscleBlaze and Fuel One cards without images.
+  - No git commits or pushes, and no tests.
+- **Backups taken first**: `protein-etl/scratch/wave1/vegan_audit_before.json`, and `protein-etl/scratch/wave1/pre_golive/` (readings.jsonl, seed_products.json, seedCatalog.json, 2026-12-13-wave1-retirements.json, manual_entries.jsonl).
+- **A. Vegan check file** (`protein-etl/data/demo_catalog/scratch/vegan_audit.json`; this folder is git-ignored, so the fix exists only on this machine):
+  - The 7 entries had been flagged by a substring match: "butter" in "Cocoa Butter" for the 3 Alpino spreads and the Cosmix choco peanut bar, and "milk" in "Coconut Milk Powder" for Origin and the 2 Yoga Bar ProClean powders.
+  - All 7 packs are labelled Vegan, and their ingredient lists have no animal ingredients.
+  - I set `is_vegan: true`, cleared `matched_animal_ingredients`, and rewrote `evidence` to explain the correction. Only these 7 of the 235 entries changed (checked against the backup).
+  - After the rebuild, no card's `is_vegan` differs from the pre-Wave-1 baseline.
+- **B. Protinex labels re-read** from the official nutrition charts on protinex.com (`assets/images/original_nutri-chart.png`, `chocolate_nutri_chart.png`, `diabetes_nutri-chart.png`; saved in `scratch/wave1/imgs/ptx_labels/`). All three old readings were wrong in serving size and values. New per-serving values:
+  - **420 Original**, 30 g serving: [106, 10.2, 16, 0.15, 0.13, 0.03, 0, null, 2.4, 0, 74].
+  - **421 Rich Chocolate**, 35 g serving: [126, 12, 18.1, 0.6, 0.53, 0.04, 1.8, null, 6.3, 0, 175].
+  - **422 Diabetes Care Creamy Vanilla**, 25 g serving: [86, 7.5, 11, 0.33, 0.25, 0.03, 2.25, 3.8, 6.8, 0, 85].
+  - Added sugar is 0 on all three charts, which matches the packs' "zero added sugar".
+  - The official pages give no full ingredient list. I cleared `ing`, `allergens`, `desc`, `protein_source` and `protein_tier`, because they came from the old unverified readings. Verify now warns "no ingredient list" for these three.
+  - The card for 421 keeps its name "Tasty Chocolate Adult Protein" and its slug. Its data and image are now the official Rich Chocolate pack, the only regular Protinex chocolate. Renaming it would change the slug.
+- **C. 7 discontinued cards**:
+  - Readings removed: 367, 406, 407, 408, 409, 438, 441 (one reading per card; 564 → 557 readings).
+  - The cards were removed from `seedCatalog.json` and `seed_products.json` (474 → 467).
+  - All 7 were appended to `data/retirements/2026-12-13-wave1-retirements.json` with "product no longer sold" reasons and no `kept_instead` (now 18 entries).
+  - picks.txt and manual_entries rows stay; picks are append-only.
+- **E (part 1). Protinex images uploaded**:
+  - Storage held no `protinex*` files beforehand (checked).
+  - Uploaded the 3 WebPs from `data/wave1_images/` to bucket `product-images` as `<card slug>.webp`, with content-type image/webp and upsert off.
+  - Each public URL returns HTTP 200, image/webp, at the same size as the local file.
+  - `manual_entries.jsonl`: `image_url` (and the variant `image_url`) for handles `protinex-original-hydrolysed-protein`, `protinex-tasty-chocolate` and `protinex-diabetes-care-vanilla` now point to the Storage URLs (recorded in `scratch/wave1/uploaded_protinex.json`).
+  - The 8 MuscleBlaze and Fuel One cards are unchanged (F).
+- **D. Gate re-run**:
+  - Build: 467 products, 0 preserved. The only PROBLEM lines are the 8 MuscleBlaze and Fuel One `IMAGE DROPPED` lines.
+  - `verify_demo_catalog.py --live`, through the throttling wrapper because the script crashes on Nutrabay and Plix HTML replies: 557 readings, **0 errors**, 5 warnings (the 2 Cosmix readings and the 3 Protinex readings have no ingredient list), and 386 "price changes", all on pre-existing lines.
+  - `audit_image_urls.py`: the same 5 pre-existing 404s, now out of 474 URLs.
+  - `tsc --noEmit`: exit 0.
+  - `seed.py --dry-run`: 14 products. `data/waves/wave1_slugs.json` now holds the 11 earlier slugs plus the 3 Protinex slugs.
+  - Retirement dry run: 18 live products would be hidden. The post-seed list refuses until the seed, as expected.
+- **Live baseline (read-only queries)**:
+  - 477 active products and 0 inactive.
+  - All 18 retirement slugs and `eat-better-co-better-seed-mix-spiced-jaggery-nut-free` are live.
+  - 9 wave slugs are not live yet; 5 are (the 2 Cosmix cards and 3 Protinex cards).
+  - Brand `eat-better-co` (id 8ad881ba-…) holds only that one product. Brand `eat-better` (id 8b9e98b6-…) holds 4 products.
+  - Expected after go-live: 486 products, 467 of them active.
+- **Files Modified**:
+  - `protein-etl/data/demo_catalog/scratch/vegan_audit.json`, `readings.jsonl`, `manual_entries.jsonl`
+  - `protein-etl/data/retirements/2026-12-13-wave1-retirements.json`, `protein-etl/data/waves/wave1_slugs.json`
+  - `protein-web/src/data/seedCatalog.json`, `protein-etl/data/seed_products.json`
+  - `documentation/data-quality/2026-12-14.md`
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**: one live change so far, the 3 new Storage objects (new files; nothing overwritten). No database writes yet; no git commits or pushes; no tests run.
+
+---
+
+### Entry 114: Wave 1 Go-Live — Seed, Retirements, Eat Better Brand Cleanup, Live Checks; Two Unexpected Findings, Stopped (2026-12-14)
+- **Timestamp**: 2026-12-14 01:05 IST
+- **Request**: Steps E and live verification from the coordinator's relay of the user's "all as suggested" (see Entry 113).
+- **Backup before any database write**: `protein-etl/scratch/wave1/live_backup_before_golive.json` holds the live rows of the 24 affected products, their 36 variants, and both Eat Better brand rows. `scratch/wave1/live_slugs_before_golive.json` lists all 477 live slugs.
+- **Live actions, in order**:
+  1. `python scripts/seed.py --slugs-file data/waves/wave1_slugs.json`: Mode LIVE (Supabase), 14 products, completed (`scratch/wave1/live_seed.txt`).
+     - Afterwards: 486 active products. All 14 wave slugs are live and active.
+  2. `python scripts/retire_products.py data/retirements/2026-12-13-wave1-retirements.json --apply`: "Hidden 18 products and 0 variants" (`live_retire1.txt`).
+     - The script wrote its own backup: `data/retirements/backups/20261213T193243Z-2026-12-13-wave1-retirements.json`.
+  3. `python scripts/retire_products.py data/retirements/2026-12-13-wave1-post-seed-retirements.json`: the dry run now passes, because the new Eat Better card is live.
+     - Then `--apply`: "Hidden 1 products" (`live_retire2.txt`; backup `data/retirements/backups/20261213T193316Z-2026-12-13-wave1-post-seed-retirements.json`).
+  4. **Eat Better brand cleanup, in the safe order the user approved ("sure")**:
+     - Saved the `eat-better-co` brand row to `scratch/wave1/brand_eat-better-co_backup.json`. It also appears in the live backup above.
+     - Updated `products.brand_id` of the retired `eat-better-co-better-seed-mix-spiced-jaggery-nut-free` (still inactive) from `eat-better-co` (8ad881ba-a514-42ab-85e4-20373c7a7400) to `eat-better` (8b9e98b6-41b9-46fb-830b-1bf4578e9fe2).
+     - Confirmed that no product references `eat-better-co`. Per `supabase/migrations/001_schema.sql`, only `products.brand_id` references `brands`, with ON DELETE CASCADE.
+     - Deleted the `brands` row `eat-better-co`. Only `eat-better` remains. The row can be restored from the backup file if needed.
+- **Live verification (read-only)**:
+  - 467 active and 19 inactive products. The set of active slugs equals the 467 slugs in `seedCatalog.json`.
+  - All 19 retired slugs are inactive.
+  - All 14 wave slugs are active, and their `is_vegan` matches the catalog.
+  - The 3 Protinex `image_url`s return HTTP 200 image/webp.
+- **Unexpected findings (stopped here, not changed)**:
+  1. **The 7 vegan cards are `is_vegan = false` live.** That was already the live state before Wave 1 (they are not wave slugs, so this go-live did not touch them). Fixing the local vegan check file corrects `seedCatalog.json`, but live only changes if these 7 slugs are seeded. That step was not in the approved list.
+  2. **`cosmix-plant-protein-powder` has 4 stale active variants live** besides the 2 correct ones:
+     - `...-indonesian-cacao-750g-20-servings` (MRP 2150; this pack does not exist).
+     - `...-indonesian-cacao-500g-13-servings` (MRP 1650, the old wrong price).
+     - Two duplicates of these with a doubled slug prefix.
+     - `seed.py` upserts variants but never removes old ones. All 4 were in the pre-go-live backup, so they predate Wave 1. They still show the old, wrong nutrition and prices. Hiding them is a live change outside the approved list.
+- **Files Created**: `protein-etl/scratch/wave1/live_backup_before_golive.json`, `live_slugs_before_golive.json`, `brand_eat-better-co_backup.json`, `live_seed.txt`, `live_retire1.txt`, `live_retire2_dry.txt`, `live_retire2.txt`, plus the two backups `retire_products.py` wrote under `protein-etl/data/retirements/backups/`; `documentation/session-audit-log.md`.
+- **Git & Safety Status**: live Supabase writes as approved (seed of 14 slugs, 19 products hidden, 1 product moved to another brand, 1 brand row deleted, 3 Storage objects added earlier). No git commits or pushes; no tests run.
+
+---
+
+### Entry 115: Live Fixes — 7 Vegan Flags Seeded, 4 Stale Cosmix Variants Hidden (2026-12-14)
+- **Timestamp**: 2026-12-14 01:12 IST
+- **Request**: The user chose "Do both" on the decision card "Fix the 7 vegan flags and hide 4 stale Cosmix pack sizes on live?" (seed those 7 products so they show as vegan; hide the 4 old Cosmix variants with retire_products.py, backup first). These are the two findings from Entry 114.
+- **Actions Executed**:
+  1. Wrote `protein-etl/data/waves/wave1_vegan_fix_slugs.json` with exactly the 7 slugs. All 7 are `is_vegan: true` in `seedCatalog.json` after the Entry 113 fix to the vegan check file.
+  2. Wrote `protein-etl/data/retirements/2026-12-13-cosmix-stale-variants.json`: one entry for `cosmix-plant-protein-powder`, with a reason and `variant_slugs` listing the 4 stale variants (`...-indonesian-cacao-750g-20-servings`, `...-indonesian-cacao-500g-13-servings`, and the two doubled-prefix duplicates `cosmix-plant-protein-powder-cosmix-plant-protein-powder-...`).
+  3. Dry runs:
+     - `seed.py --dry-run --slugs-file data/waves/wave1_vegan_fix_slugs.json`: 7 products, completed.
+     - `retire_products.py data/retirements/2026-12-13-cosmix-stale-variants.json`: "0 live products and 4 variants would be hidden".
+  4. Backup: saved the live product and variant rows of the 7 products to `protein-etl/scratch/wave1/live_backup_before_vegan_fix.json` (7 products, 7 variants).
+  5. Live: `seed.py --slugs-file data/waves/wave1_vegan_fix_slugs.json`: Mode LIVE, 7 products, completed (`scratch/wave1/vegfix_seed_live.txt`).
+  6. Live: `retire_products.py data/retirements/2026-12-13-cosmix-stale-variants.json --apply`: "Hidden 0 products and 4 variants". The script wrote its own backup: `data/retirements/backups/20261213T194005Z-2026-12-13-cosmix-stale-variants.json`.
+- **Live verification (read-only)**:
+  - All 7 products are `is_vegan = true` and active. Their variant count is unchanged (7 before, 7 after).
+  - `cosmix-plant-protein-powder`: only `indonesian-cacao-1kg` and `indonesian-cacao-500g` are active. The 4 stale variants are inactive.
+  - Overall: 467 active and 19 inactive products, unchanged.
+- **Files Modified / Created**:
+  - `protein-etl/data/waves/wave1_vegan_fix_slugs.json`
+  - `protein-etl/data/retirements/2026-12-13-cosmix-stale-variants.json`
+  - `protein-etl/data/retirements/backups/20261213T194005Z-2026-12-13-cosmix-stale-variants.json`
+  - `protein-etl/scratch/wave1/live_backup_before_vegan_fix.json`, `vegfix_seed_dry.txt`, `vegfix_seed_live.txt`, `cosmix_variants_dry.txt`, `cosmix_variants_apply.txt`
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**: live Supabase writes as approved (7 products upserted, 4 variants set inactive). No git commits or pushes; no tests run.
+
+---
+
+### Entry 116: Wave 2 Started — Baselines and Source Check; Stopped on Low Cookie Count (2026-12-14)
+- **Timestamp**: 2026-12-14 01:28 IST
+- **Request**: The user said "start it" (Wave 2). The brief comes from `documentation/catalog-expansion-plan-2026-12-13.md`, Phase 2: breakfast-cereals +15–19, cookies-baked +12–15, protein-spreads +12–16. The brief asks for a source check of the planned brands before any label reading, and a report if the achievable count is well below the plan's range.
+- **Actions Executed**:
+  1. Saved baselines to `protein-etl/scratch/wave2/`: `seedCatalog_before.json` (467 products), `picks_before.txt` (576 lines), `readings_before.jsonl`, `manual_entries_before.jsonl`, `store_snapshot_before.json`.
+  2. Current inventory: breakfast-cereals 16, cookies-baked 18, protein-spreads 29.
+  3. Copied `scratch/wave1/fetch_feeds.py` to `scratch/wave2/fetch_feeds.py`; only the output folder changed, to `scratch/wave2/feeds/`. It reads each store's public `products.json`, 1.1 s between requests. Results:
+     - yogabars.in 58, true-elements.com 92, pintola.in 35, alpino.store 69, bagrrys.com 46, maxprotein.in 141, eatanytime.in 202, opensecret.in 108, getphab.com 37, snackible.com 69, myfitness.in 39, thebutternutcompany.com 217.
+     - kelloggs.in: HTTP 405, no store.
+     - lofoods.in: connection timed out.
+  4. Wrote `scratch/wave2/candidates_raw.txt`: every product matching cereal, cookie or spread keywords, with stock status, whether we already have it, and its variants.
+- **Findings by category** (new cards only, official stores only):
+  - **breakfast-cereals**: about 17–20 candidates, enough for the plan.
+    - Alpino: oats and muesli, about 7–9.
+    - Yoga Bar: 26% High Protein Oats in 4 flavours, plus 2 protein mueslis.
+    - Max Protein: 2 granolas.
+    - Pro.Fitness / MyFitness: 2 protein oats.
+    - Bagrry's: on-the-go protein cup muesli.
+  - **protein-spreads**: about 16–20 candidates, enough for the plan.
+    - Max Protein: about 5 peanut butters.
+    - MyFitness: about 6–8.
+    - Alpino: 2.
+    - Open Secret: 3 Unjunked peanut butters (sold only as packs of 2).
+    - The Butternut Co.: 1–3 in stock (most of its range is out of stock).
+  - **cookies-baked**: only about 0–4 realistic candidates, against a plan of 12–15.
+    - Wafers (Phab, Max Protein millet wafers, Alpino, Yoga Bar) are filed as protein-bars in the catalog today, so they do not count for cookies.
+    - Max Protein cookies and Open Secret nutty cookies are already in the catalog.
+    - Snackible cookies only say "Source of Protein", likely under the 10% protein-density floor for cookies-baked.
+    - Open Secret digestive biscuit and brownie: protein claim not printed in the listing.
+    - The Lo! Foods store timed out.
+  - **Brands with no usable source**:
+    - Kellogg's: no official store.
+    - MuscleBlaze: HealthKart platform; hkrtcdn images are forbidden.
+    - Myprotein: no label images.
+    - The Whole Truth: no longer on Shopify; only its sitemap is available.
+    - Eat Anytime: only laddoos/balls and oats, all out of stock.
+    - Pintola: all 35 products show as unavailable in the feed.
+- **Decision**: Stopped before adding picks or reading labels, as the brief requires, because cookies-baked is well below its range. Reported to the user, who chooses how to proceed.
+- **Files Created**: `protein-etl/scratch/wave2/` (5 baselines, `fetch_feeds.py`, `feeds/*.json` for 12 stores, `candidates_raw.txt`); `documentation/session-audit-log.md`.
+- **Git & Safety Status**: read-only public store requests at about 1 per second per store. No pipeline data files changed. No live Supabase writes, no commits or pushes, no tests.
+
+---
+
+### Entry 117: Wave 2 — Decision 10 (Wafers Count as Cookies), Picks, Label Readings and Build (2026-12-14)
+- **Timestamp**: 2026-12-14 02:30 IST
+- **Request**: On the decision card "How should Wave 2 handle the shortfall in protein cookies?" the user chose "Count wafers as cookies" ("Also file about 8 protein wafers (Phab, Max Protein, Yoga Bar) under cookies, which changes where they show on the site."). The coordinator's note (its words, not the user's) asked for: new wafer products filed as `cookies-baked`, plus real cookies that pass the 10% floor; existing wafer cards in `protein-bars` not moved but listed in the report; Decision 10 recorded; Wave 2 continued up to, and stopped before, any live step.
+- **Actions Executed**:
+  1. **Decision 10** added to the decision table in `documentation/catalog-expansion-plan-2026-12-13.md` ("Wave 2 Cookie Shortfall": protein wafers count as `cookies-baked`; existing wafer cards already in `protein-bars` are not moved in Wave 2 and are listed in the Wave 2 report). A "Source check (Entry 116)" bullet was also added under Phase 2.
+  2. **Picks**: appended 92 lines to `protein-etl/data/demo_catalog/picks.txt` (lines 577–668; the file had 576). Existing lines were not touched or reordered. One line per variant; a handle repeats once per variant. The line → handle/variant map is in `protein-etl/scratch/wave2/pick_plan.json`. All 55 handles come from official brand Shopify stores (alpino.store, yogabars.in, maxprotein.in, myfitness.in, bagrrys.com, opensecret.in, thebutternutcompany.com, getphab.com, snackible.com).
+  3. **Label photos**: ran `python scripts/find_label_photos.py --only <first line of each handle>` (55 lines, from `scratch/wave2/first_lines.txt`; log `scratch/wave2/find_labels.txt`). It refreshed `data/demo_catalog/store_snapshot.json` for those lines and saved label photos to the git-ignored `data/demo_catalog/labels/`. For a few products I fetched one extra full-size photo with `--photo N K` (606 x15, 609 x9, 629 x4, 639 x1, 644 x5), one store request each.
+  4. **Readings**: transcribed every label by eye into `protein-etl/scratch/wave2/w2data.py` (per-100 g or per-serving, exactly as printed), then ran `python scratch/wave2/gen_readings.py --write`. It replaced nothing below i 577 (557 old readings kept) and appended 82 readings for i 577–668 (CRLF, raw UTF-8, same as the existing file). No Atwater or density warnings.
+  5. **Build**: `python scripts/build_demo_catalog.py` (log `scratch/wave2/build.txt`): exit 0, 510 products (467 + 43), 0 preserved. The only PROBLEM lines are the 8 known MuscleBlaze / Fuel One `IMAGE DROPPED` lines (16 printed, each twice). Category counts now: breakfast-cereals 34 (was 16), protein-spreads 46 (was 29), cookies-baked 26 (was 18).
+  6. **Slug list**: `protein-etl/data/waves/wave2_slugs.json` = the 43 slugs in the new `seedCatalog.json` that were not in `scratch/wave2/seedCatalog_before.json`. None of them collides with an existing slug or with any of the 170 retired slugs in `data/retirements/*.json` (`scratch/wave2/retired_slugs_all.json`). Note: the build makes the slug from brand + name, so three slugs differ from my grouping keys (`myfitness-profitness-…` x2, `myfitness-chocolate-peanut-butter-with-almond-crunch`); the first slug list I wrote used the grouping keys and the seed dry run refused it, so I rewrote it from the built catalog.
+  7. **Images**: all 43 new cards use `cdn.shopify.com` images from the brand stores. Saved each as WebP (≤1200×1200, q85) in `protein-etl/data/wave2_images/` with `manifest.json` and `contact_sheet.jpg` (`scratch/wave2/save_images.py`, 1.1 s between downloads). The contact sheet shows the right product on every card.
+- **New cards (43)**:
+  - **breakfast-cereals (18)**: Alpino HP Oats Dark Chocolate, HP Super Rolled Oats Chocolate, HP Super Rolled Oats Classic Coffee, HP Muesli Dark Chocolate, HP Muesli Cold Coffee, HP Masala Oats Korean Fire, HP Masala Oats Hot Mexicana; Yoga Bar 26% HP Oats Kesar Pista Kulfi / Fruit & Nut / Filter Kappi / Dark Chocolate, HP Muesli Fruits Nuts & Seeds, HP Muesli+ Choco Almond + Cranberry (350 g and 850 g as variants); Max Protein Granola Fruits & Nuts, Granola No Added Sugar (Nuts & Seeds); MyFitness Pro.Fitness HP Choco Oats, Pro.Fitness Chocolate Peanut Butter HP Oats; Bagrry's On-The-Go Fruit & Nut Cup Muesli.
+  - **protein-spreads (17)**: Max Protein PB Choco Creamy, Classic Creamy, Dark Choco Crunchy, Unsweetened Creamy, Unsweetened Crunchy; MyFitness Natural Unsweetened PB Smooth (jar 510 g / 1.2 kg + PB Squeezy 320 g x2 / x3 as variants, same flavour/texture), Chocolate PB Crunchy, Chocolate PB Crispy, Chocolate PB with Almond Crunch, Zero Chocolate PB Extra Crunchy, Dark Chocolate PB Smooth; Alpino Natural PB Smooth, HP Dark Chocolate PB Crisp; Open Secret Unjunked Chocolate PB Smooth, Unsweetened Creamy, Unsweetened Crunchy; The Butternut Co. Tahini.
+  - **cookies-baked (8, all wafers per Decision 10)**: Phab 10g Protein Millet Wafer Strawberry Cake / Mocha Latte / Choco Truffle; Max Protein Millet Wafer Protein Bar Choco Temptation / Strawberry Truffle / Coffee Mousse; Yoga Bar 10g Protein Wafer Bars Strawberry Pop; Alpino 10g Protein Wafer Bar Coffee.
+- **Skipped pick lines (12 products)**:
+  - Below the density floor: Alpino Millet Muesli (12.3 g/100 g) and Zero Added Sugar Diet Muesli (11.5 g/100 g) for cereals (15%); Snackible Almond / Ginger Snap / Dark Chocolate & Beetroot / Coffee cookies (3.85–6.02 g/100 g) and Open Secret Digestive 900 g (9%) and Healthy Digestive 100 g (7%) for cookies (10%). No real cookie passed the floor.
+  - Same flavour as an existing card (Wave 2 adds new cards only): The Butternut Co. Protein Chocolate Fudge PB 800 g (existing `the-butternut-company-high-protein-peanut-butter-chocolate-fudge`, 925 g); Alpino Wafer Bar Chocolate pack of 10 (existing `alpino-super-bar-protein-bar` already has "Chocolate Single Bar 40g").
+  - Their pick lines stay in `picks.txt` with no reading, so the build ignores them (same as Wave 1).
+- **Label judgement calls (for the report)**:
+  - MyFitness Pro.Fitness Choco Oats: the printed back of pack (photo 15) says 0 g added sugar per 50 g; a newer infographic (photo 17) says 9.01 g. I used the printed pack.
+  - Open Secret Chocolate PB: net weight is too small to read in the photos; the back label prints 29 servings x 32 g, the same as the 950 g unsweetened jars, so I used 950 g per jar (pack of 2 = 1.9 kg).
+  - Phab wafers print no ingredient declaration, only a "Your bar... broken down" panel by role; `ing` lists those components in printed order, not weight order.
+  - Yoga Bar Strawberry Pop: the listing mixes a 20 g / 5 g-protein wrapper image with the 40 g / 10 g box label; the listing is the 10 g pack of 10, so I used the 40 g label. Saturated fat is printed "<7.3 g", recorded as null (same rule as "<0.5").
+  - MyFitness Chocolate PB Crunchy and Zero Chocolate PB: no ingredient list in any photo; `ing` left empty.
+  - Alpino HP Dark Chocolate PB Crisp is a separate live listing next to the existing HP Dark Chocolate PB Crunch, with a different recipe (rice crisps, pea/milk/whey blend, 67% peanuts vs 70%); kept as its own card.
+  - Products with E471 are not vegan, following the existing Max Protein convention.
+- **Files Modified**: `documentation/catalog-expansion-plan-2026-12-13.md`, `protein-etl/data/demo_catalog/picks.txt`, `protein-etl/data/demo_catalog/readings.jsonl`, `protein-etl/data/demo_catalog/store_snapshot.json`, `protein-etl/data/seed_products.json` and `protein-web/src/data/seedCatalog.json` (rebuilt).
+- **Files Created**: `protein-etl/data/waves/wave2_slugs.json`, `protein-etl/data/wave2_images/` (43 WebP, `manifest.json`, `contact_sheet.jpg`), and working files under `protein-etl/scratch/wave2/` (`w2data.py`, `gen_readings.py`, `save_images.py`, `crop.py`, `pick_plan.json`, logs).
+- **Not done**: no commit, push, tests, Storage upload, live seed, retire or SQL.
+
+---
+
+### Entry 118: Wave 2 Gate Results — Stopped for Approval Before Any Live Step (2026-12-14)
+- **Timestamp**: 2026-12-14 11:10 IST
+- **Request**: Continue Wave 2 ("pls continue"). Run the full local gate and stop before any live step.
+- **Gate results** (all local; logs in `protein-etl/scratch/wave2/`):
+  1. **`build_demo_catalog.py`** (`build.txt`): exit 0. 510 products (467 + 43), 0 preserved. The only PROBLEM lines are the 8 known MuscleBlaze / Fuel One `IMAGE DROPPED` lines (16 printed, each twice).
+  2. **`verify_demo_catalog.py --live`**, run through the unchanged `scratch/wave1/verify_live_wrapper.py` (1.05 s between requests per host; turns non-JSON 200 replies into a 520) (`gate_verify2.txt`, report `documentation/data-quality/2026-12-14.md`):
+     - 639 readings, **0 errors**, 10 warnings, 388 "price changes".
+     - The 10 warnings are all "no ingredient list". Five are the known pre-existing ones (2 Cosmix, 3 Protinex). Five are new Wave 2 readings: MyFitness Chocolate PB Crunchy (622–625) and Zero Chocolate PB Extra Crunchy (629); no photo of these listings shows an ingredient list.
+     - All 388 price changes are on pre-existing lines (577–668 have none). The 41 non-JSON replies are the known Nutrabay and Plix pages.
+     - The first run (started 02:21 IST, log `gate_verify.txt`) stopped making progress: no CPU use, no open connections, log unchanged for hours. I stopped that process (my own, PID 6464) and reran with unbuffered output to `gate_verify2.txt`. The old log is still locked by its shell, so I left it as it is.
+  3. **`audit_image_urls.py`** (no `--update`; `gate_audit_images.txt`): 5 of 519 URLs fail with HTTP 404. These are the same 5 pre-existing cards as in Wave 1, so the 43 new cards add no failures.
+  4. **`protein-web` `npx tsc --noEmit`** (`gate_tsc.txt`): exit 0.
+  5. **`seed.py --dry-run --slugs-file data/waves/wave2_slugs.json`** (`gate_seed_dry.txt`): mode DRY-RUN (Local), 43 products, "Seeding completed successfully". Nothing was written to Supabase. It wrote local export files to `data/dry_run_exports/`.
+- **Retire**: nothing to retire in Wave 2, so `retire_products.py` was not run.
+- **Existing wafer cards left in `protein-bars`** (Decision 10; listed for the user, not moved):
+  - `yoga-bar-10g-protein-wafer-bars-cookies-cream-pack-of-10` and `yoga-bar-10g-protein-wafer-bars-dark-chocolate-pack-of-10` (Yoga Bar).
+  - 13 `superyou-*-wafer-*` cards (SuperYou).
+  - `gnc-india-protein-crunch-wafer-bar`, plus its `-cookies-cream` and `-peanut-butter` variants (GNC India).
+  - `phab-10g-protein-millet-wafer-bar` (Phab; groups Lemon Pie and Cookies & Cream).
+  - `avvatar-protein-wafer-bar` (Avvatar).
+  - `alpino-super-bar-protein-bar` (Alpino; Chocolate and Cookies n' Cream).
+- **Status**: stopped, waiting for user approval before any live step (Storage upload, live seed, retire). No commit, push or tests.
+
+---
+
+### Entry 119: Wave 2 Go-Live Approved — Stopped Before Any Live Step: No Way to Point Store-Picked Cards at Storage Images (2026-12-14)
+- **Timestamp**: 2026-12-14 11:35 IST
+- **Request**: The user chose "Go live with all 43" on the card "Put the 43 Wave 2 cards live (upload images, then seed)?" The card said: "Upload the 43 pack shots to Storage and seed all 43 cards, keeping Alpino Dark Chocolate PB Crisp." The coordinator's note (its words, not the user's) asked me to:
+  - back up the live rows;
+  - upload the 43 WebPs to `product-images`;
+  - point the 43 cards at the Storage URLs;
+  - rebuild, dry-run, then live-seed `data/waves/wave2_slugs.json`;
+  - check the live result.
+- **What I checked before touching anything live**:
+  - In `scripts/build_demo_catalog.py`, `find_product()` (lines 46–60) takes a card's image from the store snapshot (`images[0].src`). The only exception is a handle that has a row in `manual_entries.jsonl`. In that case the row replaces the card's URL, image **and all its variants**, including prices and stock.
+  - There is no image-only override.
+  - Across the 510 built cards, the primary pick has this split:
+    - All 192 cards with a manual primary pick carry their image from `manual_entries.jsonl`. These include every card that shows a Supabase Storage image.
+    - None of the 318 cards picked from a store has a Storage image. They show the brand's own image, mostly `cdn.shopify.com` (297 cards).
+  - All 43 Wave 2 cards are store-picked.
+  - So the step "point the 43 cards at the Storage URLs" cannot be done without one of two changes:
+    - Turn their 43 primary handles into manual entries. This copies and freezes each card's variants, prices and stock out of the store snapshot.
+    - Change the build script.
+  - Neither was in the approved scope.
+- **Stopped (Rule 4)**:
+  - No live step taken: no Storage upload, no live backup query, no seed.
+  - Local files are unchanged since Entry 118.
+  - I reported the three options to the user. My recommendation was to seed the 43 cards with the brands' own `cdn.shopify.com` images, the same as the other 318 store-picked cards, and to keep the WebPs locally for later.
+- **Git & Safety Status**: no live writes, no git commits or pushes, no tests.
+
+---
+
+### Entry 120: Wave 2 Go-Live — 43 Cards Seeded With Brand Images; Live Checks Pass (2026-12-14)
+- **Timestamp**: 2026-12-14 11:50 IST
+- **Request**: On the card "Which images should the 43 Wave 2 cards use when they go live?" the user chose "Brands' own images". The card said: "Seed now with each brand's Shopify image, like the 318 other store cards. Prices keep following the stores, and the WebPs stay saved locally." This follows their earlier "Go live with all 43" (keep Alpino Dark Chocolate PB Crisp). The coordinator's note added: record in the plan that Wave 2 store cards use brand CDN images.
+- **Actions Executed**:
+  1. **Plan**: added Decision 11 to `documentation/catalog-expansion-plan-2026-12-13.md`. Wave 2 store-picked cards use the brands' own CDN images. The 43 WebPs stay local in `protein-etl/data/wave2_images/` and were not uploaded.
+  2. **Live backup (read-only)** with the new `protein-etl/scratch/wave2/live_snapshot.py`, saved to `scratch/wave2/live_backup_before_golive.json`. It holds all product rows, the brand rows for the 8 Wave 2 brands, and the categories.
+     - 467 active and 19 inactive products. The active set equals the 467 slugs of the pre-Wave-2 catalog.
+     - 0 of the 43 Wave 2 slugs existed live.
+     - 0 of the 82 variant slugs the seed would write existed live.
+     - All 8 brands already exist: alpino, bagrrys, max-protein, myfitness, open-secret, phab, the-butternut-company, yoga-bar.
+  3. **Dry run**: `seed.py --dry-run --slugs-file data/waves/wave2_slugs.json` ran in DRY-RUN mode, 43 products, completed (`scratch/wave2/live_seed_dry.txt`).
+  4. **Live seed**: `seed.py --slugs-file data/waves/wave2_slugs.json` ran in LIVE (Supabase) mode, 43 products, completed (`scratch/wave2/live_seed.txt`).
+- **Live verification (read-only, `scratch/wave2/live_after_golive.json`)**:
+  - 510 active and 19 inactive products. The active set equals the 510 slugs in `seedCatalog.json`.
+  - All 43 Wave 2 slugs are active, and each has the catalog's category, `is_vegan` and `image_url`.
+  - 82 Wave 2 variants are live and active, as expected.
+  - All 43 images return HTTP 200 with an `image/*` content type.
+  - No product that was inactive before is active now. The 19 inactive products are unchanged.
+  - Four active slugs also appear in `data/retirements/*.json` files: `amul-high-protein-milk`, `nutrela-soya-granules`, `nutrela-soya-mini-chunks` (from the 2026-11-03 review/restore files) and `cosmix-plant-protein-powder` (variant-only retirement). All four were already active before this seed, so none was re-activated.
+- **Existing wafer cards**: not moved (Decision 10).
+- **Files Modified / Created**:
+  - `documentation/catalog-expansion-plan-2026-12-13.md`
+  - `protein-etl/scratch/wave2/live_snapshot.py`, `live_backup_before_golive.json`, `live_after_golive.json`, `live_seed_dry.txt`, `live_seed.txt`
+  - `documentation/session-audit-log.md`
+- **Git & Safety Status**: live Supabase writes as approved (43 products and 82 variants upserted; existing brand rows upserted with the same names). No Storage uploads, no retirements, no SQL. No git commits or pushes; no tests.
+
+---
+
+### Entry 121: Wave 3 (RTD Drinks + Staples) — Sources, Label Readings and Local Data Changes (2026-12-14)
+- **Timestamp**: 2026-12-14 12:30 IST
+- **Request**: The user said "Proceed" after Wave 2 went live. The coordinator's note (its words, not the user's) asked for:
+  - Plan Phase 3: rtd-drinks +17 and staples +14–18. One card per flavour or item, with pack sizes grouped as variants.
+  - Official brand stores only, at most 1 request/s per store, and real label readings only.
+  - The source check first, then the full gate, then a stop before any live step.
+- **Baselines** (copied to `protein-etl/scratch/wave3/*_before.*` before any change): rtd-drinks had 28 cards, staples 27, and `picks.txt` had 668 lines.
+- **Sources**:
+  - I saved the Shopify feeds of 14 brand stores to `scratch/wave3/feeds/`.
+  - These stores had no usable feed:
+    - provilac.com and shop.amul.com are not Shopify stores.
+    - Milky Mist, Storia, Fortune, Aashirvaad and Patanjali returned 404.
+    - tatasampann.com timed out. Tata Sampann items came from Tata's own `tatanutrikorner.com` instead.
+  - I did not use MuscleBlaze, because its images are on HealthKart.
+- **Files changed (local only, all append-only or reversible)**:
+  1. **`protein-etl/data/demo_catalog/picks.txt`**: appended lines 669–741 (CRLF).
+     - 669–720 are 52 store picks, from `scratch/wave3/make_pick_plan.py` → `pick_plan.json`.
+     - 721–729 are 9 `manual|…|rtd-drinks|Provilac` lines, from `scratch/wave3/add_manual.py` → `manual_plan.json`.
+     - 730–741 are 12 more TWF store picks (flaxseed, coconut, quinoa and buckwheat flour), from `scratch/wave3/make_pick_plan2.py` → `pick_plan2.json`. I added them because staples had only 11 readable cards after label reading, below the plan's 14.
+  2. **`protein-etl/data/demo_catalog/manual_entries.jsonl`**: appended 9 Provilac entries, one 250 ml bottle each.
+     - Price and MRP come from the provilac.com product pages on 2026-12-14.
+     - `image_url` was first the brand's S3 front image. `audit_image_urls.py` rejected those URLs ("returns application/octet-stream, not an image"), and the S3 host also timed out. I therefore switched all 9 to the future Storage URL `…/storage/v1/object/public/product-images/<slug>.webp`, which is what the brief asks for manual-entry cards.
+     - A copy of the S3 version is in `scratch/wave3/manual_entries_s3_urls.jsonl`.
+  3. **`protein-etl/data/demo_catalog/readings.jsonl`**: added 50 readings (i 669–741). They are generated by `scratch/wave3/gen_readings.py` from the transcriptions in `scratch/wave3/w3data.py`. Readings below 669 are unchanged (639 kept).
+  4. **`protein-etl/data/demo_catalog/store_snapshot.json`** and **`labels/669…741_*.jpg`**: updated and saved by `scripts/find_label_photos.py --only …` and `--photo N idx`.
+  5. **`protein-etl/data/wave3_images/`**: 9 Provilac WebPs, up to 800 px, made from the brand's own front images. They are not uploaded.
+  6. **`protein-etl/data/waves/wave3_slugs.json`**: the 24 built slugs.
+  7. **Build outputs** (`protein-web/src/data/seedCatalog.json` and the files `build_demo_catalog.py` writes): rebuilt to 534 products (510 + 24).
+- **Cards built (24)**:
+  - **rtd-drinks (+9, 28 → 37)**:
+    - Phab 10g Protein Milkshake: Double Chocolate, Kulfi Caramel and Pista Power. Each has packs of 6, 12 and 24 as variants.
+    - Epigamia Greek Yogurt Smoothie: Blueberry and Mango. Each has the single 180 ml bottle and the pack of 3.
+    - Provilac High Protein milks: Strawberry, White Velvet Pistachio, Mango and Cacao.
+  - **staples (+15, 27 → 42)**:
+    - Tata Sampann: Unpolished Toor Dal (500 g and 1 kg) and Mix Dal (500 g).
+    - Tata Simply Better: High Protein Sprouted Moong Flour (200 g).
+    - TWF: 40G High Protein Flour, High Protein Flour, Virgin Soyabean, Channa Sattu, Virgin Flaxseeds, Coconut, Virgin Quinoa and Virgin Buckwheat flours. The big flours have 1, 5 and 10 kg variants.
+    - Jiwa: Cold Milled Chana Sattu (1, 5 and 10 kg), Almond Flour and Cold Milled Coconut Flour.
+    - WickedGud: Classic Hakka Noodles (packs of 4 and 8).
+- **Skipped (no reading written)**:
+  - **Amul Kool Protein Milkshake ×4** (Vanilla, Chocolate, Kesar, Arabica Coffee). Every flavour fails the calorie check: about 164 kcal from macros against 133 printed, over the allowed 26.6. The gap is uncounted polyol sweetener (INS 965), and the label prints no polyol amount.
+  - **Sleepy Owl Vanilla Protein Cold Coffee**: a powder at about 60% protein, outside the rtd range. Exempting it would need a code edit to `DENSITY_REVIEWED`.
+  - **Tata Sampann Moong, Chana, Masoor, Urad, Urad Whole, Masoor Whole and Besan** (pick lines 684–695 and 697–699): none of the 20 store photos of each shows a nutrition table. I checked the back-of-pack photos at full size (`labels/684_x9`, `686_x9`, `688_x10`, `690_x9`, `692_x9`, `694_x19`, `697_x10`).
+  - **Humpy Farms Masoor Dal and Urad Dal** (701–702): the printed labels are not credible. Masoor shows 6.3 g carbs with 366 kcal, and Urad shows 2.31 g protein with no carbs line. Both would fail the calorie check.
+  - **WickedGud Curry Instant Noodles** (718): 9.9 g protein per 100 g, below the 12% staples floor.
+  - **Held (no reading yet): 5 Provilac cards** (723 Hazelnut Coffee, 724 Ube, 727 Kesar Elaichi, 728 Coffee, 729 High Protein Milk). Their labels print total fat only as "<0.5 g", and `build_demo_catalog.py` needs a number for total fat. There is no earlier example of this. The manual entries and pick lines are in place; only the readings are held, for the owner's decision.
+- **Label judgement calls**:
+  - Phab 10g milkshakes: the store shows an infographic only, with no ingredient list, so `ing` is empty (verify warns "no ingredient list").
+  - Tata Toor Dal prints no ingredient list. I used "Unpolished Toor Dal (Arhar Dal)" from the pack front.
+  - Serving sizes are as printed: Tata dals 30 g, Simply Better 80 g, TWF 100 g (coconut 28 g), Jiwa sattu 100 g, Jiwa almond and coconut 50 g, Hakka 60 g.
+  - Values printed as "<x" (saturated fat only) are recorded as null, the same rule as Wave 2. TWF coconut flour prints no saturated fat, sugars or sodium, so those are null.
+  - WickedGud Hakka pack weight: the label says 3 serves of 60 g, so one pack is 180 g. That makes the pack of 4 720 g and the pack of 8 1,440 g.
+  - TWF Channa Sattu: the nutrition is from the brand's own product-detail image, not a pack-back photo.
+  - Epigamia packs of 3 carry the same per-bottle values as the single bottles.
+- **Status**: local only. No upload, seed, SQL, retire, commit, push or tests. Gate results are in Entry 122.
+
+---
+
+### Entry 122: Wave 3 — Owner Said "No Skipping": 7 Cards Re-Added; 13 Items Still Blocked by the Label Rules (2026-12-14)
+- **Timestamp**: 2026-12-14 12:55 IST
+- **Request**: The owner wrote "No skipping" at 12:36 IST, while the first `verify --live` run was going.
+- **What I did**:
+  1. I stopped my own `verify --live` run (task bpc4drmje), because its results would be out of date. Its partial log is kept in `scratch/wave3/gate_verify.txt`.
+  2. **5 held Provilac cards re-added** (Hazelnut Coffee, Ube, Kesar Elaichi, Coffee, High Protein Milk; lines 723, 724, 727, 728, 729):
+     - Their total fat is printed as "<0.5 g". I recorded 0.5 g, the printed upper bound, and flagged it for the owner.
+     - The calorie check agrees, for example Hazelnut Coffee: 4×25 + 4×13.5 + 9×0.5 = 158.5 against 158 printed.
+     - This is an override at the end of `scratch/wave3/w3data.py`.
+  3. **WickedGud Nourishing Instant Noodles Curry** (line 718) added. The values are per 69 g pack, as printed. Protein is 9.9%, below the staples range of 12–60%, so verify gives a WARN only.
+  4. **Sleepy Owl Protein Cold Coffee Vanilla** added:
+     - Appended picks 742 (`protein-coffee-vanilla`, box of 5 sachets) and 743 (pack of 2), via `scratch/wave3/make_pick_plan3.py` → `pick_plan3.json`.
+     - The label (`labels/742_n.jpg`) is per 25 g sachet: 96.56 kcal, 15 g protein, 8.12 g carbs, 0.51 g fat. It prints no fibre, so fibre is null.
+     - The card is named like the two existing Sleepy Owl cards. It is not in `DENSITY_REVIEWED`, so verify will WARN that 60% protein is unusual for rtd. I did not edit the code.
+  5. **Tata Sampann dals and besan**: I searched Tata's own sources again:
+     - tatasampann.com still times out.
+     - tataconsumer.com has a brand page only.
+     - The product descriptions on tatanutrikorner.com have no nutrition values.
+     - So there is still no nutrition table for these 7 products.
+  6. I regenerated `readings.jsonl` (697 lines; 639 before Wave 3) and rebuilt the catalog.
+- **Result**: 541 products (510 + 31), rtd-drinks 28 → 43 (+15), staples 27 → 43 (+16), 0 removed. The only PROBLEM lines are the 8 known MuscleBlaze / Fuel One IMAGE DROPPED lines.
+- **Still not added: 13 items, because each would break a hard rule.** They need the owner's decision:
+  - **Tata Sampann Moong, Chana, Masoor, Urad, Urad Whole, Masoor Whole and Besan**: no nutrition table on any of Tata's own sources. A card would need invented values.
+  - **Humpy Farms Masoor and Urad Dal**: the printed labels are wrong. Masoor shows 6.3 g carbs with 366 kcal; Urad shows 2.31 g protein and no carbs. Verify would ERROR, and the site would show wrong nutrition.
+  - **Amul Kool Protein Milkshake ×4**: printed 133 kcal against about 164 from the macros, because of an unstated polyol. Verify would ERROR. The label prints no polyol amount.
+- **Status**: local only. The gate is being rerun (see Entry 123). No upload, seed, SQL, commit, push or tests.
+
+---
+
+### Entry 123: Wave 3 — Second Source Search for the 13 Held-Out Items, and Gate Results; Stopped for Approval (2026-12-14)
+- **Timestamp**: 2026-12-14 13:45 IST
+- **Request**: On the decision card "Leave out the 13 products with no reliable nutrition label?", the owner chose "Keep looking for sources" (12:42 IST). The coordinator's note (its words, not the owner's) set the limits:
+  - official brand sources only, no retailers and no invented values;
+  - reasonable effort only;
+  - add whatever passes, re-run the gate, report, and stop before any live step.
+- **Source search** (read-only, at most 1 request/s per host; the probe script is `scratch/wave3/probe_tata.py`):
+  - **Humpy Farms Masoor and Urad Dal**:
+    - The store has one back-of-pack photo per product, the one already read. The product descriptions in the store feed have no values.
+    - The product pages on humpyfarms.com have a "Nutrition Table" that contradicts the pack label:
+      - Masoor, per 45 g: 180 kcal, carbs 27 g, fibre 7 g, protein 11 g. The pack says 10.8 g protein and 6.3 g carbs per 100 g.
+      - Urad, per 100 g: 230 kcal, carbs 39 g, fibre 15 g, protein 17 g. The pack says 359 kcal and 2.31 g protein.
+    - Neither page table gives total fat, which the build needs.
+    - The brand's two sources disagree and neither is complete, so both stay out. Mixing values from the two sources would be invention.
+  - **Tata Sampann Moong, Chana, Masoor, Urad, Urad Whole, Masoor Whole and Besan**:
+    - tatasampann.com (http) redirects to `tatanutrikorner.com/collections/tata-sampann`.
+    - The product pages there have an empty "collapsible-nutrition" block, and the descriptions have no values.
+    - tataconsumer.com has a brand page and corporate PDFs only (annual report, ESG, investor deck), with no spec sheets.
+    - All 7 stay out.
+  - **Amul Kool Protein Milkshake ×4**:
+    - amul.com/protein links to `amul.com/product/kool-protein-milkshake-vanilla`. That page says only "10g protein, 133 kcal, no added sugar".
+    - Its back-of-pack image (`assets.amul.com/…/BoP_Amul_Kool_Protein_Vanilla_180mL.png`, saved as `scratch/wave3/manual_labels/amulcom_bop_vanilla.png`, 500 px) shows the QR code and the address side, with no nutrition table.
+    - No official source gives the polyol amount, so all 4 still fail the calorie check and stay out.
+  - **Result**: none of the 13 could be added. Data files are unchanged since Entry 122.
+- **Gate results** (logs in `protein-etl/scratch/wave3/`; catalog 541 = 510 + 31):
+  1. **`build_demo_catalog.py`** (`build.txt`): exit 0, 541 products, 0 removed. The only PROBLEM lines are the 8 known MuscleBlaze / Fuel One IMAGE DROPPED lines (16 printed).
+  2. **`verify_demo_catalog.py --live`**, through the unchanged `scratch/wave1/verify_live_wrapper.py` (`gate_verify2.txt`, report `documentation/data-quality/2026-12-14.md`). Result: 697 readings, **0 errors**, 26 warnings, 396 price changes.
+     - 10 warnings are the existing "no ingredient list" ones (Cosmix, Protinex, MyFitness).
+     - 9 are "no ingredient list" on Phab 669–677, as expected.
+     - 4 compare the protein in the title with the label:
+       - Tata Simply Better (700): the title's "11 g" is per 2 chilas, about 50 g of flour.
+       - TWF High Protein Flour (704–706): the title's "5.5 g" is per roti.
+       - The label readings are per 80 g and per 100 g serve as printed, so both are correct.
+     - 3 are density warnings: Curry Noodles (718) at 10%, and Sleepy Owl Vanilla (742–743) at 60%.
+     - Wave 3 lines have no price changes. Provilac 721–729 show "store unreachable", as all manual entries do (the store is "manual"). The 41 non-JSON replies are the known Nutrabay and Plix pages.
+  3. **`audit_image_urls.py`** (no `--update`; `gate_audit_images.txt`): 14 of 554 URLs fail.
+     - 5 are the same old 404s.
+     - 9 are the Provilac Storage URLs, which return HTTP 400 because nothing is uploaded yet. The WebPs are ready in `data/wave3_images/`.
+  4. **`npx tsc --noEmit`** in protein-web (`gate_tsc.txt`): exit 0.
+  5. **`seed.py --dry-run --slugs-file data/waves/wave3_slugs.json`** (`gate_seed_dry.txt`): DRY-RUN (Local), 31 products, completed. Nothing was written to Supabase.
+  6. **Collision check** (`scratch/wave3/collision_check.py`): 0 clashes with existing cards, 0 slugs in any retirement file, 58 seeded variant slugs with no duplicates and no clashes.
+- **Images**: all 31 card images are the brands' own pack shots (`scratch/wave3/wave3_fronts.jpg`, `check_new2.jpg`).
+- **Status**: stopped before any live step. Going live needs: upload of the 9 Provilac WebPs to Storage, then the seed of the 31 slugs. No commit, push or tests.
+
+---
+
+### Entry 124: Wave 3 Go-Live — 9 Provilac Images Uploaded, 31 Cards Seeded; Live Checks Pass (2026-12-14)
+- **Timestamp**: 2026-12-14 13:25 IST
+- **Request**: On the card "Upload the 9 Provilac images and put the 31 Wave 3 cards live?", the owner chose "Go live" (13:05 IST). The card said: "Upload the 9 Provilac pack shots to Storage, back up live rows, then seed all 31 cards and run the live checks."
+- **Steps** (logs in `protein-etl/scratch/wave3/`):
+  1. **Backup before any change**: `scratch/wave3/live_snapshot.py`, a copy of the Wave 2 read-only script pointed at `wave3_slugs.json`. Output: `live_backup_before_golive.json`.
+     - Live had 510 active products, the same set as the pre-Wave-3 catalog, and 19 inactive.
+     - None of the 31 slugs and none of the 58 variant slugs existed live.
+     - 7 of the 9 brands existed. Provilac and Tata Simply Better were new; the seed's brand upsert (`src/db/supabase_client.py`) creates them.
+  2. **Storage upload**: `scratch/wave3/upload_provilac.py`. Output: `live_upload.txt`.
+     - It uploaded the 9 WebPs from `data/wave3_images/` to bucket `product-images`, with upsert off, so nothing could be overwritten. No object existed beforehand.
+     - Each public URL returns 200 `image/webp`, byte-identical to the local file.
+  3. **`audit_image_urls.py`** (no `--update`; `live_audit_images.txt`): 5 of 554 URLs fail. These are the same 5 old 404s; all Wave 3 images pass.
+  4. **Dry run**: `seed.py --dry-run --slugs-file data/waves/wave3_slugs.json`, DRY-RUN, 31 products, completed (`live_seed_dry.txt`).
+  5. **Live seed**: `seed.py --slugs-file data/waves/wave3_slugs.json`, LIVE (Supabase), 31 products, completed, exit 0 (`live_seed.txt`).
+  6. **Live checks** (`live_after_golive.json`):
+     - 541 active products, exactly the set in `seedCatalog.json`.
+     - The 19 inactive products are unchanged, so no retired slug was re-activated.
+     - All 31 Wave 3 products are active, with the catalog's category, `is_vegan` and `image_url`.
+     - 58 variants, all active.
+     - New brand rows: `provilac` and `tata-simply-better`.
+     - All 31 images load (HTTP 200, image content type). This check was rerun with retries after one Shopify CDN read timeout.
+- **Not done**: no retirements (none in Wave 3), no SQL beyond the seed, no commit, push or tests.
+
+---
+
+### Entry 125: Wave 4 — Protein Bars and Savory Snacks: Source Check, Picks, Label Readings and Local Build (2026-12-14)
+- **Timestamp**: 2026-12-14 19:10 IST
+- **Request**: The owner said "proceed to next wave" (17:14 IST). The coordinator's note (its words, not the owner's) set Plan Phase 4:
+  - protein-bars +20–22 and savory-snacks +18–20, one card per flavour, box/pack counts as variants;
+  - same process and limits as Waves 1–3 (official brand stores only, max 1 request/s per store, real label readings only, no invented exemptions);
+  - source check first; build and gate locally; stop before any live step.
+- **Baselines** (`protein-etl/scratch/wave4/`): `seedCatalog_before.json` (541 cards), `picks_before.txt` (743 lines), `readings_before.jsonl`, `manual_entries_before.jsonl`, `store_snapshot_before.json`. Before Wave 4: protein-bars 62, savory-snacks 37, cookies-baked 26.
+- **Source check** (`scratch/wave4/fetch_feeds.py`, `candidates.py`, output `candidates.txt`):
+  - Shopify feeds fetched: superyou.in 46, yogabars.in 58, maxprotein.in 141, getphab.com 37, eatanytime.in 202, taalifoods.in 33, snackible.com 69, eatbetterco.com 46, farmley.com 45 products.
+  - No Shopify feed (404): thewholetruthfoods.com (now a custom site), www.myprotein.co.in, muscleblaze.com. MuscleBlaze stays excluded (its images are on HealthKart). Myprotein: nothing taken.
+  - SuperYou: only wafers left (they belong in cookies-baked by Decision 10) and a combo; nothing taken. Farmley: only trail mixes and combos; nothing taken.
+  - Eat Anytime: millet chivda/kurmura and Tangy Tomato Protein Chips are all out of stock; only the two in-stock makhana jars taken.
+  - The Whole Truth: bars read from the brand's own product pages and gallery images on `media.thewholetruthfoods.com` (browser pane + `scratch/wave4/twt_fetch.py`, 1 request/s), added as manual cards like the earlier TWT manual entries.
+- **Picks appended** to `data/demo_catalog/picks.txt` (CRLF, append-only; now 823 lines):
+  - 744–811: store picks from `scratch/wave4/make_pick_plan.py` (plan `pick_plan.json`): Phab, Max Protein, RiteBite, Yoga Bar, Taali, Eat Better, Snackible.
+  - 812–817 and 818–821: `manual|the-whole-truth-…|protein-bars|The Whole Truth` from `scratch/wave4/add_manual_twt.py` and `add_manual_twt2.py` (plans `manual_plan.json`, `manual_plan2.json`).
+  - 822–823: Eat Anytime Achari and Salt & Pepper Makhana from `make_pick_plan2.py` (`pick_plan2.json`).
+- **Manual entries**: 10 The Whole Truth lines appended to `data/demo_catalog/manual_entries.jsonl`. Each has one variant (the box shown in the pack shot) with the selling price and MRP from the brand page on 2026-12-14. `image_url` is the Supabase Storage URL `…/product-images/<handle>.webp`. The 10 WebPs (800 px, quality 82) are in `protein-etl/data/wave4_images/`, made from the brand's own pack shots; the Cranberry Raisin shot is cropped to remove an "x8 bars" note that does not match the box of 5. **Nothing is uploaded yet.**
+- **Label photos**: `python -u scripts/find_label_photos.py --only 744..811` and `--only 822,823` (updates `store_snapshot.json`, saves `labels/NNN_*.jpg`); 6 extra full-size Snackible photos with `--photo` (`805_x3`, `807_x3`, `809_x2`, `797_x5`, `799_x5`, `801_x2`). TWT label images are in `scratch/wave4/twt/`.
+- **Readings**: transcribed in `scratch/wave4/w4data.py`; `scratch/wave4/gen_readings.py --write` replaced readings with i ≥ 744 (762 readings = 697 kept + 65 new). Calorie and density checks in the generator use verify's `DENSITY_RANGE` (bars 12–45 %, snacks 5–45 %): no warnings.
+- **Cards added (38)**:
+  - **protein-bars (20)**: Phab 11g Protein Bar Chocolate Brownie / Mocha Nut Fudge / Strawberries & Greek Yogurt; Phab 15g Protein Cheat Bar Blueberry Cheesecake / Chocolate Hazelnut / Chocolate Peanut Butter; Phab 21g Protein Bar Strawberries & Greek Yogurt; Max Protein Active Bar Date & Almond; Max Protein Roots Orange Burst Bar; Yoga Bar Power Up 20g Choco Peanut Butter; The Whole Truth Coffee Cocoa Pro, Peanut Cocoa Pro, Hazelnut Cocoa Pro, Double Cocoa Pro, Coffee Cocoa, Walnut Fudge, Coconut Cocoa, Orange Cocoa, Cranberry Raisin, Hazelnut Millet Cocoa.
+  - **savory-snacks (18)**: Taali Protein Puffs Pudina Punch / Cream & Onion / Cheese & Herbs / Smoky Barbeque; Taali Roasted Makhana Crunch Tikka Masala / Sriracha Spice / Ghee & Himalayan Pink Salt; Eat Better Chickpea Puffs Lime Sriracha / Imli Twist; Snackible Tangy Tomato and Lime & Sriracha Chickpea Puffs, Korean BBQ Chickpea Popped Chips, Flaming Hot Cheese / Dahi Papdi Chaat / Sriracha Quinoa Puffs; Max Protein 7 Grain Protein Chips Desi Masala; Eat Anytime Achari and Salt & Pepper Makhana.
+- **Skipped (pick lines kept, no reading)**:
+  - 770 Max Protein 5g Protein Bytes (Pack of 10): an assorted pack (Choco Almond, Choco Berry, Date & Almond) whose single label covers one flavour only.
+  - 771–782 RiteBite Choco Delite, Yogurt Berry, Sports and Peanut Butter bars: 3.3–4.1 g protein per 35–40 g bar (9–10 %), below the 12 % protein-bar range; these are cereal/energy bars, not protein bars.
+  - 803–804 Snackible Roasted Moong Jor: the store shows two labels that disagree (per 85 g vs per 90 g, sodium 3.5 mg vs 225 mg per 100 g).
+  - Peanut Cocoa (TWT, regular): the product page loads only one image, no label photo.
+- **Label judgement calls**:
+  - "ND<x" and "BLQ" values are recorded as not printed (None), as in earlier waves (Snackible Lime & Sriracha trans fat, cholesterol, added sugar; Korean BBQ trans fat, cholesterol; quinoa puffs).
+  - Yoga Bar Power Up: polyols 11.5 g per bar recorded as `poly` (the build and verify already subtract polyols); calories match only with it.
+  - Eat Better puffs: serving recorded as the printed 10 g; the ingredient list in the photo is cut off at the pack fold, so `ing` is empty. Eat Anytime Achari Makhana: no ingredient list in the photos, `ing` empty.
+  - Max Protein Desi Masala: listed as "150g" in the store handle, but the label says 4 servings of 30 g, so the variant is "120g can" like the existing Max Protein chips cards.
+  - Phab ingredient lists come from the brand's "Your bar… broken down" panel (the only ingredient text Phab shows).
+  - Taali makhana (8–9 % protein), Eat Anytime makhana (9.4–9.5 %) and Snackible quinoa puffs (8.1–8.6 %) are within the 5–45 % snack range but are "source of protein" snacks rather than high-protein ones.
+- **Build** (`scripts/build_demo_catalog.py`, log `scratch/wave4/build.txt`): exit 0, **579 products** (541 + 38, none removed); protein-bars 82 (+20), savory-snacks 55 (+18). Only the 8 known MuscleBlaze / Fuel One IMAGE DROPPED lines (16 printed). `protein-web/src/data/seedCatalog.json` rewritten by the build. `data/waves/wave4_slugs.json` lists the 38 new slugs.
+- **Not done**: no upload, no seed, no SQL, no retirement, no commit/push, no tests.
+
+---
+
+### Entry 126: Wave 4 — Gate Results; Stopped for Approval (2026-12-14)
+- **Timestamp**: 2026-12-14 18:50 IST
+- **Gate results** (logs in `protein-etl/scratch/wave4/`; catalog 579 = 541 + 38):
+  1. **`build_demo_catalog.py`** (`build.txt`): exit 0, 579 products, none removed. The only PROBLEM lines are the 8 known MuscleBlaze / Fuel One IMAGE DROPPED lines (16 printed).
+  2. **`verify_demo_catalog.py --live`** through the unchanged `scratch/wave1/verify_live_wrapper.py` (`gate_verify.txt`, report `documentation/data-quality/2026-12-14.md`, rewritten by verify). It covers every reading in the catalog, not only Wave 4. Result: 762 readings, **0 errors**, 33 warnings, 429 price changes.
+     - 26 warnings are the ones already explained in Entry 123 (no ingredient list for Cosmix, Protinex, MyFitness and the Phab milkshakes; title vs label protein for Tata Simply Better and TWF Flours; density for the WickedGud noodles and the Sleepy Owl sachets).
+     - 7 are new and expected: "no ingredient list" for Eat Better Chickpea Puffs Lime Sriracha and Imli Twist (791–796, the list is cut off at the pack fold in the brand photo) and Eat Anytime Achari Makhana (822, no list in the photos).
+     - No calorie, density or title-protein warnings on any Wave 4 card.
+  3. **`audit_image_urls.py`** without `--update` (`gate_audit_images.txt`): 15 of 592 URLs fail.
+     - 10 are the Wave 4 The Whole Truth Storage URLs (HTTP 400, object not uploaded yet); they can pass only after the approved upload.
+     - 5 are the existing 404s that already failed after the Wave 3 go-live (Cosmix, GNC India, Beastlife, Steadfast ×2). Out of scope, not touched.
+  4. **`npx tsc --noEmit`** in protein-web (`gate_tsc.txt`): exit 0.
+  5. **`seed.py --dry-run --slugs-file data/waves/wave4_slugs.json`** (`gate_seed_dry.txt`): exit 0, 38 products.
+  6. **Collision check** (`scratch/wave4/collision_check.py`): 38 new card slugs, none clash with existing cards or appear in any retirement file; 65 seeded variant slugs, 0 duplicates, 0 clashes.
+- **Owner questions answered during the run**: "what is the wait right now?" (the live verify) and whether the final price check covers all products (yes, all 762 readings).
+- **Stopped** before any live step. Waiting for the owner's approval of: uploading the 10 WebPs in `protein-etl/data/wave4_images/` to Storage (upsert off), backing up the live rows, seeding the 38 Wave 4 cards, and running the live checks.
+- **Not done**: no upload, no seed, no SQL, no retirement, no commit/push, no tests.
+
+---
+
+### Entry 127: Wave 4 Go-Live — 10 The Whole Truth Images Uploaded, 38 Cards Seeded, Live Checks Passed (2026-12-14)
+- **Timestamp**: 2026-12-14 18:35 IST
+- **Approval**: on the decision card "Upload the 10 Whole Truth images and put the 38 Wave 4 cards live?" the owner chose "Go live with all 38" (18:08 IST). The card said: "Upload the 10 images to Storage, back up live rows, seed all 38 cards and run the live checks."
+- **Steps** (from `protein-etl/`, logs in `scratch/wave4/`):
+  1. **Backup** (read-only): `python scratch/wave4/live_snapshot.py scratch/wave4/live_backup_before_golive.json` (copy of the Wave 3 script pointed at `data/waves/wave4_slugs.json`). Live before: 541 active, 19 inactive, 0 Wave 4 products or variants, 0 planned variant-slug clashes; all 8 Wave 4 brands already exist.
+  2. **Upload**: `python scratch/wave4/upload_twt.py` (copy of the Wave 3 uploader: upsert off, an existing object is reported and never replaced, keys from `.env`, never printed). All 10 WebPs from `data/wave4_images/` uploaded to bucket `product-images`; each public URL returned 200 `image/webp` with bytes identical to the local file (`live_upload.txt`).
+  3. **Image audit** (without `--update`, `live_audit_images.txt`): 5 of 592 URLs fail, the same 5 old brand-site 404s as after Wave 3 (Cosmix, GNC India, Beastlife, Steadfast ×2). All Wave 4 images load.
+  4. **Seed**: `seed.py --dry-run --slugs-file data/waves/wave4_slugs.json` (exit 0, 38 products, `live_seed_dry.txt`), then `seed.py --slugs-file data/waves/wave4_slugs.json` (exit 0, "Seeding completed successfully! Total products: 38", `live_seed.txt`).
+  5. **After snapshot** (read-only, `live_after_golive.json`): 579 active (= the 579-card catalog, same slug set), 19 inactive (the same 19 slugs as before, so no retired slug was re-activated), no previously active card lost, 38 Wave 4 products and 65 variants live. No new brand rows were needed.
+  6. **Recheck** (read-only, `scratch/wave4/live_recheck.py`, `live_recheck.txt`): each of the 38 rows is active, has the catalog's category, `is_vegan` and `image_url`, and its image returns 200 with an image content type. 0 problems.
+- **Live result**: protein-bars 82 (+20), savory-snacks 55 (+18), 579 active products.
+- **Not done**: no SQL by hand, no retirement, no commit/push, no tests.
+
+---
+
+### Entry 128: Wave 5 — Baselines, Source Check and Grouping-Fix Survey; Stopped for Scope Decisions (2026-12-14)
+- **Timestamp**: 2026-12-14 18:40 IST
+- **Request**: The owner said "proceed" (18:16 IST) after Wave 4 went live. The coordinator's note (its words, not the owner's) set Wave 5 from Plan Phase 5:
+  - Part A: about 25–30 new protein-powder product lines, one grouped card per line (flavours and weights as variants under one `g` key, at most 12 variants), from existing-brand gaps and new brands (Myprotein, MuscleTech, Nutrabox, Ultimate Nutrition, Dymatize, Kevin Levrone / ProSupps);
+  - Part B: the approved grouping fix (plan Section 8, item 1): merge powder / mass-gainer lines that are split into per-flavour cards, keep an existing slug, retire the old slugs;
+  - source check first, and report if well below plan before reading labels.
+- **Baselines** (`protein-etl/scratch/wave5/`): `seedCatalog_before.json` (579 cards, protein-powders 151, mass-gainers 34), `picks_before.txt` (823 lines), `readings_before.jsonl`, `manual_entries_before.jsonl`, `store_snapshot_before.json`.
+- **Source check** (read-only, `scratch/wave5/fetch_feeds.py`, 1 request/s, feeds in `scratch/wave5/feeds/`; candidate list `scratch/wave5/candidates.py` → `candidates.txt`, 179 unpicked powder-like products):
+  - Shopify feeds fetched: nakpro.com 50, asitisnutrition.com 70, naturaltein.in 47, beastlife.in 338, originnutrition.in 59, cosmix.in 82, plantigo.in 8, nutrabox.in 59.
+  - Not reachable as a store feed: avvatarindia.com (404), www.fuelone.in (404; its images are HealthKart's anyway), nutrabay.com (HTML), thewholetruthfoods.com (404, custom site), muscletech.in (403), ultimatenutrition.in (password page), www.myprotein.co.in (404), kevinlevrone.in (404), dymatize.in and prosupps.in (no such domain). MuscleBlaze stays excluded (HealthKart images).
+  - **New brands**: only Nutrabox is reachable (about 10 lines: Whey Protein, Ripped Whey Isolate, Raw Whey Isolate, Casein, Soy Protein Isolate, Plant Protein, Vegan Protein, Peanut Protein, Yeast Protein, Protein Plus). Myprotein, MuscleTech, Ultimate Nutrition, Dymatize and Kevin Levrone / ProSupps have no official Indian store I can read.
+  - **Genuinely new lines at existing brands** (about 16): AS-IT-IS ATOM ISO Whey Gold, ATOM Whey Protein XL, ATOM PWR Protein XL, ATOM Performance Whey, ATOM Beginners Whey, ONE Brown Rice Protein, ONE Soy Protein Isolate; Nakpro Soy Protein Isolate, Platinum ISO Zero, Wheyzyme, Perform Whey; Naturaltein Whey ISO Boost; Beastlife Pre-Digested Hydrolyzed Pea Protein, Performance Yeast Whey Blend; Origin Daily Yeast Protein; Plantigo Plant Protein for Elderly.
+  - **Other candidates are not new lines**: extra flavours or sizes of cards that already exist (Beastlife's three lines, Cosmix plant and yeast proteins, Origin Daily Plant Protein, AS-IT-IS Plant Complex / Pea / Isolate / Weight Gainer, Nakpro Whey Gold / Women's / Grass Fed). Some are other categories: Beastlife Anabolic Mass Gainer (mass-gainers), Beastlife and AS-IT-IS Roti Protein (staples), Cosmix pancake mixes.
+  - Achievable: about 26 new powder lines, inside the plan's 25–30, but the plan's "new major brands" half shrinks to Nutrabox alone.
+- **Part B survey** (read-only, from `seedCatalog_before.json`): split lines found:
+  - Optimum Nutrition Gold Standard (5 cards), Serious Mass (2); Isopure Low Carb (3); Dymatize ISO100 (3); Labrada Muscle Mass (3), Super Mass (2); Bigmuscles Mass Forge (2), Smart Gainer (3), Xtreme Muscle Fusion (3); GNC AMP Mass XXX (2), Pro Performance Weight Gainer (2); AS-IT-IS ATOM Mass Gainer (2), ATOM Weight Gainer (2); SuperYou Fermented Yeast Protein (6); Yoga Bar ProClean Plant Protein (2); Wellbeing Superfood Plant Protein (2); Origin Daily Plant Protein (2); Cosmix Plant Protein (several); Fast&Up Plant Protein (2), Yeast Protein (2); Proburst Whey Supreme (2); XLR8 Whey Protein Powder (3 size cards).
+  - Not merges (products really differ): Naturaltein concentrate / isolate / max, Nutrabay concentrate / isolate, Wellbeing concentrate / isolate, Scitron, TWT plant flavours that are separate recipes still to check.
+  - Many of the split cards come from manual entries (`manual_entries.jsonl`, readings with no `g` key), so a merge also touches manual entries.
+- **Stopped** before reading labels to ask the owner about scope (Rule 4). No data file changed in this step.
+
+---
+
+### Entry 129: Wave 5 Part A — Decision 12 Recorded and Picks 824–1048 Appended (2026-12-14)
+- **Timestamp**: 2026-12-14 18:55 IST
+- **Request**: To the four scope questions of Entry 128 the owner answered "all as suggested" (18:21 IST):
+  1. New brands: Nutrabox only.
+  2. Extra flavours and sizes of existing powder cards are added as variants on those cards (max 12 per card).
+  3. Protein powders only: no mass gainers, no roti-protein mixes.
+  4. Part B (merging split cards) is a separate step with its own go-live, after the new powders are live.
+- **Plan updated**: `documentation/catalog-expansion-plan-2026-12-13.md`, Section 1 table, new row **Decision 12** with the four answers.
+- **Pick plan**: `protein-etl/scratch/wave5/make_pick_plan.py` (plan file `scratch/wave5/pick_plan.json`), checked against the saved store feeds; every listed variant exists and is in stock. Appended with `--write-picks` to `data/demo_catalog/picks.txt` (CRLF, append-only): lines **824–1048** (225 lines, one per variant, 87 store products, category `protein-powders`).
+  - **New lines, existing brands**: AS-IT-IS ATOM ISO Whey Gold, ATOM Whey Protein XL, ATOM PWR Protein XL, ATOM Performance Whey, ATOM Beginners Whey, ONE Brown Rice Protein, ONE Soy Protein Isolate; Nakpro Soy Protein Isolate, Platinum ISO Zero, Wheyzyme (Double Rich Chocolate 1 kg, the only one in stock), Perform Whey (12 flavours, 1 kg); Naturaltein Whey ISO Boost; Beastlife Pre-Digested Hydrolyzed Pea Protein (2 store products), Performance Yeast Whey Blend (3 store products); Origin Daily Yeast Protein (2 store products); Plantigo Plant Protein for Elderly.
+  - **New brand Nutrabox**: Whey Protein (12 of its 13 in-stock 1 kg flavours; Blueberry Muffin left out by the 12 cap), Ripped Whey Isolate, Raw Whey Isolate, Casein, Soy Protein Isolate, Plant Protein, Vegan Protein (fruit flavours), Peanut Protein, Yeast Protein, Protein Plus. The 3 kg "assorted" soy bundle is left out (a bundle of three tubs, not a single product).
+  - **Extra variants on existing store cards**: Beastlife Isorich (3), Performance Fermented Yeast Protein (11), Pro Concentrate Whey (11); AS-IT-IS ATOM Whey Protein (10 flavours), ONE Whey Protein Concentrate (4 sizes), ONE Whey Protein Isolate (3 sizes); Nakpro Platinum Raw Isolate (2), Grass Fed (1), Whey Gold (2), Pea Protein Isolate (5), Plant Protein (4); Naturaltein Isolate (6), Concentrate (6), Max (5), Plant (5), Yeast (4); Cosmix Plant Protein Pro (3), No-Nonsense Plant Protein (6), Fermented Yeast Protein (5); Origin Daily Plant Protein (4); Plantigo Organic Plant Protein (6).
+  - **Left for Part B**: flavours that already have their own manual card (Cosmix Kerala Vanilla / Malnad Coffee / Mahabaleshwar Strawberry plant protein, AS-IT-IS Plant Complex / Pea / Isolate flavours, Plantigo "Muscle Gain" powder, Origin Mocha). Adding them now would duplicate those cards.
+  - Not taken: Nakpro Micellar Casein (only Strawberry in stock; existing card is Chocolate), Nutrabox Alpha Whey and Raw Whey Protein (out of stock).
+- **Label photos**: `python -u scripts/find_label_photos.py --only <first line of each of the 87 products>` started in the background (log `scratch/wave5/find_labels.txt`); it also refreshes `store_snapshot.json`.
+- **Not done**: no readings yet, no build, no upload, no seed, no commit/push, no tests.
+
+---
+
+### Entry 130: Wave 5 Part A — Labels Read, 186 Readings Written, Catalog Built (2026-12-14)
+- **Timestamp**: 2026-12-14 19:28 IST
+- **Request**: Coordinator brief for Wave 5 Part A: read the labels, build, run the full gate, and stop before any live step (Decision 12).
+- **Label reading**: I checked the brand's own listing photos for all 87 store products (picks 824–1048).
+  - Tools: `scripts/find_label_photos.py` sheets; `scratch/wave5/photos.py` (full-size photos); new read-only `scratch/wave5/sheetall.py`, which builds a contact sheet of every photo of a product (no 20-photo cap) and prints which variant each photo is linked to. The brand stores were fetched at about 1 request/s.
+  - I transcribed the values into `scratch/wave5/w5data.py` exactly as printed. A value that is not printed (or printed as "<x" or "–") is stored as None.
+- **Generator**: new `scratch/wave5/gen_readings.py` (copied from the Wave 4 version), FIRST = 824. Card key `@<i>` re-uses existing reading i for a size variant of the same product and flavour. It runs the calorie check and the powder density check (50–100 %), and counts variants per card against the 12 cap.
+  - Dry run: 0 calorie-check problems. 10 density WARNs, all on ATOM Beginners Whey (15 g protein in a 37 g scoop = 40.5 %, as printed). 0 cards over 12 variants. 0 duplicate variant names.
+  - `--write`: `data/demo_catalog/readings.jsonl` now holds 948 readings (762 kept + 186 new).
+- **Result**:
+  - 112 readings on 25 new cards. Of these, Nutrabox (new brand) has 9 cards / 26 readings.
+  - 74 readings as extra variants on 16 existing cards. Beastlife Performance Yeast and Pro Concentrate both reach exactly 12. No variant was dropped by the cap.
+- **Skipped (39 pick lines, no reading)**:
+  - Nutrabox Plant Protein Fruity: Orange, Watermelon, Guava, Raw Mango (934–936, 938). The only label photo names Black Currant in its ingredients, so only Black Currant got a reading.
+  - Nutrabox Protein Plus (941–942): a malt/maltodextrin health drink with 36 % protein, so not a protein powder under Decision 12 item 3.
+  - AS-IT-IS ATOM Whey flavours (968–977): 194 listing photos, none of them a flavour-identified back label. 969 "Raw Whey" is a different product.
+  - ATOM PWR Unflavoured (833): the label is the flavoured (sweetened) one.
+  - Naturaltein Isolate Pista Kulfi and Strawberry Blast (1000, 1003); Naturaltein Plant (1016–1020) and Yes Protein (1021–1024): no back-label photo.
+  - **HELD for the owner**: Cosmix Fermented Yeast flavours (1034–1038). The existing card's name is flavour-specific ("... Peanut Butter Fudge"), and two of the flavours also have their own manual cards (Part B).
+  - **HELD for the owner**: Plantigo 1043–1048. The store page the existing "Organic Plant Protein" card links to is now "Plant Protein with Moringa", a different recipe from that card's reading.
+- **Label judgement calls (to report)**:
+  - Labels printed for all flavours, or with the flavour box left blank, were applied to every flavour: Nutrabox Whey (12 flavours), Nakpro Pea and Plant "All Flavours" columns, ATOM Whey XL, Beastlife Pea, Beastlife Yeast-Whey.
+  - Nutrabox Soy: the "Unflavored" label lists vanilla flavour, so I applied it to both Vanilla and Unflavoured. The 37 g "other flavoured variants" label went to Chocolate and Cafe Latte.
+  - Naturaltein Concentrate Chocolate Caramel: the store's own back photo for it is the "Chocolate Biscoff & Others" label.
+  - Naturaltein Concentrate Caffe Mocha: kcal is as printed. The other per-serving cells were unreadable, so I computed them as the printed per-100 g values × 0.30.
+  - Cosmix Indonesian Cacao Pro and Chikmagalur Mocha Pro: the brand shows the same table for both.
+  - Origin pack weights are servings × serving size (for example 20 × 39.8 g = 796 g).
+  - Nakpro Pea prints sodium in grams; I converted it to mg.
+  - Plantigo Elderly Swiss Chocolate prints "–" for sat/trans/sugar/cholesterol, so those are None.
+  - Nakpro Perform serving is 37 g (from the per-100 g maths; the column header says 34 g).
+- **Side effect found and fixed (store snapshot)**: `find_label_photos.py` refreshes `store_snapshot.json` for the products it looks at. That changed the store data behind existing readings:
+  - Naturaltein Isolate and Concentrate got a new 300 g variant in front, so readings 157 and 158 (Unflavoured 1 kg) pointed at the 300 g pack. I set `v` 9→10 and 15→16. Both now point at "Unflavoured / 1 Box (1 kg)" again.
+  - Plantigo `plant-protein-powered-by-moringa`: variant 0 is now the Moringa "Cold Coffee". I put that one entry back to its pre-Wave-5 copy, so the existing Plantigo card builds exactly as before (it is held, above).
+  - Copies kept: `scratch/wave5/readings_after_gen.jsonl` and `scratch/wave5/store_snapshot_after_fetch.json` (before these fixes); `scratch/wave5/*_before.*` (before Wave 5).
+- **Build**: `python scripts/build_demo_catalog.py` → 604 cards (579 + 25), protein-powders 176 (151 + 25). Only the 8 known MuscleBlaze / Fuel One IMAGE DROPPED lines appeared.
+  - Compared with the pre-Wave-5 catalog: 25 new cards and 17 changed. The 17 are the 16 cards with extra variants, plus ATOM Whey Protein, whose store photo 0 changed in the refreshed feed.
+  - `data/waves/wave5_slugs.json` = these 42 slugs.
+- **Files touched**: `data/demo_catalog/readings.jsonl`, `data/demo_catalog/store_snapshot.json`, `protein-web/src/data/seedCatalog.json` (build output), `data/waves/wave5_slugs.json`, `scratch/wave5/{w5data.py, gen_readings.py, sheetall.py, collision_check.py}`. I also saved label photos under `data/demo_catalog/labels/`.
+- **Not done**: no seed without --dry-run, no upload, no SQL, no commit/push, no tests.
+
+---
+
+### Entry 131: Wave 5 Part A — Full Gate Run; Stopped Before Go-Live (2026-12-14)
+- **Timestamp**: 2026-12-14 20:35 IST
+- **Request**: Coordinator brief: full gate, then stop before any live step and report.
+- **Gate results** (run from `protein-etl`, `PYTHONIOENCODING=utf-8`):
+  1. Build: `python scripts/build_demo_catalog.py`. 604 cards; only the 8 known MuscleBlaze / Fuel One IMAGE DROPPED lines appeared (see Entry 130).
+  2. Verify: `python -u scratch/wave1/verify_live_wrapper.py` (log `scratch/wave5/verify_live.txt`, report `documentation/data-quality/2026-12-14.md`). 948 readings, **0 errors**, 66 warnings, 429 price changes. Exit 0.
+     - 33 of the warnings were already there in Wave 4.
+     - The 33 new ones: 10 density warnings on ATOM Beginners Whey (40.5 %, as printed); 23 "no ingredient list" warnings, on readings whose listing photos show no ingredient list. Those are Nutrabox Ripped, Beastlife Isorich 943/945, Beastlife Performance flavours and sizes 946–956, Cosmix Pro 1025–1027 and Cosmix Plant 1028–1033.
+     - The plixlife NON-JSON lines are the same as in earlier runs.
+  3. Image audit: `python scripts/audit_image_urls.py` (no `--update`, log `scratch/wave5/image_audit.txt`). 5 of 659 image URLs fail, all of them the same old 404s as Wave 4: Cosmix Yeast PB Fudge, GNC Yeast, Beastlife Isorich, Steadfast ×2. All new cards' images return 200.
+  4. `npx tsc --noEmit` (protein-web): exit 0.
+  5. Seed dry run: `python scripts/seed.py --dry-run --slugs-file data/waves/wave5_slugs.json`. 42 products, completed, exit 0.
+  6. Collision check: `scratch/wave5/collision_check.py`. 0 seeded-variant slug duplicates or clashes.
+     - The 17 "existing card" matches are the cards meant to be upserted.
+     - The one retirement-file match (`cosmix-plant-protein-powder`) is card-level only. Its retired variant slugs (750 g / 500 g 13-servings) do not match any new variant.
+- **Stopped**: report sent to the owner; waiting for go-live approval. Part B not started.
+- **Not done**: no live seed, no upload, no SQL, no commit/push, no tests.
+
+---
+
+### Entry 132: Wave 5 Part A — Decision 13, Naturaltein Max Fix, Live Seed of 42 Cards (2026-12-14)
+- **Timestamp**: 2026-12-14 21:45 IST
+- **Request**: The owner answered "all as suggested" (21:03 IST) to the Entry 131 report. The coordinator's brief read it as follows:
+  1. Go live with the 42 cards.
+  2. Cosmix Fermented Yeast flavours → Part B.
+  3. Plantigo / Moringa → Part B.
+  4. Fix Naturaltein Max now.
+  It also listed the live checks to run.
+- **Plan**: `documentation/catalog-expansion-plan-2026-12-13.md`, new Section 1 row **Decision 13** with these four answers.
+- **Naturaltein Max fix**: `data/demo_catalog/readings.jsonl` reading **159** (Unflavoured 1 kg, v 10 = "Max Unflavoured / 1 Box (1 kg)") now matches the current store label (photo 1011_x1; the front photo 1011_x0 says UNFLAVOURED).
+  - Serving 38 g, label "1 scoop (38g)".
+  - n = [147.82, 24, 8.71, 1.90, 1.10, 0.04, 23.44, 1.76, 4.31, 0, 93.37]. Before: [148, 26, 4.2, 2.6, 1.5, 0, 45, 0.8, 2.2, 0, 85].
+  - Ingredients as printed (Whey Protein Concentrate, Sunflower Lecithin, Digizyme blend, Stevia Extract).
+  - Backup: `scratch/wave5/readings_before_max_fix.jsonl`.
+  - Rebuilt: 604 cards, only the 8 known IMAGE DROPPED lines.
+  - Offline label checks (`python scripts/verify_demo_catalog.py`): 948 readings, 0 errors, 66 warnings, none of them on reading 159. Calorie check: 4×24 + 4×8.71 + 9×1.9 = 147.9 against 147.82 printed; density 63 %. This run rewrote `documentation/data-quality/2026-12-14.md` without the live price section.
+- **Backup (read-only)**: `scratch/wave5/live_snapshot.py` (copy of the Wave 4 script, reads `wave5_slugs.json`) → `scratch/wave5/live_before_golive.json`.
+  - Live before the seed: 579 active, 19 inactive.
+  - 17 of the 42 cards already live.
+  - 21 planned variant slugs already live, all on those same 17 cards and all active.
+  - Nutrabox brand not yet in the database.
+- **Seed**:
+  - Dry run: `python scripts/seed.py --dry-run --slugs-file data/waves/wave5_slugs.json`, 42 products, exit 0.
+  - Live run 1 (`scratch/wave5/seed_live.txt`) stopped with `httpx.ReadTimeout` (a network timeout) after 41 of the 42 cards. A read-only snapshot (`scratch/wave5/live_after_timeout.json`) showed only `plantigo-elderly-nutrition-plant-protein` missing.
+  - Live run 2, the same command (the seed is an upsert, so repeating it writes the same rows): "Seeding completed successfully! Total products: 42", exit 0 (`scratch/wave5/seed_live2.txt`).
+- **Live checks**: new read-only `scratch/wave5/live_recheck.py` on `scratch/wave5/live_after_golive.json`.
+  - Live active 604 = catalog 604, inactive 19. Catalog cards not active: none. Active cards not in the catalog: none.
+  - All 42 cards active, with category, is_vegan and image_url equal to the catalog.
+  - Active live variants per card = seed-file variants, for all 42 (for example Beastlife Performance Yeast 12/12, Nutrabox Whey 12/12, Naturaltein Max 6/6).
+  - Stale active variants on the 17 updated cards: **none**. The 4 extra live variant rows are the already-retired Cosmix ones, still inactive.
+  - Retired product slugs (19, from the 2026-12-13 files) active again: none. Retired variant slugs (4) active again: none.
+  - Images: 41 of 42 load. **Beastlife Isorich** returns 404. This is the same old store-image 404 listed in Wave 4 and in Entry 131; this wave did not change it.
+- **Not done**: no image uploads (none needed), no SQL, no commit/push, no tests. Part B not started.
+
+---
+
+### Entry 133: Wave 5 Part B — Split Powder / Gainer Cards Merged Locally; Gate Run; Stopped Before Go-Live (2026-12-14)
+- **Timestamp**: 2026-12-14 23:59 IST
+- **Request**: The owner said "staft it" (23:24 IST, meaning "start it") to start Part B. The coordinator's brief set out:
+  - Scope: merge the powder / mass-gainer lines that are split into per-flavour cards, plus the held Cosmix Fermented Yeast flavours (under a generic card name) and Plantigo Moringa.
+  - Card rules: one surviving card per line; prefer an existing slug; retire old slugs with `kept_instead`. Nutrition of moved readings stays unchanged; any new flavour needs a real label.
+  - Data rules: max 12 variants per card; remove retired slugs from `seedCatalog.json` / `seed_products.json`; no retired slug in the seed file; skip false positives.
+  - Process: run the full gate, count user rows on the merged-away cards, then STOP before any live step.
+- **Baselines** (`protein-etl/scratch/wave5/`): `seedCatalog_beforeB.json` (604), `readings_beforeB.jsonl` (948), `manual_entries_beforeB.jsonl`, `picks_beforeB.txt` (1048), `seed_products_beforeB.json`, `store_snapshot_beforeB.json`, `vegan_audit_beforeB.json`.
+- **Survey**: `scratch/wave5/partb_sources.py` (read-only) maps every powder / gainer card to its readings. Full card list: `scratch/wave5/partb_all_powders.txt`.
+- **Labels read** (brand's own listing photos in `data/demo_catalog/labels/`):
+  - Cosmix Fermented Yeast, 1 kg, picks 1034–1038 (photos `103x_n.jpg`), serving 38 g, per serving:
+    - Strawberry: 141 kcal / 24 g protein.
+    - Unflavoured: 137.65 / 30.5.
+    - Kerala Vanilla: 146.04 / 23.8.
+    - Chikmagalur Mocha: 139.84 / 23.8.
+    - Indonesian Cacao: 141.74 / 23.7.
+    - Cholesterol is not printed (stored as None). The listing photos have no ingredient list, so ingredients are left empty.
+  - Plantigo Plant Protein with Moringa, 1 kg, picks 1043–1048 (back photos `1043_x11`–`x16`). Each back names its flavour in the ingredient box ("Chocolate & others" and so on).
+    - 35 g serving for Cold Coffee 140.86 kcal, Double Chocolate 143.36, Intense Vanilla 141.68, Lush Mango 141.79 and Strawberry Velvet 140.35, all 25.2 g protein.
+    - Unflavoured & Unsweetened: 30 g serving, 121.83 kcal / 24.86 g protein.
+    - Ingredients are as printed.
+- **Scripts**:
+  - `scratch/wave5/partb_apply.py --write` holds the merge table.
+  - `scratch/wave5/partb_fix_variant_names.py` is a follow-up that shortens 21 gainer variant names (see the collision fix below).
+- **Changes** (all local):
+  - `data/demo_catalog/readings.jsonl`, 948 → 951 readings.
+    - Merged readings only get `g`, `name` and the variant display name set; nutrition is untouched.
+    - **Removed 10:** 456, 458, 459 (ON Gold Standard manual duplicates of store readings 145/147/148); 383 (Isopure manual duplicate of 150); 395, 396, 397 (Whole Truth manual duplicates of 230/234/235); 398, 399 (Cosmix 500 g manual cards, replaced by store readings); 366 (Plantigo "Organic Plant Protein", whose page now sells the Moringa product).
+    - **Added 13:** 1034–1038, 1043–1048, and 1049 / 1050. The last two are the Cosmix Plant Protein Pro 500 g pouches, which copy the 1 kg store label readings 185 / 186 (same product and flavour), with store prices 1,282 / MRP 1,602.
+  - `data/demo_catalog/picks.txt`: lines 1049–1050 appended (CRLF).
+  - `data/demo_catalog/store_snapshot.json`:
+    - Plantigo `plant-protein-powered-by-moringa` set to the 2026-12-14 store copy.
+    - Cosmix `no-nonsense-fermented-yeast-protein-peanut-butter-fudge` image set to the store's current image. The old image returned 404; the new one returns 200.
+  - `data/demo_catalog/scratch/vegan_audit.json`: one entry added, `superyou-fermented-yeast-protein` is_vegan false, because its Kesar Badam flavour is not claimed vegan. The other flavours keep their Vegan variant tag.
+  - `seedCatalog.json` and `seed_products.json`: the 53 retired slugs removed (gap A); then rebuilt.
+  - `manual_entries.jsonl` is unchanged. The unused manual entries stay; nothing reads them now.
+- **Merge map** (surviving card ← merged-away cards, variants before → after). Full list: `scratch/wave5/partb_merge_map.json`.
+  - **Existing slug kept**:
+    - ON Gold Standard 100% Whey ← Alphonso Mango + 3 duplicate manual cards: 4 → 5.
+    - ON Serious Mass Gainer ← Vanilla: 1 → 2.
+    - Isopure Low Carb WPI ← Cookies & Cream + duplicate: 1 → 2.
+    - Dymatize ISO100 ← Gourmet Chocolate 5 lb, Birthday Cake: 1 → 3.
+    - Origin Daily Plant ← Mocha: 5 → 6.
+    - Wellbeing Superfood Plant ← French Vanilla: 1 → 2.
+    - Yoga Bar ProClean Plant ← Coffee: 1 → 2.
+    - Proburst Whey Supreme ← Coffee: 1 → 2.
+    - Fast&Up Plant Protein ← Plant Protein Powder (2 variants): 1 → 3.
+    - Fast&Up Yeast Protein ← Yeast Protein Powder (2 variants): 1 → 3.
+    - Cosmix Plant Protein Powder ← Mahabaleshwar Strawberry 500 g: 8 → 9.
+    - Cosmix Plant Protein Pro ← Kerala Vanilla / Malnad Coffee 500 g: 6 → 8.
+    - Whole Truth Pure Whey Isolate ← duplicate: 1 → 1.
+    - Whole Truth 100% Plant Protein ← 2 duplicates: 2 → 2.
+  - **New generic card** (the old cards had flavour-specific names):
+    - `cosmix-no-nonsense-fermented-yeast-protein`: 6 flavours.
+    - `superyou-fermented-yeast-protein`: 6.
+    - `labrada-muscle-mass-gainer`: 3.
+    - `labrada-super-mass-gainer`: 2.
+    - `bigmuscles-nutrition-mass-forge-high-calorie-mass-gainer`: 2.
+    - `bigmuscles-nutrition-smart-gainer`: 3.
+    - `bigmuscles-nutrition-xtreme-muscle-fusion`: 3.
+    - `gnc-india-amp-amplified-mass-xxx`: 2.
+    - `gnc-india-pro-performance-weight-gainer`: 2.
+    - `as-it-is-nutrition-atom-mass-gainer`: 2.
+    - `as-it-is-nutrition-atom-weight-gainer`: 2.
+    - `xlr8-sports-nutrition-whey-protein-powder`: 3 sizes.
+    - `plantigo-plant-protein-with-moringa`: 6, replacing `plantigo-organic-plant-protein`.
+  - No card reaches the 12-variant cap (largest is 9). No variant was dropped.
+- **Outputs**:
+  - Retirement list `data/retirements/2026-12-14-wave5b-merge-retirements.json`: 53 slugs, each with a reason and `kept_instead`.
+  - Seed slugs file `data/waves/wave5b_slugs.json`: 25 slugs (13 new, 12 changed). It contains no retired slug (gap B).
+- **Collision fix**: the read-only snapshot (`scratch/wave5/live_snapshot_b.py` → `live_before_partb.json`) showed that 21 planned variant slugs on the new gainer cards equalled live variant slugs of the old flavour cards.
+  - Example: old card `…-smart-gainer-chocolate-eclair` + `1kg-tub` gives the same slug as new card `…-smart-gainer` + `chocolate-eclair-1kg-tub`.
+  - seed.py upserts variants on slug, so the seed would have moved those rows onto the new cards.
+  - Fix: I dropped "Tub" / "Pouch" from those 21 display names. After the rebuild, 0 planned variant slugs clash with other products.
+- **Live counts (read-only)**:
+  - user_favorites: 0 rows (the table is empty).
+  - user_activity: 4 rows on 2 merged-away cards (ON Gold Standard Double Rich Chocolate: 3; SuperYou Unflavoured: 1).
+  - availability_reports: 0 on the 56 variants of the merged-away cards.
+  - outbound_clicks and test_reports are not present in the live schema.
+  - Stale active live variants on the 12 surviving existing cards: none.
+- **Gate**:
+  - Build: 564 cards (protein-powders 149, mass-gainers 21); only the 8 known IMAGE DROPPED pairs.
+  - `npx tsc --noEmit`: exit 0.
+  - Seed dry run with `wave5b_slugs.json`: 25 products, completed.
+  - `retire_products.py` dry run: the real file stops because the 13 new `kept_instead` cards are not live yet; they are created by the seed, so the order is seed first, then retire. The same list with those `kept_instead` removed (`scratch/wave5/retire_check_prelive.json`) runs clean: "53 live products and 0 variants would be hidden".
+  - Image audit: 5 of 663 URLs fail, the same old 404s. After the snapshot image fix the Cosmix yeast card loads.
+  - Live verify: `scratch/wave5/verify_live_partb.txt`. Result in Entry 134.
+- **Not merged (flagged)**:
+  - Chase Fermented Yeast Protein (7 one-flavour cards; the brief said to exclude it).
+  - Nakpro "Gold Whey Protein Concentrate" Chocolate (reading 362): it points at the Whey Gold page, which now sells Unflavoured only, so it looks stale rather than split.
+  - AS-IT-IS single-flavour cards (Plant Complex Cafe Latte, Pea Caramelized Banana, Isolate Mango Delight): not split, only named by flavour.
+- **Not done**: no seed, no retirement, no SQL, no upload, no commit/push, no tests.
+
+---
+
+### Entry 134: Wave 5 Part B — Live Verify Result; Report Sent, Stopped for Go-Live Approval (2026-12-15)
+- **Timestamp**: 2026-12-15 00:30 IST
+- **Live verify** (`python -u scratch/wave1/verify_live_wrapper.py`): log `protein-etl/scratch/wave5/verify_live_partb.txt`, report `documentation/data-quality/2026-12-15.md` (the run crossed midnight). Exit 0.
+  - Result: 951 readings, **0 errors**, 71 warnings, 430 price changes.
+  - The warnings are the 66 from Wave 5A plus 5 new "no ingredient list" warnings on the new Cosmix Fermented Yeast readings 1034–1038; their listing photos show no ingredient list.
+  - No other warning involves a Part B reading.
+- **Gate summary for Part B**: build 564 cards; tsc 0; seed dry run 25 ok; retirement dry run 53 ok (with the pre-live `kept_instead` caveat in Entry 133); image audit shows only the 5 old 404s; 0 variant-slug clashes; live verify 0 errors.
+- **Stopped**: Part B report sent to the owner, waiting for go-live approval.
+  - Go-live order: read-only backup; `seed.py --slugs-file data/waves/wave5b_slugs.json`; `retire_products.py data/retirements/2026-12-14-wave5b-merge-retirements.json --apply`; live re-checks (expected active count 564).
+- **Not done**: no seed, no retirement, no SQL, no commit/push, no tests.
+
+---
+
+### Entry 135: `--only` Option Added to verify_demo_catalog.py (2026-12-15)
+- **Timestamp**: 2026-12-15 00:45 IST
+- **Request**: The owner: "add an --only option for the future" (after asking why the live verify takes an hour). The coordinator's spec:
+  - comma-separated picks line numbers with ranges;
+  - without `--only`, nothing changes;
+  - bad or unread numbers stop the run with an error;
+  - the report says it is partial;
+  - update the docstring and the agent guide section 6.
+  - Done after the Part B verify finished and the Part B report was sent.
+- **Flow traced**: argument parsing → `load()` → reading filter → `check()` loop → `live_price_issues()` (gets only the filtered readings, so `--live` fetches only those store pages) → spot-check sample (drawn from the filtered rows) → report writing → exit code.
+- **Changes**:
+  - `protein-etl/scripts/verify_demo_catalog.py`:
+    - New `parse_only()`: `"824-1048,1100"` becomes a set of line numbers; any other text raises ValueError.
+    - New `--only` argument. After `load()`, a bad spec, a number beyond picks.txt, or a picks line with no reading prints a clear message to stderr and returns exit code 2. Otherwise `readings` is filtered before the check loop.
+    - The report gets a "**Partial check, not the full catalogue:** only picks lines `--only …` (N readings)" line under the totals, and the console summary ends with "PARTIAL: --only …".
+    - Docstring usage updated: the `--only` example, and exit code 2.
+    - Without `--only`, the code path is unchanged.
+  - `documentation/agent-guide-product-scraping.md` §6: example command plus a note (partial check; run the full check before a release; exit code 2).
+  - `protein-etl/scratch/wave1/verify_live_wrapper.py` (scratch rate-limit wrapper): now passes extra arguments through (`--live` + `sys.argv[1:]`), so `--only` also works with the 1 request/s wrapper.
+- **Runs** (offline, no `--live`; script runs, not tests):
+  - `--only 1034-1038,1043 --sample 3`: 6 readings, 0 errors, 5 warnings, exit 0; the report shows the partial-check line.
+  - `--only 1039,9999`: "not in picks.txt (1050 lines): [9999]", exit 2.
+  - `--only 366` (removed reading): "picks lines with no reading: [366]", exit 2.
+  - `--only abc`: syntax message, exit 2.
+  - The partial run overwrites `documentation/data-quality/<date>.md`. I had copied today's full live report to `protein-etl/scratch/wave5/dq_2026-12-15_full_live.md` and restored it afterwards; the file again shows "Products: 951 · Errors: 0 · Warnings: 71 · Price changes: 430".
+- **Note for the owner**: a partial run on the same day replaces that day's report file; the report does say it is partial.
+- **Not done**: no commit/push, no pytest.
+
+---
+
+### Entry 136: Wave 5 Part B Go-Live — 25 Cards Seeded, 53 Merged-Away Cards Hidden, Live Checks Pass (2026-12-15)
+- **Timestamp**: 2026-12-15 00:15 IST (18:45 UTC, 2026-12-14)
+- **Approval**: owner chose "Go live" on the card "Take Wave 5 Part B live (merge 27 lines, hide 53 old cards)?" (00:06 IST). The coordinator's note set out the steps.
+- **Backup (read-only)**: `scratch/wave5/live_snapshot_b.py` → `protein-etl/scratch/wave5/live_before_golive_b.json`. Live had 604 active and 19 inactive products. 0 planned variant slugs belonged to other products.
+- **Seed**:
+  - Dry run: `python scripts/seed.py --dry-run --slugs-file data/waves/wave5b_slugs.json`, 25 products.
+  - Live run, the same command without `--dry-run` (`scratch/wave5/seed_live_b.txt`): "Seeding completed successfully! Total products: 25", exit 0, no timeout.
+- **Retirement**:
+  - Dry run with the real list `data/retirements/2026-12-14-wave5b-merge-retirements.json` (the new `kept_instead` cards now exist): 53 products, exit 0.
+  - Then `--apply` (`scratch/wave5/retire_apply_b.txt`): "Hidden 53 products". Backup written to `data/retirements/backups/20261214T184219Z-2026-12-14-wave5b-merge-retirements.json`.
+  - Reversible per slug with `update products set is_active = true where slug = '...'`.
+- **Live checks**: `scratch/wave5/live_recheck_b.py` on `scratch/wave5/live_after_golive_b.json`, plus a read-only variant query.
+  - Live 564 active = catalog 564; 72 inactive (19 + 53).
+  - No catalog card is inactive, and no active card is missing from the catalog.
+  - All 25 cards are active with the catalog's category, is_vegan and image_url, and their images load.
+  - Active live variants = seed-file variants on every card. Examples: Cosmix Plant Protein 9/9, Cosmix yeast 6/6, Plantigo Moringa 6/6, SuperYou 6/6.
+  - The 53 merged-away slugs are all inactive, and all 56 of their variants are inactive.
+  - Stale active variants on surviving cards: none, so no variant_slugs retirement is needed.
+  - Previously retired product slugs (72, from the 2026-12-13 and 2026-12-14 files) active again: none. Retired variant slugs (4) active again: none.
+- **Not done**: no image uploads (none needed), no SQL, no commit/push, no tests. The partial-report filename was left as is.
+
+---
+
+### Entry 137: Local Commit of the Catalog Expansion (Waves 1–5), Not Pushed (2026-12-15)
+- **Timestamp**: 2026-12-15 00:25 IST
+- **Approval**: the owner chose "Commit, don't push" on the card "All waves are done. Commit the work to livepricingupdate now?" (00:15 IST). The card said: one local commit on `livepricingupdate`, nothing to GitHub.
+- **This commit** (one local commit on `livepricingupdate`, not pushed) contains:
+  - **Catalog data**: `protein-etl/data/demo_catalog/{picks.txt, readings.jsonl, manual_entries.jsonl, store_snapshot.json}`, `protein-etl/data/seed_products.json`, `protein-web/src/data/seedCatalog.json`, `protein-etl/data/dry_run_exports/cosmix-plant-protein-powder.json` (rewritten by the seed dry runs).
+  - **Retirement and wave records**: `protein-etl/data/retirements/` (the 2026-12-13 / 2026-12-14 lists, the edited 2026-11-03 review file, and `backups/` with the 4 `--apply` backups), and `protein-etl/data/waves/*.json` (the seed slug files).
+  - **Scripts**: `protein-etl/scripts/retire_products.py` (variant_slugs step), `protein-etl/scripts/verify_demo_catalog.py` (`--only`), and the slow-mode wrapper `protein-etl/scratch/wave1/verify_live_wrapper.py` (the audit entries say it was used to run the live verify).
+  - **Documentation**: `documentation/catalog-expansion-plan-2026-12-13.md`, `documentation/agent-guide-product-scraping.md`, `documentation/data-quality/2026-12-14.md` and `2026-12-15.md`, and this audit log.
+- **Left out on purpose**:
+  - `protein-etl/data/wave1_images` … `wave4_images` (69 WebP files, about 4.6 MB): local copies of images already uploaded to Supabase Storage.
+  - `protein-etl/scratch/wave1` … `wave5` working files (about 175 MB), except the wrapper above.
+  - The `protein-etl/scratch/batch*` files and other untracked scratch scripts that were there before this work.
+  - `labels/` (gitignored), `.env`, `__pycache__`.
+- **Secret check**: before committing I searched the staged files for the Supabase URL host, service-key names and JWT-looking strings (`eyJ`); results are in the chat report.
+- **Not done**: no push.

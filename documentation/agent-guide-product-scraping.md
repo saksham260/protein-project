@@ -102,7 +102,10 @@ protein density, red flags and protein tier computed by `protein-etl/src/engine/
 ```bash
 cd protein-etl
 python scripts/verify_demo_catalog.py --live      # --live also compares prices with the stores today
+python scripts/verify_demo_catalog.py --live --only 824-1048,1100   # only these picks lines (faster, for one wave)
 ```
+- `--only` takes picks line numbers (the reading `"i"`), comma-separated, ranges allowed. The report then says it is a
+  **partial check**; still run the full check before a release. Unknown or unread line numbers stop the run (exit code 2).
 - **ERROR** lines must be fixed (exit code 1). Typical causes: per-100 g values used as per-serving, a misread digit, wrong `net`.
 - **WARN** lines need a human look (e.g. protein density unusual for the category, title claim "26g protein" ≠ reading).
 - Price changes → refresh with `python scripts/find_label_photos.py --snapshot-only`, then repeat step 5.

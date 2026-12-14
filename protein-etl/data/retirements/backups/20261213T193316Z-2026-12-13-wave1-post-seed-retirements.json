@@ -1,0 +1,181 @@
+{
+  "list": [
+    {
+      "slug": "eat-better-co-better-seed-mix-spiced-jaggery-nut-free",
+      "reason": "brand merge Eat Better Co -> Eat Better (picks line 451, plan Step 1.1): the product slug changed, same eatbetterco.com product now lives under the new slug; apply only after the Wave 1 seed has created the new slug",
+      "kept_instead": "eat-better-better-seed-mix-spiced-jaggery-nut-free"
+    }
+  ],
+  "rows": {
+    "eat-better-co-better-seed-mix-spiced-jaggery-nut-free": {
+      "product": {
+        "id": "a97b702f-d5d9-45b1-b98f-7f34e700754d",
+        "brand_id": "8ad881ba-a514-42ab-85e4-20373c7a7400",
+        "category_id": "dbfb27d4-18e2-459f-addd-e2a4f492e0ac",
+        "name": "Better Seed Mix Spiced Jaggery (Nut-Free)",
+        "slug": "eat-better-co-better-seed-mix-spiced-jaggery-nut-free",
+        "description": "Crunchy 5-seed roasted mix (pumpkin, watermelon, sunflower, flax, sesame) lightly glazed with spiced jaggery and dry ginger.",
+        "image_url": "https://xggxmlfilnufcacmeiwc.supabase.co/storage/v1/object/public/product-images/eat-better-co-better-seed-mix-spiced-jaggery-nut-free.webp",
+        "is_active": true,
+        "created_at": "2026-11-03T06:17:02.875303+00:00",
+        "updated_at": "2026-12-13T14:45:24.158768+00:00",
+        "is_vegan": true
+      },
+      "variants": [
+        {
+          "id": "b4a86009-fb0a-4d3c-a79e-ba7f57ee535b",
+          "product_id": "a97b702f-d5d9-45b1-b98f-7f34e700754d",
+          "variant_name": "100g Pouch",
+          "slug": "eat-better-co-better-seed-mix-spiced-jaggery-nut-free-100g-pouch",
+          "sku": null,
+          "barcode_ean": null,
+          "mrp_inr": 99.0,
+          "net_weight_g": 100.0,
+          "serving_size_g": 30.0,
+          "servings_per_pack": 3,
+          "serving_size_label": "1 serving (30g)",
+          "calories_kcal": 163.0,
+          "protein_g": 7.2,
+          "total_fat_g": 11.2,
+          "saturated_fat_g": 1.8,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 8.5,
+          "dietary_fiber_g": 3.2,
+          "total_sugars_g": 3.0,
+          "added_sugars_g": 2.5,
+          "sodium_mg": 45.0,
+          "additional_nutrients": {},
+          "ingredient_list": [
+            "Pumpkin Seeds",
+            "Watermelon Seeds",
+            "Sunflower Seeds",
+            "Flax Seeds",
+            "Sesame Seeds",
+            "Jaggery",
+            "Dry Ginger Powder",
+            "Black Pepper"
+          ],
+          "ingredient_deck_raw": [
+            {
+              "name": "Pumpkin Seeds",
+              "position": 1
+            },
+            {
+              "name": "Watermelon Seeds",
+              "position": 2
+            },
+            {
+              "name": "Sunflower Seeds",
+              "position": 3
+            },
+            {
+              "name": "Flax Seeds",
+              "position": 4
+            },
+            {
+              "name": "Sesame Seeds",
+              "position": 5
+            },
+            {
+              "name": "Jaggery",
+              "position": 6
+            },
+            {
+              "name": "Dry Ginger Powder",
+              "position": 7
+            },
+            {
+              "name": "Black Pepper",
+              "position": 8
+            }
+          ],
+          "allergens": [
+            "Sesame"
+          ],
+          "dietary_tags": [
+            "Vegetarian",
+            "Vegan",
+            "Gluten-Free",
+            "Nut-Free",
+            "Jain"
+          ],
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false,
+          "cost_per_g_protein": 4.12,
+          "protein_density_pct": 17.67,
+          "true_net_carbs_g": 5.3,
+          "image_url": "https://xggxmlfilnufcacmeiwc.supabase.co/storage/v1/object/public/product-images/eat-better-co-better-seed-mix-spiced-jaggery-nut-free.webp",
+          "is_active": true,
+          "last_verified_at": "2026-12-13T14:45:25.515052+00:00",
+          "created_at": "2026-11-03T06:17:03.166667+00:00",
+          "updated_at": "2026-12-13T14:45:24.4873+00:00",
+          "non_glycemic_polyols_g": 0.0,
+          "best_price_inr": 89.0,
+          "best_cost_per_g_protein": 3.71,
+          "is_combo": false,
+          "is_available": true
+        }
+      ],
+      "redirect_links": [
+        {
+          "id": "95c21b66-279e-4f6f-a473-64fac524d2c4",
+          "variant_id": "b4a86009-fb0a-4d3c-a79e-ba7f57ee535b",
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=Eat+Better+Co+Better+Seed+Mix+Spiced+Jaggery+%28Nut-Free%29+100g+Pouch",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-11-03T06:17:03.729323+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "55a4f2f2-bc5e-4ee9-ad0b-e90d570c8b72",
+          "variant_id": "b4a86009-fb0a-4d3c-a79e-ba7f57ee535b",
+          "platform": "blinkit",
+          "url": "https://blinkit.com/s/?q=Eat+Better+Co+Better+Seed+Mix+Spiced+Jaggery+%28Nut-Free%29+100g+Pouch",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-11-03T06:17:03.729323+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "05a3a9a0-bc59-4fb9-a08c-84aae0890a06",
+          "variant_id": "b4a86009-fb0a-4d3c-a79e-ba7f57ee535b",
+          "platform": "d2c",
+          "url": "https://eatbetterco.com/products/better-seed-mix-spiced-jaggery-100g",
+          "platform_price_inr": 89.0,
+          "price_last_checked": null,
+          "created_at": "2026-11-03T06:17:03.729323+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "7a4c47d3-9c7f-4333-9531-99a0c643be96",
+          "variant_id": "b4a86009-fb0a-4d3c-a79e-ba7f57ee535b",
+          "platform": "instamart",
+          "url": "https://www.swiggy.com/instamart/search?query=Eat+Better+Co+Better+Seed+Mix+Spiced+Jaggery+%28Nut-Free%29+100g+Pouch",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-11-03T06:17:03.729323+00:00",
+          "external_id": null,
+          "in_stock": null
+        },
+        {
+          "id": "8be39133-605d-4a08-9f83-dd4689d34420",
+          "variant_id": "b4a86009-fb0a-4d3c-a79e-ba7f57ee535b",
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=Eat+Better+Co+Better+Seed+Mix+Spiced+Jaggery+%28Nut-Free%29+100g+Pouch",
+          "platform_price_inr": null,
+          "price_last_checked": null,
+          "created_at": "2026-11-03T06:17:03.729323+00:00",
+          "external_id": null,
+          "in_stock": null
+        }
+      ],
+      "variant_red_flags": []
+    }
+  }
+}

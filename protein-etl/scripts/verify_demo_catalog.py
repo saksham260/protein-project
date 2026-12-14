@@ -12,7 +12,10 @@ Usage (from protein-etl/):
   python scripts/verify_demo_catalog.py              # offline checks + spot-check list of 10
   python scripts/verify_demo_catalog.py --live       # also re-fetch prices from the stores
   python scripts/verify_demo_catalog.py --sample 20  # bigger spot check
-Exit code 1 when any ERROR is found.
+  python scripts/verify_demo_catalog.py --live --only 824-1048,1100   # only these picks lines (reading "i")
+--only checks just the listed readings (all checks, the live fetch and the spot-check sample); the report
+then says it is a partial check. A line number that is not in picks.txt or has no reading stops the run.
+Exit code 1 when any ERROR is found, 2 when --only is invalid.
 """
 
 from __future__ import annotations
@@ -164,13 +167,45 @@ def live_price_issues(picks: list, readings: list, snapshot: dict) -> list[tuple
     return out
 
 
+def parse_only(spec: str) -> set[int]:
+    """'824-1048,1100' -> {824, ..., 1048, 1100}. Raises ValueError on anything else."""
+    out: set[int] = set()
+    for part in spec.split(","):
+        part = part.strip()
+        m = re.fullmatch(r"(\d+)(?:-(\d+))?", part)
+        if not m:
+            raise ValueError(f"'{part}' is not a line number or a range like 824-1048")
+        lo, hi = int(m.group(1)), int(m.group(2) or m.group(1))
+        if lo < 1 or hi < lo:
+            raise ValueError(f"'{part}' is not a valid range")
+        out.update(range(lo, hi + 1))
+    return out
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--live", action="store_true", help="Re-fetch prices from the brand stores")
     parser.add_argument("--sample", type=int, default=10, help="Products in the manual spot check (default 10)")
+    parser.add_argument("--only", help="Check only these picks lines (reading 'i'), e.g. 824-1048,1100")
     args = parser.parse_args()
 
     picks, readings, snapshot = load()
+    if args.only:
+        try:
+            wanted = parse_only(args.only)
+        except ValueError as e:
+            print(f"--only: {e}", file=sys.stderr)
+            return 2
+        known = {r["i"] for r in readings}
+        not_in_picks = sorted(i for i in wanted if i > len(picks))
+        no_reading = sorted(i for i in wanted if i <= len(picks) and i not in known)
+        if not_in_picks or no_reading:
+            if not_in_picks:
+                print(f"--only: not in picks.txt ({len(picks)} lines): {not_in_picks}", file=sys.stderr)
+            if no_reading:
+                print(f"--only: picks lines with no reading: {no_reading}", file=sys.stderr)
+            return 2
+        readings = [r for r in readings if r["i"] in wanted]
     rows = []
     for r in readings:
         pick = picks[r["i"] - 1]
@@ -187,6 +222,10 @@ def main() -> int:
         "",
         f"Products: {len(rows)} · Errors: {errors} · Warnings: {warns}" + (f" · Price changes: {len(prices)}" if prices is not None else ""),
         "",
+    ]
+    if args.only:
+        lines += [f"**Partial check, not the full catalogue:** only picks lines `--only {args.only}` ({len(rows)} readings).", ""]
+    lines += [
         "## Automatic checks",
         "",
         "| # | Brand | Product | Level | Issue |",
@@ -221,7 +260,8 @@ def main() -> int:
     report = REPORT_DIR / f"{date.today().isoformat()}.md"
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print(f"Products: {len(rows)} | errors: {errors} | warnings: {warns}" + (f" | price changes: {len(prices)}" if prices is not None else ""))
+    print(f"Products: {len(rows)} | errors: {errors} | warnings: {warns}" + (f" | price changes: {len(prices)}" if prices is not None else "")
+          + (f" | PARTIAL: --only {args.only}" if args.only else ""))
     for r, pick, issues in rows:
         for level, msg in issues:
             if level == "ERROR":

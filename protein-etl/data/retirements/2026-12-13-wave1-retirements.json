@@ -1,0 +1,80 @@
+[
+  {
+    "slug": "ritebite-max-protein-choco-slim-protein-bar",
+    "reason": "duplicate of max-protein-active-bar-choco-slim (same Max Protein bar under old RiteBite brand name)",
+    "kept_instead": "max-protein-active-bar-choco-slim"
+  },
+  {
+    "slug": "ritebite-max-protein-protein-chips",
+    "reason": "duplicate of max-protein-7-grain-protein-chips-spanish-tomato (same product under old RiteBite brand name)",
+    "kept_instead": "max-protein-7-grain-protein-chips-spanish-tomato"
+  },
+  {
+    "slug": "ritebite-daily-protein-bar-choco-berry",
+    "reason": "duplicate of max-protein-daily-bar-choco-berry (same product under old RiteBite brand name)",
+    "kept_instead": "max-protein-daily-bar-choco-berry"
+  },
+  {
+    "slug": "ritebite-daily-protein-bar-choco-almond",
+    "reason": "duplicate of max-protein-daily-bar-choco-almond (same product under old RiteBite brand name)",
+    "kept_instead": "max-protein-daily-bar-choco-almond"
+  },
+  {
+    "slug": "muscleblaze-fuel-one-whey-protein",
+    "reason": "duplicate of fuel-one-whey-protein (same fuelone.in product, picks line 224 vs 346)",
+    "kept_instead": "fuel-one-whey-protein"
+  },
+  {
+    "slug": "phab-warm-cocoa-protein-bar",
+    "reason": "orphan row on live Supabase only (created 2026-10-04), not in the catalog; duplicate of the Phab 21g bar",
+    "kept_instead": "phab-21g-protein-bar"
+  },
+  {
+    "slug": "yoga-bar-high-protein-oats-crisps",
+    "reason": "product does not exist: not on yogabars.in sitemap/feed (audit log Entry 102); held a stock photo"
+  },
+  {
+    "slug": "the-whole-truth-protein-namkeen-mixture",
+    "reason": "product does not exist: not on thewholetruthfoods.com sitemap/feed (audit log Entry 102); held a stock photo"
+  },
+  {
+    "slug": "the-whole-truth-protein-cookie-dark-chocolate",
+    "reason": "product does not exist: not on thewholetruthfoods.com sitemap/feed (audit log Entry 102)"
+  },
+  {
+    "slug": "the-whole-truth-protein-cookie-cranberry-almond",
+    "reason": "product does not exist: not on thewholetruthfoods.com sitemap/feed (audit log Entry 102)"
+  },
+  {
+    "slug": "epigamia-high-protein-greek-yogurt-drink",
+    "reason": "product does not exist: epigamiastore.com/products/high-protein-smoothie-strawberry returns 404 and Epigamia sells no high-protein yogurt drink; its readings (picks 363 unknown.com, 364) did not match the real Greek Yogurt Smoothie Strawberry 180 ml label, which is now a new card from picks line 568"
+  },
+  {
+    "slug": "amul-high-protein-rose-shake",
+    "reason": "product no longer sold: shop.amul.com's full protein range (25 items, checked 2026-12-13) has no Amul High Protein Rose Shake 200 ml carton of 30; the nearest is the different Kool Protein Milkshake 180 mL. Its reading (picks line 406) is removed (audit log Entry 113)"
+  },
+  {
+    "slug": "amul-high-protein-cafe-latte-shake",
+    "reason": "product no longer sold: shop.amul.com's full protein range (25 items, checked 2026-12-13) has no Amul High Protein Cafe Latte Shake 200 ml carton of 30; the nearest is the different Kool Protein Milkshake 180 mL. Its reading (picks line 407) is removed (audit log Entry 113)"
+  },
+  {
+    "slug": "amul-high-protein-kesar-shake",
+    "reason": "product no longer sold: shop.amul.com's full protein range (25 items, checked 2026-12-13) has no Amul High Protein Kesar Shake 200 ml carton of 30; the nearest is the different Kool Protein Milkshake 180 mL. Its reading (picks line 408) is removed (audit log Entry 113)"
+  },
+  {
+    "slug": "amul-high-protein-chocolate-milkshake",
+    "reason": "product no longer sold: shop.amul.com's full protein range (25 items, checked 2026-12-13) has no Amul High Protein Chocolate Shake 200 ml carton of 30; the nearest is the different Kool Protein Milkshake 180 mL. Its reading (picks line 409) is removed (audit log Entry 113)"
+  },
+  {
+    "slug": "amul-fresh-malai-paneer-block",
+    "reason": "product no longer sold: Amul Fresh Malai Paneer is not on shop.amul.com (checked 2026-12-13). Its reading (picks line 441) is removed (audit log Entry 113)"
+  },
+  {
+    "slug": "the-whole-truth-peanut-butter-protein-bar",
+    "reason": "product no longer sold: thewholetruthfoods.com/products/peanut-butter-protein-bar returns 404 and the site's sitemap lists no such bar (checked 2026-12-13). Its reading (picks line 367) is removed (audit log Entry 113)"
+  },
+  {
+    "slug": "the-whole-truth-dark-chocolate-high-protein-muesli",
+    "reason": "product no longer sold: thewholetruthfoods.com/products/dark-chocolate-protein-muesli returns 404 and the sitemap lists no such muesli (checked 2026-12-13). Its reading (picks line 438) is removed (audit log Entry 113)"
+  }
+]

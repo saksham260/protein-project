@@ -1,0 +1,12 @@
+[
+  {
+    "slug": "cosmix-plant-protein-powder",
+    "reason": "stale variants left live by earlier seeds (seed.py never removes variants): the 750 g (20 servings) pack does not exist on cosmix.in, and the '500g (13 Servings)' variant carries the old wrong price (MRP 1,650) and nutrition that did not match the label; the card's correct variants are indonesian-cacao-1kg and indonesian-cacao-500g (audit log Entries 108-109, 114-115)",
+    "variant_slugs": [
+      "cosmix-plant-protein-powder-indonesian-cacao-750g-20-servings",
+      "cosmix-plant-protein-powder-indonesian-cacao-500g-13-servings",
+      "cosmix-plant-protein-powder-cosmix-plant-protein-powder-indonesian-cacao-750g-20-servings",
+      "cosmix-plant-protein-powder-cosmix-plant-protein-powder-indonesian-cacao-500g-13-servings"
+    ]
+  }
+]
