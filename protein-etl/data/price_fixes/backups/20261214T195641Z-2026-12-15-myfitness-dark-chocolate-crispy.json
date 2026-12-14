@@ -1,0 +1,98 @@
+[
+  {
+    "variant": {
+      "id": "89a9ce3b-3ff3-4d06-ad9e-2af44a4bc032",
+      "product_id": "a9422adc-b39d-4fd8-ae11-a7b18abd63ed",
+      "variant_name": "510g",
+      "slug": "myfitness-high-protein-peanut-butter-crispy-dark-chocolate-510g",
+      "sku": null,
+      "barcode_ean": null,
+      "mrp_inr": 319.0,
+      "net_weight_g": 510.0,
+      "serving_size_g": 32.0,
+      "servings_per_pack": 16,
+      "serving_size_label": "32 g (approx. 2 tbsp)",
+      "calories_kcal": 194.0,
+      "protein_g": 10.2,
+      "total_fat_g": 13.8,
+      "saturated_fat_g": 2.6,
+      "trans_fat_g": 0.0,
+      "cholesterol_mg": 2.0,
+      "total_carbs_g": 7.0,
+      "dietary_fiber_g": 2.4,
+      "total_sugars_g": 3.2,
+      "added_sugars_g": 1.6,
+      "sodium_mg": 60.0,
+      "additional_nutrients": {},
+      "ingredient_list": [
+        "Roasted Peanuts (78%)",
+        "Whey Protein Concentrate",
+        "Cocoa Mass",
+        "Extruded Rice Crispies",
+        "Brown Sugar",
+        "Salt"
+      ],
+      "ingredient_deck_raw": [
+        {
+          "name": "Roasted Peanuts (78%)",
+          "position": 1
+        },
+        {
+          "name": "Whey Protein Concentrate",
+          "position": 2
+        },
+        {
+          "name": "Cocoa Mass",
+          "position": 3
+        },
+        {
+          "name": "Extruded Rice Crispies",
+          "position": 4
+        },
+        {
+          "name": "Brown Sugar",
+          "position": 5
+        },
+        {
+          "name": "Salt",
+          "position": 6
+        }
+      ],
+      "allergens": [
+        "Peanuts",
+        "Milk"
+      ],
+      "dietary_tags": [
+        "Vegetarian",
+        "Gluten-Free"
+      ],
+      "primary_protein_source": "Peanuts",
+      "protein_tier": "Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+      "has_added_free_form_aminos": false,
+      "cost_per_g_protein": 3.38,
+      "protein_density_pct": 21.03,
+      "true_net_carbs_g": 4.6,
+      "image_url": "https://cdn.shopify.com/s/files/1/0440/7921/8842/files/chocolate-crispy-1773491327_9be99785-30ab-4b4b-accb-dd909c2b27c0.webp?v=1773500155",
+      "is_active": true,
+      "last_verified_at": "2026-10-26T15:33:55.811951+00:00",
+      "created_at": "2026-10-26T15:33:56.57126+00:00",
+      "updated_at": "2026-10-27T11:07:35.718226+00:00",
+      "non_glycemic_polyols_g": 0.0,
+      "best_price_inr": 549.0,
+      "best_cost_per_g_protein": 3.38,
+      "is_combo": false,
+      "is_available": true
+    },
+    "d2c_link": {
+      "id": "561a4603-2518-4d77-bd1d-14622e829cde",
+      "variant_id": "89a9ce3b-3ff3-4d06-ad9e-2af44a4bc032",
+      "platform": "d2c",
+      "url": "https://myfitness.in/products/high-protein-peanut-butter-crispy",
+      "platform_price_inr": 549.0,
+      "price_last_checked": null,
+      "created_at": "2026-10-26T15:33:57.440952+00:00",
+      "external_id": null,
+      "in_stock": null
+    }
+  }
+]

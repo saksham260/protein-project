@@ -3944,3 +3944,33 @@ This document serves as the complete, chronological audit history of all tasks, 
 - **Commit**: one commit on `livepricingupdate` containing exactly the 22 paths changed in Entries 138-151 (checked with `git status --porcelain`; nothing else was modified): `.gitignore`, this log, `manual_entries.jsonl`, `seed_products.json`, `d2c.py`, `test_d2c.py`, `route.ts`, `RedirectButtons.tsx`, `seedCatalog.json`, `useLocationPrices.ts`, `apifyPrices.ts`, `priceMatcher.ts`, `redirect.ts`, `product.ts`, `setup_all.sql`, the `price_fixes` backup, `livePriceRules(.test).ts`, `liveRateLimit(.test).ts`, `priceMatcher.test.ts`, and migration 018. The commit hash is shown by `git log`; this entry is part of that commit.
 - **Push**: `git push origin livepricingupdate`. No pull request; `main` unchanged (Q8: PR only when the owner says).
 - **Open**: MyFitness price question (Entry 150); Naturaltein name/SKU mismatch (separate).
+- **Result (added after the commit, so this note is not in it)**: the first `git commit -F -` attempt failed because PowerShell split the here-string at its quotes; nothing was committed or pushed by it. Retried with the message in a file: commit `0148cee` ("fix(pricing): keep good live prices, retry store outages, rate-limit lookups"), 22 files, 1,915 insertions, 341 deletions. Pushed `45975ee..0148cee` to `origin/livepricingupdate`; `git ls-remote` confirms `0148cee31ed953d950ce294b46ffd0df71f57390`. Working tree clean apart from this log note.
+
+---
+
+### Entry 153: MyFitness Crispy Dark Chocolate 510g Fixed (2026-12-15)
+- **Timestamp**: 2026-12-15 01:27 IST (19:56 UTC)
+- **Approval**: the owner replied "whatever you think is better" to the choice between treating it as Chocolate Crispy or leaving it for a re-check.
+- **Check before deciding** (read-only, both brand product pages, script `scratchpad/phase5_myf_pages.mjs`):
+  - Brand Chocolate Crispy (`/products/myfitness-chocolate-peanut-butter-crispy`): 26.3g peanut protein per 100g, about 200.7 kcal per serving, "roasted peanuts, rich chocolate paste and rice crisps" (no whey).
+  - Brand Dark Chocolate Crispy (`/products/myfitness-peanut-butter-dark-chocolate-29-protein-crispy-rich-chocolate-peanut-butter-spread`): 29g peanut protein per 100g plus added whey protein concentrate, about 197 kcal per serving, "roasted peanuts, dark chocolate paste, rice crisps and whey protein concentrate".
+  - Ours: whey protein concentrate in the ingredients, 194 kcal and 10.2g protein per 32g (about 32g/100g including whey). That matches Dark Chocolate Crispy, so the name and nutrition are right; only the price, MRP, link (and image) had come from the plain Chocolate Crispy listing.
+- **Decision**: keep the product as Dark Chocolate Crispy and apply the Dark Chocolate store data (the original proposal). No rename.
+- **Live DB** (script `scratchpad/phase5_myfitness.py`, dry run then `--apply`, using the ETL's `write_price()`, `recompute_best_prices()`, `calculate_protein_per_pack()`, `calculate_cost_per_g_protein()`):
+  - Backup: `protein-etl/data/price_fixes/backups/20261214T195641Z-2026-12-15-myfitness-dark-chocolate-crispy.json`.
+  - `product_variants` `myfitness-high-protein-peanut-butter-crispy-dark-chocolate-510g`: `mrp_inr` 319 -> 399, `cost_per_g_protein` 3.38 -> 2.45 (MRP / 162.6g protein per pack; the old 3.38 had been computed from the wrong ₹549).
+  - D2C `redirect_links`: price ₹549 -> ₹319, `in_stock` null -> true, URL -> the Dark Chocolate Crispy page, `price_last_checked` 2026-12-14T19:56:41Z; one `price_history` row.
+  - Recomputed `best_price_inr` 549 -> 319, `best_cost_per_g_protein` -> 1.96.
+  - Revalidate call returned False again (not retried); pages refresh within 1 hour (ISR).
+- **Seed files** (script `scratchpad/phase5_myf_seed.mjs`, writes only after every match succeeded):
+  - `seed_products.json` and `seedCatalog.json`: MRP 319 -> 399, D2C URL -> new page, D2C price 275 -> 319, `cost_per_g_protein` 1.96 -> 2.45, `best_price_inr` 275 -> 319, `best_cost_per_g_protein` 1.69 -> 1.96.
+  - `manual_entries.jsonl` (handle `myfitness-high-protein-peanut-butter-crispy-chocolate`): URL -> new page; 510g price 275 -> 319, MRP/compare-at 319 -> 399. Its second entry (1.25kg ₹499/₹669) is the plain Chocolate Crispy's big pack and was left as is; it is not in the catalogue (we list only 510g).
+- **Not changed**: the product image is still the plain Chocolate Crispy jar (`chocolate-crispy-...webp`); swapping it is image work for the expansion leftovers (Q11).
+- **Not done**: these changes are not committed or pushed yet.
+
+---
+
+### Entry 154: Committed and Pushed the MyFitness Fix (2026-12-15)
+- **Timestamp**: 2026-12-15 01:29 IST (19:59 UTC)
+- **Approval**: the owner replied "yes pls" to "Should I commit them and push to `livepricingupdate`?"
+- **Commit**: one commit with the MyFitness seed edits (`seed_products.json`, `seedCatalog.json`, `manual_entries.jsonl`), the MyFitness backup JSON, and this log (Entry 152's result note, Entries 153-154). Pushed with `git push origin livepricingupdate`. No pull request; `main` unchanged. The hash is in `git log`.

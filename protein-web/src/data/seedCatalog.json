@@ -63146,7 +63146,7 @@
         "slug": "510g",
         "sku": null,
         "barcode_ean": null,
-        "mrp_inr": 319.0,
+        "mrp_inr": 399.0,
         "net_weight_g": 510.0,
         "serving_size_g": 32.0,
         "servings_per_pack": 16,
@@ -63212,8 +63212,8 @@
         "redirect_links": [
           {
             "platform": "d2c",
-            "url": "https://myfitness.in/products/high-protein-peanut-butter-crispy",
-            "platform_price_inr": 275.0,
+            "url": "https://myfitness.in/products/myfitness-peanut-butter-dark-chocolate-29-protein-crispy-rich-chocolate-peanut-butter-spread",
+            "platform_price_inr": 319.0,
             "price_checked_at": null
           },
           {
@@ -63242,9 +63242,9 @@
           }
         ],
         "computed_metrics": {
-          "cost_per_g_protein": 1.96,
-          "best_price_inr": 275.0,
-          "best_cost_per_g_protein": 1.69,
+          "cost_per_g_protein": 2.45,
+          "best_price_inr": 319.0,
+          "best_cost_per_g_protein": 1.96,
           "protein_density_pct": 21.03,
           "true_net_carbs_g": 4.6
         },
