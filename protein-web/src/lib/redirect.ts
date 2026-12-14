@@ -259,9 +259,10 @@ export function resolveVariantStorePrices(
       : null;
 
   const resolvedSellingPrice = lowestPrice ?? sellingPrice(variant);
+  // null when a multi-serve pack has no serving size (main's 2026-12-02 rule): no trustworthy ₹/g then.
   const packProtein = proteinInPack(variant);
   const resolvedCostPerGram =
-    lowestPrice !== null && packProtein > 0
+    lowestPrice !== null && packProtein !== null && packProtein > 0
       ? lowestPrice / packProtein
       : effectiveCostPerGram(variant);
 

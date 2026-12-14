@@ -7,7 +7,7 @@ import Image from "next/image";
 import { ProductWithVariants } from "@/types/product";
 import { AwardCategory } from "@/lib/topPicksConfig";
 import { getProducts } from "@/lib/catalogClient";
-import { CATEGORIES } from "@/lib/constants";
+import { CATEGORIES, PROTEIN_TIERS } from "@/lib/constants";
 import { useCategory } from "@/context/CategoryContext";
 import { ProductCard } from "@/components/product/ProductCard";
 import { AwardProductCard } from "@/components/product/AwardProductCard";
@@ -388,8 +388,10 @@ export const HomeClient: React.FC<HomeClientProps> = ({
                     4-Tier Protein Source Guide
                   </h3>
                   <p className="text-xs sm:text-sm font-sans text-[var(--text-secondary)] leading-relaxed">
-                    From Tier 1 isolates to Tier 3 plant blends and Tier 4 collagen or added-amino
-                    products, based on the protein source named on the label.{" "}
+                    {Object.entries(PROTEIN_TIERS)
+                      .map(([tierKey, tier]) => `${tierKey}: ${tier.summary}`)
+                      .join("; ")}
+                    . Based on the protein source named on the label.{" "}
                     <Link
                       href="/how-we-rate"
                       className="font-semibold text-[var(--accent-primary)] hover:underline"

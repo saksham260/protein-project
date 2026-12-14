@@ -1997,6 +1997,26 @@ This document serves as the complete, chronological audit history of all tasks, 
 
 ---
 
+### Entry 77a: Front-end audit fixes: homepage hero, card, tiers, serving-size fallback (2026-12-02)
+- **Request**: Take a fresh pull of `main`, apply the three highest-priority fixes from a pasted front-end audit, push back to `main`.
+- **Setup**: `C:\Users\parth\OneDrive\Desktop\protein-tool` was not a git repo (no `.git`, no remote). `C:\Users\parth\OneDrive\Desktop\protein-project` is an older clone with an uncommitted edit to this log, so it was left alone. Fresh clone of `main` (e816433) made at `C:\Users\parth\OneDrive\Desktop\protein-project-main`; all work is there.
+- **Findings that did not need a code change** (source differs from the audit's live-site observations):
+  - Footer is already after `<main>` in `src/app/layout.tsx`. No change made.
+  - Header: desktop tabs (`hidden md:flex`) and mobile tabs (`md:hidden`) are both in the markup but one is always `display:none`, so assistive tech and crawlers only see one. Not rewritten.
+- **Actions Taken**:
+  1. **Hero** (`src/app/HomeClient.tsx`): removed the WebGL `VolumetricText` "Protein" and the `RotatingText` morph (the source of the duplicated "ProteinProtein / ProductsProducts" text). Replaced with an `<h1>` "Stop overpaying for protein.", a one-line explainer and four format links (Powders, Bars, RTD Drinks, Spreads) to `/category/<slug>`. Shown on the "all" view only. `VolumetricText.tsx` and `RotatingText.tsx` are now unused but not deleted.
+  2. **Card** (`src/components/product/ProductCard.tsx`): "Add to Cart" is now "Shortlist" (aria/title updated; remove shows "Remove"). Added the serving size under protein ("per 32g"), and "· N% density" next to ₹/g. All figures still come from the one chosen variant. Thumbnails use `cardImageLoader` (new in `src/lib/imageLoader.ts`), which caps CDN width at 600 instead of up to 3840.
+  3. **Cart wording** (`CartButton.tsx`, `CartDrawer.tsx`, `ProductDetail.tsx`): visible text and aria labels changed from "Cart" to "Shortlist". Component, context and file names unchanged. Behaviour unchanged (still a local list that links out to stores).
+  4. **Tiers**: `PROTEIN_TIERS` in `src/lib/constants.ts` is now the single definition, with a new `summary` field. Dropped the ">90%" claim. Footer, filter panel, home "What We Check" blurb and `/how-we-rate` now read from it. Tier 2 includes casein, milk and egg, Tier 3 includes peanut, matching the stored `protein_tier` values.
+  5. **Serving-size fallback**: `proteinInPack()` (`src/lib/metrics.ts`) now returns `null` when `serving_size_g` is missing and `servings_per_pack` is not 1. `effectiveCostPerGram()` returns `null` in that case, so such variants drop out of ₹/g ranking instead of showing e.g. ₹83/g. `proteinCost.ts` handles the null. ETL `calculate_protein_per_pack()` (`protein-etl/src/engine/metrics.py`) got an optional `servings_per_pack` and the same rule; `pricing/poller.py` passes it.
+  6. **Tests edited, not run** (per rules): `protein-etl/tests/test_metrics.py` (two old expectations changed, one added), `protein-web/src/lib/features.test.ts` (two cases added).
+- **Not done / left for the user**: contrast tokens, reused category images, `--font-inter` naming, filter slider overlap, infinite scroll, calculator wording, peanut-butter ranking, `From/MRP` microcopy beyond the card.
+- **Verification limits**: Node.js is not installed on this machine, so no type-check, lint, build or test run was possible. Python tests not run.
+- **Git & Safety Status**: Committed as 90f2afc and pushed directly to `main` on the user's instruction (no PR, nothing built or tested first).
+- **Note (added when merging `main` into `livepricingupdate`, 2026-12-15)**: this entry was written on `main` as "Entry 77" in another clone, while this branch already had its own Entry 77 (2026-11-24). It is kept here as Entry 77a, in date order. See Entry 156.
+
+---
+
 ### Entry 78: Session Behavioral Rules Verification & Antigravity Instructions Sync (2026-12-04)
 - **Timestamp**: 2026-12-04 18:08 IST
 - **Request**: Confirm understanding of the four core session rules (end-to-end flow tracing, root documentation audit history log after every action item, strict scope adherence with no unapproved commits/pushes/tests, and cautious escalation by stopping and spending tokens to investigate deeply rather than acting proactively when hidden complexity or blockers arise) and ensure they are recorded in the instructions markdown file Antigravity uses.
@@ -3974,3 +3994,44 @@ This document serves as the complete, chronological audit history of all tasks, 
 - **Timestamp**: 2026-12-15 01:29 IST (19:59 UTC)
 - **Approval**: the owner replied "yes pls" to "Should I commit them and push to `livepricingupdate`?"
 - **Commit**: one commit with the MyFitness seed edits (`seed_products.json`, `seedCatalog.json`, `manual_entries.jsonl`), the MyFitness backup JSON, and this log (Entry 152's result note, Entries 153-154). Pushed with `git push origin livepricingupdate`. No pull request; `main` unchanged. The hash is in `git log`.
+- **Result**: commit `39afea8`, pushed `0148cee..39afea8`; `git ls-remote` confirms. Working tree clean afterwards.
+
+---
+
+### Entry 155: Investigation of the 9 Merge Conflicts with `main` (Read-Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 01:35 IST (20:05 UTC)
+- **Trigger**: the owner reported 9 conflicts when merging `livepricingupdate` into `main` (relayed by the coordinator). Asked to investigate only and wait before resolving.
+- **Local state**: no merge in progress here (`.git/MERGE_HEAD` absent, tree clean), so the owner merged elsewhere (GitHub or another clone). Nothing was aborted or changed.
+- **Commands** (read-only): `git fetch origin main` (updated `origin/main` e816433 -> 84bd6b0), `git merge-tree --write-tree --name-only HEAD origin/main` (simulated merge in the object store; no working-tree or branch change), `git show` of the conflicted blobs.
+- **Cause**: the branch started from `main` at e816433 (2026-11-22). `main` then got one code commit, 90f2afc (2026-12-02, main's audit "Entry 77", pushed from another clone): new homepage hero, "Cart" renamed to "Shortlist", serving size and protein density on cards, `cardImageLoader`, tiers unified in `PROTEIN_TIERS.summary` (">90%" claim dropped), serving-size fallback in `metrics.ts`/`metrics.py`. Plus 84bd6b0 (log only). The branch's redesign commit aa20fd2 rewrote the same UI files with CSS-variable theming (light/dark), so the same lines differ on both sides.
+- **The 9 conflicted files** (simulation matches the owner's count):
+  1. `documentation/session-audit-log.md`: both sides added a different "Entry 77" after Entry 76 (branch: 2026-11-24 pull of main; main: 2026-12-02 front-end fixes). Proposed: keep the branch log and insert main's entry and its push note as "Entry 77a" in date order.
+  2. `CartButton.tsx`: aria label "compare cart" (branch) vs "shortlist" (main). Naming decision.
+  3. `CartDrawer.tsx`: 6 hunks; branch theme classes vs main's old dark hex colours with "Shortlist" wording. Proposed: branch markup and classes, wording per the naming decision.
+  4. `ProductDetail.tsx`: 3 hunks; "Add to Compare Cart"/"In Compare Cart" vs "Add to Shortlist"/"Remove from Shortlist" with an X icon. Naming decision; keep branch layout.
+  5. `FilterPanel.tsx`: hard-coded tier lines including ">90% pure" (branch) vs `{config.summary}` (main). Proposed: main's `config.summary` with the branch's theme classes.
+  6. `Footer.tsx`: hard-coded tier list with ">90%" (branch) vs list generated from `PROTEIN_TIERS` (main). Proposed: main's generated list with branch classes.
+  7. `how-we-rate/page.tsx`: two versions of the tier intro paragraph. Proposed: main's wording (no purity claim, matches the unified tiers).
+  8. `ProductCard.tsx`: 5 hunks. Branch rebuilt the card (live store prices via `resolveVariantStorePrices`, ₹/g badge top-right, `object-contain` image); main added serving size ("per 32g"), protein density, `cardImageLoader`, and the Shortlist button. Proposed: branch card, plus main's serving-size and density lines and `cardImageLoader`; button wording per the naming decision. Largest manual merge.
+  9. `HomeClient.tsx`: 4 hunks. Branch hero "Discover Protein [rotating word]" using `RotatingText` with quick-filter chips; main removed `RotatingText` (it produced duplicated "ProductsProducts" text for screen readers and crawlers) and added "Stop overpaying for protein." with format tabs; the "What We Check" tier blurb also conflicts (proposed: main's `PROTEIN_TIERS` text with branch classes). Hero is a design decision.
+- **Merged cleanly but to re-check after resolution**: `constants.ts`, `metrics.ts`, `proteinCost.ts`, `imageLoader.ts`, `features.test.ts`, `metrics.py`, `poller.py`, `test_metrics.py`. Main's `effectiveCostPerGram()` can now return null; the branch's card and `redirect.ts` use it, so a type-check and the related tests are needed after the merge.
+- **Decisions needed from the owner**: (A) hero: branch rotating hero or main's "Stop overpaying for protein." + format tabs; (B) wording: "Compare Cart" or "Shortlist".
+- **Proposed method (not started)**: merge `origin/main` into `livepricingupdate` locally, resolve as above, run the type-check, lint and related tests, commit the merge and push the branch, so the PR to `main` then merges with no conflicts. Nothing done yet.
+
+---
+
+### Entry 156: Merged `main` into `livepricingupdate` and Resolved the 9 Conflicts (2026-12-15)
+- **Timestamp**: 2026-12-15 01:38 IST (20:08 UTC)
+- **Approval**: the owner answered the two choices ("A. This branch's", "B. compare cart") after "Once you answer, I'll merge main into this branch, resolve the conflicts, run the type-check and related tests, and push."
+- **Steps**: the uncommitted log (Entries 154 result note and 155) was copied to the scratchpad and stashed (`git stash push -- documentation/session-audit-log.md`), then `git merge --no-ff --no-commit origin/main` (main at 84bd6b0). 9 conflicts, as predicted in Entry 155.
+- **Resolutions**:
+  - `CartButton.tsx`, `CartDrawer.tsx`, `ProductDetail.tsx`: branch version kept whole (`git checkout --ours`): redesign classes and "Compare Cart" wording (choice B). Main's only changes there were the Shortlist wording and old dark-theme colours.
+  - `HomeClient.tsx`: branch hero kept ("Discover Protein" + `RotatingText` + quick-filter chips; choice A); main's `FORMAT_TABS` and "Stop overpaying for protein." hero dropped. The "4-Tier Protein Source Guide" card keeps the branch styling with main's text generated from `PROTEIN_TIERS` (`PROTEIN_TIERS` import came from main). Known trade-off: main had removed `RotatingText` because it repeated words for screen readers and crawlers; that comes back with choice A.
+  - `Footer.tsx`, `FilterPanel.tsx`: branch classes with main's `PROTEIN_TIERS` / `config.summary` text (no ">90%" claim).
+  - `how-we-rate/page.tsx`: main's paragraph; main's auto-merged tier list kept but its hard-coded `text-[#F5F2EB]` (near-white, invisible on the light theme) changed to `text-[var(--text-primary)]`.
+  - `ProductCard.tsx`: branch card kept (live store prices, ₹/g badge, stat strip, "Compare Cart" button, `handleCartClick`). Added from main: `loader={cardImageLoader}` (kept `object-contain`), the serving line under protein ("per 32g", hidden when the headline is already a whole bar/bottle/pack), and "N% protein density" under the name.
+  - `session-audit-log.md`: rebuilt from the pre-merge copy, with main's "Entry 77" (2026-12-02) and its push note inserted as "Entry 77a" between Entries 77 and 78, plus a note explaining the renumbering.
+- **Follow-on fix from main's auto-merged change**: main's `proteinInPack()` now returns `number | null`; `src/lib/redirect.ts` (`resolveVariantStorePrices`) compared it with `> 0`, which failed the type-check. Now checks `packProtein !== null && packProtein > 0`, falling back to `effectiveCostPerGram()` (which also returns null in that case, as main intended).
+- **Auto-merged from main without edits**: `constants.ts` (`PROTEIN_TIERS.summary`), `metrics.ts`, `proteinCost.ts`, `imageLoader.ts` (`cardImageLoader`), `features.test.ts`, `protein-etl/src/engine/metrics.py`, `pricing/poller.py`, `tests/test_metrics.py`.
+- **Checks** (standing OK): `npx tsc --noEmit` exit 0 (after the redirect.ts fix); eslint on the 14 merged/changed web files exit 0; vitest `features`, `imageLoader`, `metrics`, `redirect`, `livePriceRules`, `priceMatcher`: 6 files, 85 tests passed; pytest `test_metrics.py`, `test_d2c.py`, `test_pricing.py`: 87 passed. No build, no full suite.
+- **Commit/push**: merge commit on `livepricingupdate`, pushed to `origin`. A PR to `main` should now merge without conflicts. No PR opened.

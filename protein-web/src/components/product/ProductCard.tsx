@@ -15,6 +15,7 @@ import {
 import { headlineNutrition, priceLabel } from "@/lib/metrics";
 import { resolveVariantStorePrices } from "@/lib/redirect";
 import { useLocationPrices } from "@/hooks/useLocationPrices";
+import { cardImageLoader } from "@/lib/imageLoader";
 
 export interface ProductCardProps {
   product: Product & {
@@ -79,6 +80,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     product.is_vegan || variant?.dietary_tags?.some((t) => t.toLowerCase() === "vegan")
   );
 
+  // Protein per serving only means something next to the serving it is measured on.
+  // Single bars, bottles and packs already show the whole pack's protein, so they need no serving line.
+  const isWholePackHeadline = /pack$/i.test(headline.subtext);
+  const servingDisplay =
+    !variant || isWholePackHeadline
+      ? null
+      : variant.serving_size_g
+        ? `per ${Number(variant.serving_size_g.toFixed(1))}g`
+        : variant.serving_size_label
+          ? `per ${variant.serving_size_label}`
+          : null;
+  const densityDisplay =
+    variant?.protein_density_pct != null ? `${Math.round(variant.protein_density_pct)}%` : null;
+
   const handleCartClick = () => {
     if (isAdded) {
       removeItem(product.id, variant?.id);
@@ -111,6 +126,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               src={imageUrl}
               alt=""
               fill
+              loader={cardImageLoader}
               className="object-contain transition-transform duration-300 md:group-hover:scale-105"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               fallback={noImage}
@@ -168,6 +184,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {packInfo}
           </span>
         )}
+        {densityDisplay && (
+          <span
+            title="Share of calories that come from protein"
+            className="text-[10px] font-sans text-[var(--text-muted)] truncate"
+          >
+            <span className="font-mono tabular-nums">{densityDisplay}</span> protein density
+          </span>
+        )}
         {cheapestStoreName && (
           <span
             suppressHydrationWarning
@@ -201,6 +225,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <span className="block font-mono tabular-nums text-xs sm:text-sm font-bold text-[var(--accent-primary)] truncate">
             {headline.proteinText}
           </span>
+          {servingDisplay && (
+            <span className="block font-mono tabular-nums text-[9px] text-[var(--text-muted)] leading-none truncate">
+              {servingDisplay}
+            </span>
+          )}
         </div>
 
         <div className="px-1 min-w-0">

@@ -30,7 +30,7 @@ export interface CostResult {
 function costOf(product: ProductWithVariants, variant: ProductVariant, gramsPerDay: number): CostResult | null {
   const costPerGram = effectiveCostPerGram(variant);
   const packProtein = proteinInPack(variant);
-  if (costPerGram === null || packProtein <= 0) return null;
+  if (costPerGram === null || packProtein === null || packProtein <= 0) return null;
   const perDay = costPerGram * gramsPerDay;
   return {
     product,

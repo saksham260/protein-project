@@ -42,6 +42,7 @@ def calculate_protein_per_pack(
     protein_g: float,
     net_weight_g: Optional[float] = None,
     serving_size_g: Optional[float] = None,
+    servings_per_pack: Optional[int] = None,
 ) -> Optional[float]:
     """Total grams of protein in the whole pack.
 
@@ -49,9 +50,13 @@ def calculate_protein_per_pack(
         protein_g: Grams of protein per labelled serving.
         net_weight_g: Net pack weight in grams. Omit for single-serve items.
         serving_size_g: Labelled serving size in grams. Omit for single-serve items.
+        servings_per_pack: Servings in the pack. A missing serving size is only treated as "the whole
+            pack is one serving" when this is 1 (or the pack weight is also missing).
 
     Returns:
-        Unrounded protein per pack, or None if protein_g is missing or negative.
+        Unrounded protein per pack, or None if protein_g is missing or negative, or if the pack is
+        bigger than one serving but its serving size is unknown (the pack total can't be worked out,
+        and treating one serving's protein as the pack total would wildly overstate ₹/g).
     """
     if protein_g is None:
         return None
@@ -61,15 +66,16 @@ def calculate_protein_per_pack(
         return None
     if p_val < 0:
         return None
-    if not net_weight_g or not serving_size_g:
-        return p_val
     try:
-        nw = float(net_weight_g)
-        ss = float(serving_size_g)
+        nw = float(net_weight_g) if net_weight_g else 0.0
+        ss = float(serving_size_g) if serving_size_g else 0.0
     except (ValueError, TypeError):
+        return None
+    if nw <= 0:
+        # No pack weight: only a single-serve item can be meant.
         return p_val
-    if nw <= 0 or ss <= 0:
-        return p_val
+    if ss <= 0:
+        return p_val if servings_per_pack == 1 else None
     return p_val * nw / ss
 
 

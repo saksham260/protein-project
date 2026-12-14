@@ -10,7 +10,7 @@ import {
   MAX_COMPARE,
   parseCompareKeys,
 } from "./compare";
-import { costPerTestedGram, priceLabel, proteinInPack } from "./metrics";
+import { costPerTestedGram, effectiveCostPerGram, priceLabel, proteinInPack } from "./metrics";
 import { icmrReferenceGrams, rankByDailyCost } from "./proteinCost";
 
 function variant(overrides: Partial<ProductVariant> = {}): ProductVariant {
@@ -158,6 +158,17 @@ describe("proteinCost", () => {
 describe("pack-level metrics", () => {
   it("scales per-serving protein up to the whole pack", () => {
     expect(proteinInPack(variant())).toBe(750);
+  });
+
+  it("does not treat a whole tub as one serving when the serving size is missing", () => {
+    const noServing = variant({ serving_size_g: 0, servings_per_pack: 25, cost_per_g_protein: 83.33 });
+    expect(proteinInPack(noServing)).toBeNull();
+    expect(effectiveCostPerGram(noServing)).toBeNull();
+  });
+
+  it("still treats a single-serve item with no serving size as one serving", () => {
+    const single = variant({ serving_size_g: 0, servings_per_pack: 1, net_weight_g: 330, protein_g: 20 });
+    expect(proteinInPack(single)).toBe(20);
   });
 
   it("never calls a store price the MRP", () => {
