@@ -57902,7 +57902,7 @@
           {
             "platform": "d2c",
             "url": "https://www.oziva.in/products/oziva-organic-plant-protein-for-everyday-fitness-lactose-free-cholesterol-free-soy-free-sugar-free",
-            "platform_price_inr": 1299.0,
+            "platform_price_inr": 1329.0,
             "price_checked_at": null
           },
           {
@@ -57932,8 +57932,8 @@
         ],
         "computed_metrics": {
           "cost_per_g_protein": 3.32,
-          "best_price_inr": 1299.0,
-          "best_cost_per_g_protein": 3.25,
+          "best_price_inr": 1329.0,
+          "best_cost_per_g_protein": 3.32,
           "protein_density_pct": 81.36,
           "true_net_carbs_g": 1.5
         },
@@ -63085,7 +63085,7 @@
         "redirect_links": [
           {
             "platform": "d2c",
-            "url": "https://pintola.in/products/high-protein-peanut-butter-dark-chocolate",
+            "url": "https://pintola.in/products/high-protein-dark-chocolate-peanut-butter",
             "platform_price_inr": 349.0,
             "price_checked_at": null
           },

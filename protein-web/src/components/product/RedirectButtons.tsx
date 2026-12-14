@@ -58,6 +58,15 @@ function renderAvailabilityStatus(
     );
   }
 
+  if (offer.notSoldHere) {
+    return (
+      <span className="text-[var(--text-secondary)]">
+        Not sold at{" "}
+        <span className="font-mono tabular-nums font-medium">{pincode || "this pincode"}</span>
+      </span>
+    );
+  }
+
   if (offer.price !== null) {
     return (
       <span className="inline-flex flex-wrap items-center gap-2">

@@ -57,3 +57,21 @@ protein-etl/data/dry_run_exports/
 protein-etl/data/drafts/
 supabase/.temp/
 
+# Catalogue expansion working files (2026-12 batches and waves): kept on disk, not in git.
+# Files already tracked in protein-etl/scratch/ stay tracked; only these local ones are ignored.
+protein-etl/data/wave*_images/
+protein-etl/scratch/batch[1-6]_*
+protein-etl/scratch/wave[1-5]/
+protein-etl/scratch/check_duplicates_and_matches.py
+protein-etl/scratch/check_missing_d2c_urls.py
+protein-etl/scratch/fetch_batch*.py
+protein-etl/scratch/find_batch*.py
+protein-etl/scratch/find_real_batch1_replacements.py
+protein-etl/scratch/inspect_batch*.py
+protein-etl/scratch/inspect_gainer_variant_images.py
+protein-etl/scratch/list_all_epigamia_humpy_dairy.py
+protein-etl/scratch/list_batch5_6_details.py
+protein-etl/scratch/missing_images_report.json
+protein-etl/scratch/plan_batch2_mappings.py
+protein-etl/scratch/search_batch1_shopify.py
+

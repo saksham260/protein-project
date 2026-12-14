@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- setup_all.sql: The Complete Protein Discovery Engine Database Setup
--- Combines migrations 001 through 007 in exact dependency order.
+-- Combines migrations 001 through 018 in exact dependency order.
 --
 -- Instructions for Supabase SQL Editor:
 -- 1. Open your Supabase Dashboard -> SQL Editor -> New query.
@@ -1019,3 +1019,168 @@ CREATE POLICY "Allow service_role full access on test_reports"
 
 GRANT SELECT ON public.test_reports TO anon, authenticated;
 GRANT ALL ON public.test_reports TO service_role;
+
+
+-- ==============================================================================
+-- SECTION 16: 016_data_incident_repair.sql (Nullable price check times + data repair)
+-- ==============================================================================
+-- ==============================================================================
+-- 016_data_incident_repair.sql: repair data written by the batch/wave upload scripts
+-- (2026-11-02 / 2026-11-03). See documentation/data-quality/2026-11-09-data-incident.md.
+--
+--   1. Fake "price checked" times. The upload scripts stamped every link "checked now" at
+--      upload time, even links with no price. They wrote the same timestamp to the
+--      variant's last_verified_at, which the price pollers never touch, so an exact match
+--      identifies an upload stamp. Those are cleared (unknown age). The next poller run
+--      sets real times on the prices it can confirm.
+--   2. Hand-labelled "Tier 1" on products whose protein source is not an isolate or
+--      hydrolysate (milk, paneer, cheese, concentrates, blends).
+--
+-- Run the two PREVIEW queries first and check the counts. Safe to run more than once.
+-- Applied to production on 2026-11-22 (2,801 stamped check times, 2,220 without a price;
+-- 7 Humpy Farms dairy variants moved from Tier 1 to Tier 2).
+-- Restoring the deleted products is NOT done here: see the incident note.
+-- ==============================================================================
+
+-- PREVIEW 1: upload-stamped check times (expect ~2,800, most of them with no price)
+-- SELECT COUNT(*) AS stamped, COUNT(*) FILTER (WHERE rl.platform_price_inr IS NULL) AS stamped_without_price
+-- FROM redirect_links rl JOIN product_variants pv ON pv.id = rl.variant_id
+-- WHERE rl.price_last_checked IS NOT NULL
+--   AND (rl.platform_price_inr IS NULL OR rl.price_last_checked = pv.last_verified_at);
+
+-- PREVIEW 2: Tier 1 labels the protein source does not support
+-- SELECT pv.slug, pv.primary_protein_source, pv.protein_tier
+-- FROM product_variants pv
+-- WHERE pv.protein_tier LIKE 'Tier 1%'
+--   AND COALESCE(pv.primary_protein_source, '') !~* '(isolate|hydroly)';
+
+BEGIN;
+
+-- 0. 001_schema.sql defined price_last_checked as NOT NULL DEFAULT NOW(): every insert without
+--    a check time was stamped "checked now", and a missing check time could not be stored.
+--    Allow NULL (unknown age) and drop the default; only the price pollers set it.
+ALTER TABLE redirect_links ALTER COLUMN price_last_checked DROP NOT NULL;
+ALTER TABLE redirect_links ALTER COLUMN price_last_checked DROP DEFAULT;
+
+-- 1. A check time on a link with no price means nothing.
+UPDATE redirect_links
+SET price_last_checked = NULL
+WHERE platform_price_inr IS NULL
+  AND price_last_checked IS NOT NULL;
+
+-- 1b. Priced links stamped by an upload rather than a poller.
+UPDATE redirect_links rl
+SET price_last_checked = NULL
+FROM product_variants pv
+WHERE pv.id = rl.variant_id
+  AND rl.price_last_checked IS NOT NULL
+  AND rl.price_last_checked = pv.last_verified_at;
+
+-- 2. Tier 1 without an isolate/hydrolysate source: plant blends fall to Tier 3
+--    (weakest link), everything else (milk, paneer, cheese, curd, concentrates, casein) to Tier 2.
+UPDATE product_variants
+SET protein_tier = CASE
+        WHEN primary_protein_source ~* '(soy|soya|pea|rice|plant|peanut)'
+            THEN 'Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)'
+        ELSE 'Tier 2 – Concentrate/Casein/Milk/Egg'
+    END
+WHERE protein_tier LIKE 'Tier 1%'
+  AND COALESCE(primary_protein_source, '') !~* '(isolate|hydroly)';
+
+COMMIT;
+
+
+-- ==============================================================================
+-- SECTION 17: 017_location_prices.sql (Pincode-level store prices)
+-- ==============================================================================
+-- ==============================================================================
+-- 017_location_prices.sql: Hyperlocal quick-commerce prices keyed by 6-digit pincode
+--   * location_prices stores live dark-store prices + stock for Blinkit, Zepto & Instamart
+--     scoped to the viewer's exact 6-digit pincode.
+--   * refresh_locked_until prevents concurrent page opens from firing duplicate paid API calls
+--     for the same (variant_id, platform, pincode).
+-- Safe to run more than once; compatible with supabase/apply_migration.sh.
+-- ==============================================================================
+
+-- PREVIEW 1: check whether location_prices already exists
+-- SELECT to_regclass('public.location_prices') AS existing_location_prices_table;
+
+CREATE TABLE IF NOT EXISTS location_prices (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    variant_id UUID NOT NULL REFERENCES product_variants(id) ON DELETE CASCADE,
+    platform TEXT NOT NULL CHECK (platform IN ('blinkit', 'zepto', 'instamart')),
+    pincode TEXT NOT NULL CHECK (pincode ~ '^[1-9][0-9]{5}$'),
+    price_inr NUMERIC(10, 2) CHECK (price_inr IS NULL OR price_inr > 0),
+    mrp_inr NUMERIC(10, 2) CHECK (mrp_inr IS NULL OR mrp_inr > 0),
+    in_stock BOOLEAN,
+    delivery_eta TEXT,
+    deep_link_url TEXT,
+    external_id TEXT,
+    source TEXT NOT NULL DEFAULT 'apify',
+    price_last_checked TIMESTAMPTZ,
+    refresh_locked_until TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_location_prices_variant_platform_pincode UNIQUE (variant_id, platform, pincode)
+);
+
+CREATE INDEX IF NOT EXISTS idx_location_prices_pincode_variant
+    ON location_prices (pincode, variant_id);
+
+CREATE INDEX IF NOT EXISTS idx_location_prices_variant_pincode
+    ON location_prices (variant_id, pincode);
+
+DROP TRIGGER IF EXISTS update_location_prices_updated_at ON location_prices;
+CREATE TRIGGER update_location_prices_updated_at
+BEFORE UPDATE ON location_prices
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at_column();
+
+ALTER TABLE location_prices ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read on location_prices" ON location_prices;
+CREATE POLICY "Allow public read on location_prices"
+    ON location_prices FOR SELECT
+    USING (true);
+
+DROP POLICY IF EXISTS "Allow service_role full access on location_prices" ON location_prices;
+CREATE POLICY "Allow service_role full access on location_prices"
+    ON location_prices FOR ALL
+    TO service_role
+    USING (true)
+    WITH CHECK (true);
+
+GRANT SELECT ON location_prices TO anon, authenticated;
+GRANT ALL ON location_prices TO service_role;
+
+
+-- ==============================================================================
+-- SECTION 18: 018_location_prices_match_status.sql (Store lookup outcome per pincode)
+-- ==============================================================================
+-- ==============================================================================
+-- 018_location_prices_match_status.sql: Remember what a live price lookup found
+--   * match_status says how the last lookup for (variant, store, pincode) ended:
+--       'matched'  : the store listed this exact variant (price_inr / in_stock were updated)
+--       'not_sold' : the store answered, but none of its listings is this variant
+--       'error'    : the store did not answer (provider outage); nothing else was changed
+--     NULL means the row was written before this migration.
+--   * last_matched_at is when the store last listed this exact variant.
+--   A miss or an error no longer erases the last known price; /api/prices/live uses
+--   match_status + updated_at to decide when to retry.
+-- Adds two nullable columns only: no existing data is changed.
+-- Safe to run more than once; compatible with supabase/apply_migration.sh.
+-- ==============================================================================
+
+-- PREVIEW 1: check whether the columns already exist
+-- SELECT column_name FROM information_schema.columns
+--  WHERE table_name = 'location_prices' AND column_name IN ('match_status', 'last_matched_at');
+
+ALTER TABLE location_prices
+    ADD COLUMN IF NOT EXISTS match_status TEXT,
+    ADD COLUMN IF NOT EXISTS last_matched_at TIMESTAMPTZ;
+
+ALTER TABLE location_prices
+    DROP CONSTRAINT IF EXISTS location_prices_match_status_check;
+ALTER TABLE location_prices
+    ADD CONSTRAINT location_prices_match_status_check
+    CHECK (match_status IS NULL OR match_status IN ('matched', 'not_sold', 'error'));

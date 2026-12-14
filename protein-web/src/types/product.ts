@@ -65,9 +65,15 @@ export interface LocationPrice {
   source?: string;
   price_last_checked: string | null;
   refresh_locked_until?: string | null;
+  /** How the last live lookup ended (migration 018); null for rows written before it. */
+  match_status?: LocationMatchStatus | null;
+  /** When the store last listed this exact variant (migration 018). */
+  last_matched_at?: string | null;
   created_at?: string;
   updated_at?: string;
 }
+
+export type LocationMatchStatus = "matched" | "not_sold" | "error";
 
 export interface AvailabilitySummary {
   variant_id: string;

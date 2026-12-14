@@ -158,6 +158,18 @@ def test_poll_saves_store_variant_id_after_confident_match():
     assert again.ids_saved == 0
 
 
+def test_poll_skips_links_of_retired_variants_and_products():
+    for retired in (
+        {"sku": "SKU-1", "variant_name": "Chocolate 1kg", "is_active": False},
+        {"sku": "SKU-1", "variant_name": "Chocolate 1kg", "is_active": True, "products": {"is_active": False}},
+    ):
+        db = make_db(price=1000.0)
+        db.rows["redirect_links"][0]["product_variants"] = retired
+        summary = poll_d2c_prices(db, FakeFeed({"brand.in": [sv(price=1100.0)]}))
+        assert summary.stores == 0
+        assert db.rows["redirect_links"][0]["platform_price_inr"] == 1000.0
+
+
 def test_poll_dry_run_counts_ids_but_saves_nothing():
     db = make_db(price=1000.0)
     summary = poll_d2c_prices(db, FakeFeed({"brand.in": [sv(price=1000.0, variant_id="4455")]}), dry_run=True)

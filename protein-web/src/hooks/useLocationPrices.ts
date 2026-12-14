@@ -14,6 +14,7 @@ const EMPTY_AMAZON_MAP: VariantAmazonLinkMap = {};
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SESSION_CHECK_COOLDOWN_MS = 15 * 60 * 1000; // 15 min client-side dedup per (variant, pincode)
 const CLIENT_LIVE_FETCH_TIMEOUT_MS = 60_000;
+const TIMEOUT_REREAD_DELAY_MS = 30_000; // after a timed-out live check, re-read saved prices once
 
 // Shared module-level caches so 400+ ProductCards share ONE Supabase query and live updates broadcast everywhere.
 const cacheByPincode = new Map<string, VariantLocationPriceMap>();
@@ -58,9 +59,9 @@ async function fetchForPincode(pincode: string, force: boolean = false): Promise
     try {
       const { data, error } = await createClient()
         .from("location_prices")
-        .select(
-          "id, variant_id, platform, pincode, price_inr, mrp_inr, in_stock, delivery_eta, deep_link_url, external_id, source, price_last_checked"
-        )
+        // `*` so match_status / last_matched_at (migration 018) come through once applied,
+        // without breaking the query while that migration is still pending.
+        .select("*")
         .eq("pincode", pincode);
 
       if (error || !data) {
@@ -198,7 +199,13 @@ function triggerLivePriceBatch(
         upsertAmazonLinksInCache(payload.amazonLinks);
       }
     } catch {
-      // Silent fallback: cached prices remain displayed and user can retry on next view
+      // The browser gave up waiting, but the server keeps going and saves what it finds.
+      // Re-read this pincode's saved prices a little later so they still appear without a reload.
+      if (pincode) {
+        setTimeout(() => {
+          void refreshLocationPrices(pincode);
+        }, TIMEOUT_REREAD_DELAY_MS);
+      }
     } finally {
       clearTimeout(timer);
       for (const id of pendingIds) {

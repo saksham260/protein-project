@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   LocationPrice,
   QuickCommercePlatform,
@@ -18,17 +19,34 @@ import {
   isApifyConfigured,
   PlatformLookupSpec,
 } from "@/lib/apifyPrices";
+import {
+  buildLocationWrite,
+  isMissingMigration018Column,
+  LOCATION_PRICE_TTL_MS,
+  locationSkipReason,
+  withoutMigration018Columns,
+} from "@/lib/livePriceRules";
+import { isSearchRedirectUrl } from "@/lib/redirect";
+import { clientIpFromHeaders, LiveLookupRateLimiter } from "@/lib/liveRateLimit";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const QUICK_PLATFORMS: QuickCommercePlatform[] = ["blinkit", "zepto", "instamart"];
 
 const MAX_VARIANTS_PER_REQUEST = 4;
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
-const AMAZON_KEYWORD_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 hours when no ASIN is mapped yet
+const AMAZON_KEYWORD_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // no ASIN saved yet: keyword search at most weekly
+const AMAZON_MISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // Amazon listed nothing matching: try again next week
+
+// Per-visitor limits on lookups that spend Apify credit (one instance for the whole process).
+const rateLimiter = new LiveLookupRateLimiter();
 const LOCK_DURATION_MS = 2 * 60 * 1000; // 2 minutes
 
 // In-process lock set guarding concurrent hits within the same Node worker
 const inflightLocks = new Set<string>();
+// Amazon lookups that found no matching listing, per variant (kept in memory: a miss must not
+// overwrite the stored Amazon price or its price_last_checked, which feeds Google offer markup).
+const amazonMissUntil = new Map<string, number>();
+// Set once a write fails because migration 018 is not applied yet; later writes skip its columns.
+let migration018Missing = false;
 
 interface LivePriceRequestBody {
   variantIds?: unknown;
@@ -47,15 +65,18 @@ interface DbVariantRow {
   servings_per_pack: number;
   protein_g: number;
   is_combo?: boolean | null;
+  is_active?: boolean | null;
   product?:
     | {
         name?: string;
         slug?: string;
+        is_active?: boolean | null;
         brand?: { name?: string } | Array<{ name?: string }>;
       }
     | Array<{
         name?: string;
         slug?: string;
+        is_active?: boolean | null;
         brand?: { name?: string } | Array<{ name?: string }>;
       }>;
   redirect_links?: RedirectLink[];
@@ -66,12 +87,6 @@ function isTimestampFresh(iso: string | null | undefined, ttlMs: number, nowMs: 
   const ts = new Date(iso).getTime();
   if (Number.isNaN(ts)) return false;
   return nowMs - ts < ttlMs;
-}
-
-function isLocked(lockedUntilIso: string | null | undefined, nowMs: number): boolean {
-  if (!lockedUntilIso) return false;
-  const ts = new Date(lockedUntilIso).getTime();
-  return !Number.isNaN(ts) && ts > nowMs;
 }
 
 function unpackProductInfo(row: DbVariantRow): {
@@ -93,10 +108,53 @@ function unpackProductInfo(row: DbVariantRow): {
 }
 
 /**
+ * Upsert or update a location_prices row. If migration 018 is not applied yet, the write is
+ * retried without its columns (match_status, last_matched_at) so live prices keep working.
+ */
+async function writeLocationRow(
+  db: SupabaseClient,
+  row: Record<string, unknown>,
+  mode: "upsert" | "update",
+  key: { variantId: string; platform: QuickCommercePlatform; pincode: string }
+): Promise<LocationPrice | null> {
+  const run = async (payload: Record<string, unknown>) => {
+    if (mode === "upsert") {
+      return db
+        .from("location_prices")
+        .upsert(payload, { onConflict: "variant_id,platform,pincode" })
+        .select("*");
+    }
+    return db
+      .from("location_prices")
+      .update(payload)
+      .eq("variant_id", key.variantId)
+      .eq("platform", key.platform)
+      .eq("pincode", key.pincode)
+      .select("*");
+  };
+
+  let payload = migration018Missing ? withoutMigration018Columns(row) : row;
+  let { data, error } = await run(payload);
+  if (error && !migration018Missing && isMissingMigration018Column(error)) {
+    migration018Missing = true;
+    console.warn("[live-prices]", JSON.stringify({ note: "migration 018 not applied; writing without match_status" }));
+    payload = withoutMigration018Columns(row);
+    ({ data, error } = await run(payload));
+  }
+  if (error) {
+    console.warn("[live-prices]", JSON.stringify({ locationWriteError: error.message, ...key }));
+    return null;
+  }
+  return data && data[0] ? (data[0] as LocationPrice) : null;
+}
+
+/**
  * POST /api/prices/live
- * Refreshes stale (>6h) quick-commerce dark-store prices & delivery ETAs for the viewer's
- * exact 6-digit pincode (Blinkit, Zepto, Instamart) and nationwide Amazon India prices via
- * Apify's free-tier `quickcommerceapi~quickcommerce-prices` actor, persisting results in Supabase.
+ * Refreshes stale quick-commerce dark-store prices & delivery ETAs for the viewer's exact
+ * 6-digit pincode (Blinkit, Zepto, Instamart) and nationwide Amazon India prices via Apify's
+ * `quickcommerceapi~quickcommerce-prices` actor, persisting results in Supabase.
+ * A lookup that finds no matching listing, or a store that doesn't answer, never erases the
+ * last known price: it only records the outcome (match_status) and waits before retrying.
  */
 export async function POST(request: NextRequest) {
   let body: LivePriceRequestBody;
@@ -153,7 +211,7 @@ export async function POST(request: NextRequest) {
     .select(
       `
       *,
-      product:products(name, slug, brand:brands(name)),
+      product:products(name, slug, is_active, brand:brands(name)),
       redirect_links(*)
     `
     )
@@ -168,13 +226,24 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const variants = variantData as unknown as DbVariantRow[];
+  // Retired products and variants (is_active = false) are never looked up: their prices are not
+  // shown anywhere. retire_products.py can retire a whole product or single variants.
+  const variants = (variantData as unknown as DbVariantRow[]).filter((v) => {
+    const prod = Array.isArray(v.product) ? v.product[0] : v.product;
+    return v.is_active !== false && prod?.is_active !== false;
+  });
+
+  const ip = clientIpFromHeaders(request.headers);
+  let rateLimited = false;
 
   // 2. Check existing location_prices for (variantIds, pincode)
   // IMPORTANT: If migration 017 hasn't been applied yet (`locError` present), skip
   // quick-commerce Apify calls so free monthly credits are never spent without persistent caching.
   let existingLocationRows: LocationPrice[] = [];
   let canPersistLocationPrices = false;
+  // Store product IDs already matched for these variants at ANY pincode (Blinkit, Zepto and
+  // Instamart IDs are the same everywhere): an item lookup skips fuzzy search matching.
+  const knownExternalIds = new Map<string, string>();
 
   if (pincode) {
     const { data: locData, error: locError } = await db
@@ -186,286 +255,302 @@ export async function POST(request: NextRequest) {
     if (!locError) {
       canPersistLocationPrices = true;
       existingLocationRows = (locData ?? []) as LocationPrice[];
+
+      const { data: idRows } = await db
+        .from("location_prices")
+        .select("variant_id, platform, external_id")
+        .in("variant_id", variantIds)
+        .not("external_id", "is", null);
+      for (const r of (idRows ?? []) as Array<Pick<LocationPrice, "variant_id" | "platform" | "external_id">>) {
+        if (r.external_id) knownExternalIds.set(`${r.variant_id}:${r.platform}`, r.external_id);
+      }
     }
   }
 
-  const coords =
-    pincode && canPersistLocationPrices
-      ? await resolvePincodeToCoords(pincode, { lat: latHint, lon: lonHint })
-      : null;
+  // A visitor may look up a few different pincodes a day; saved prices are still returned.
+  const pincodeAllowed =
+    Boolean(pincode) && canPersistLocationPrices && rateLimiter.allowPincode(ip, pincode, nowMs);
+  if (pincode && canPersistLocationPrices && !pincodeAllowed) {
+    rateLimited = true;
+    console.warn("[live-prices]", JSON.stringify({ rateLimited: "pincodes_per_day", pincode }));
+  }
+
+  const coords = pincodeAllowed
+    ? await resolvePincodeToCoords(pincode, { lat: latHint, lon: lonHint })
+    : null;
 
   const returnedLocationPrices: LocationPrice[] = [...existingLocationRows];
   const returnedAmazonLinks: RedirectLink[] = [];
   const touchedSlugs = new Set<string>();
   let anyRefreshed = false;
 
-  for (const variant of variants) {
-    const { productName, productSlug, brandName } = unpackProductInfo(variant);
-    const target: VariantMatchTarget = {
-      variantId: variant.id,
-      brandName,
-      productName,
-      variantName: variant.variant_name,
-      netWeightG: Number(variant.net_weight_g) || 0,
-      servingsPerPack: Number(variant.servings_per_pack) || 1,
-      mrpInr: Number(variant.mrp_inr) || 0,
-      isCombo: Boolean(variant.is_combo),
-    };
+  const upsertReturned = (saved: LocationPrice) => {
+    const idx = returnedLocationPrices.findIndex(
+      (r) => r.variant_id === saved.variant_id && r.platform === saved.platform
+    );
+    if (idx >= 0) returnedLocationPrices[idx] = saved;
+    else returnedLocationPrices.push(saved);
+  };
 
-    const baseLinks = variant.redirect_links ?? [];
-    const specsToFetch: PlatformLookupSpec[] = [];
-    const lockedMemKeys: string[] = [];
-    const qcPlatformsRefreshing: QuickCommercePlatform[] = [];
-    let refreshingAmazonLink: RedirectLink | null = null;
+  // 3. Every variant is looked up at the same time (one Apify run each); a compare page with
+  // four products no longer waits for four runs one after another.
+  await Promise.all(
+    variants.map(async (variant) => {
+      const { productName, productSlug, brandName } = unpackProductInfo(variant);
+      const target: VariantMatchTarget = {
+        variantId: variant.id,
+        brandName,
+        productName,
+        variantName: variant.variant_name,
+        netWeightG: Number(variant.net_weight_g) || 0,
+        servingsPerPack: Number(variant.servings_per_pack) || 1,
+        mrpInr: Number(variant.mrp_inr) || 0,
+        isCombo: Boolean(variant.is_combo),
+      };
 
-    // A. Collect stale, unlocked quick-commerce platforms for this variant + pincode
-    if (pincode && canPersistLocationPrices && coords) {
-      for (const platform of QUICK_PLATFORMS) {
-        const existingLoc = existingLocationRows.find(
-          (r) => r.variant_id === variant.id && r.platform === platform
-        );
-        if (existingLoc && isTimestampFresh(existingLoc.price_last_checked, CACHE_TTL_MS, nowMs)) {
-          continue;
-        }
-        if (existingLoc && isLocked(existingLoc.refresh_locked_until, nowMs)) {
-          continue;
-        }
+      const baseLinks = variant.redirect_links ?? [];
+      const specsToFetch: PlatformLookupSpec[] = [];
+      const lockedMemKeys: string[] = [];
+      const qcPlatformsRefreshing: QuickCommercePlatform[] = [];
+      let refreshingAmazonLink: RedirectLink | null = null;
 
-        const memLockKey = `qc:${variant.id}:${platform}:${pincode}`;
-        if (inflightLocks.has(memLockKey)) continue;
-
-        inflightLocks.add(memLockKey);
-        lockedMemKeys.push(memLockKey);
-        qcPlatformsRefreshing.push(platform);
-
-        const basePlatformLink = baseLinks.find((l) => l.platform === platform);
-        const directRef =
-          existingLoc?.external_id ||
-          existingLoc?.deep_link_url ||
-          (isDirectQuickCommerceUrl(platform, basePlatformLink?.url)
-            ? basePlatformLink!.url
-            : null);
-
-        specsToFetch.push({ platform, directRef });
-      }
-    }
-
-    // B. Check nationwide Amazon link for this variant
-    const amazonLink = baseLinks.find((l) => l.platform === "amazon");
-    if (amazonLink) {
-      const existingAsin = amazonLink.external_id || extractAsinFromUrl(amazonLink.url);
-      const ttl = existingAsin ? CACHE_TTL_MS : AMAZON_KEYWORD_COOLDOWN_MS;
-      const isFresh = isTimestampFresh(amazonLink.price_last_checked, ttl, nowMs);
-      const amzLockKey = `amz:${variant.id}`;
-
-      if (isFresh) {
-        returnedAmazonLinks.push(amazonLink);
-      } else if (!inflightLocks.has(amzLockKey)) {
-        inflightLocks.add(amzLockKey);
-        lockedMemKeys.push(amzLockKey);
-        refreshingAmazonLink = amazonLink;
-        specsToFetch.push({
-          platform: "amazon",
-          directRef: existingAsin || null,
-        });
-      }
-    }
-
-    if (specsToFetch.length === 0) continue;
-
-    try {
-      // Acquire DB refresh locks on quick-commerce rows before calling Apify
-      if (qcPlatformsRefreshing.length > 0 && pincode) {
-        await Promise.allSettled(
-          qcPlatformsRefreshing.map((platform) => {
-            const existingLoc = existingLocationRows.find(
-              (r) => r.variant_id === variant.id && r.platform === platform
-            );
-            return db.from("location_prices").upsert(
-              {
-                variant_id: variant.id,
-                platform,
-                pincode,
-                price_inr: existingLoc?.price_inr ?? null,
-                mrp_inr: existingLoc?.mrp_inr ?? null,
-                in_stock: existingLoc?.in_stock ?? null,
-                delivery_eta: existingLoc?.delivery_eta ?? null,
-                deep_link_url: existingLoc?.deep_link_url ?? null,
-                external_id: existingLoc?.external_id ?? null,
-                source: existingLoc?.source ?? "apify",
-                price_last_checked: existingLoc?.price_last_checked ?? null,
-                refresh_locked_until: lockUntilIso,
-              },
-              { onConflict: "variant_id,platform,pincode" }
-            );
-          })
-        );
-      }
-
-      // Single batched Apify execution covering all stale platforms for this variant
-      const offersByPlatform = await fetchApifyOffersForVariant(target, specsToFetch, {
-        pincode: pincode || undefined,
-        coords,
-      });
-
-      // Persist quick-commerce results
-      for (const platform of qcPlatformsRefreshing) {
-        const existingLoc = existingLocationRows.find(
-          (r) => r.variant_id === variant.id && r.platform === platform
-        );
-        const offer = offersByPlatform[platform] ?? null;
-
-        if (!offer) {
-          await db
-            .from("location_prices")
-            .update({ refresh_locked_until: null })
-            .eq("variant_id", variant.id)
-            .eq("platform", platform)
-            .eq("pincode", pincode);
-          continue;
-        }
-
-        const nextPrice =
-          offer.priceInr !== null
-            ? offer.priceInr
-            : offer.inStock === false
-            ? existingLoc?.price_inr ?? null
-            : null;
-
-        const nextEta =
-          offer.inStock === false
-            ? null
-            : offer.deliveryEta ?? (offer.matched ? existingLoc?.delivery_eta ?? null : null);
-
-        const upsertPayload = {
-          variant_id: variant.id,
-          platform,
-          pincode,
-          price_inr: nextPrice,
-          mrp_inr: offer.mrpInr ?? existingLoc?.mrp_inr ?? null,
-          in_stock: offer.inStock,
-          delivery_eta: nextEta,
-          deep_link_url: offer.productUrl ?? existingLoc?.deep_link_url ?? null,
-          external_id: offer.externalId ?? existingLoc?.external_id ?? null,
-          source: "apify",
-          price_last_checked: nowIso,
-          refresh_locked_until: null,
-        };
-
-        const { data: savedRows } = await db
-          .from("location_prices")
-          .upsert(upsertPayload, { onConflict: "variant_id,platform,pincode" })
-          .select("*");
-
-        if (savedRows && savedRows[0]) {
-          const saved = savedRows[0] as LocationPrice;
-          const idx = returnedLocationPrices.findIndex(
+      // A. Collect quick-commerce platforms due for a lookup for this variant + pincode
+      if (pincode && canPersistLocationPrices && coords) {
+        for (const platform of QUICK_PLATFORMS) {
+          const existingLoc = existingLocationRows.find(
             (r) => r.variant_id === variant.id && r.platform === platform
           );
-          if (idx >= 0) returnedLocationPrices[idx] = saved;
-          else returnedLocationPrices.push(saved);
-          anyRefreshed = true;
-        }
+          if (locationSkipReason(existingLoc, nowMs) !== null) continue;
 
-        if (
-          nextPrice !== null &&
-          (existingLoc?.price_inr !== nextPrice || existingLoc?.in_stock !== offer.inStock)
-        ) {
-          await db.from("price_history").insert({
-            variant_id: variant.id,
-            platform,
-            price_inr: nextPrice,
-            in_stock: offer.inStock,
-            source: "apify",
-            recorded_at: nowIso,
+          const memLockKey = `qc:${variant.id}:${platform}:${pincode}`;
+          if (inflightLocks.has(memLockKey)) continue;
+
+          inflightLocks.add(memLockKey);
+          lockedMemKeys.push(memLockKey);
+          qcPlatformsRefreshing.push(platform);
+
+          const basePlatformLink = baseLinks.find((l) => l.platform === platform);
+          const directRef =
+            existingLoc?.external_id ||
+            knownExternalIds.get(`${variant.id}:${platform}`) ||
+            existingLoc?.deep_link_url ||
+            (isDirectQuickCommerceUrl(platform, basePlatformLink?.url)
+              ? basePlatformLink!.url
+              : null);
+
+          specsToFetch.push({ platform, directRef });
+        }
+      }
+
+      // B. Check nationwide Amazon link for this variant
+      const amazonLink = baseLinks.find((l) => l.platform === "amazon");
+      if (amazonLink) {
+        const existingAsin = amazonLink.external_id || extractAsinFromUrl(amazonLink.url);
+        const ttl = existingAsin ? LOCATION_PRICE_TTL_MS : AMAZON_KEYWORD_COOLDOWN_MS;
+        const isFresh = isTimestampFresh(amazonLink.price_last_checked, ttl, nowMs);
+        const missCoolingDown = (amazonMissUntil.get(variant.id) ?? 0) > nowMs;
+        const amzLockKey = `amz:${variant.id}`;
+
+        if (isFresh || missCoolingDown) {
+          returnedAmazonLinks.push(amazonLink);
+        } else if (!inflightLocks.has(amzLockKey)) {
+          inflightLocks.add(amzLockKey);
+          lockedMemKeys.push(amzLockKey);
+          refreshingAmazonLink = amazonLink;
+          specsToFetch.push({
+            platform: "amazon",
+            directRef: existingAsin || null,
           });
         }
       }
 
-      // Persist nationwide Amazon result
-      if (refreshingAmazonLink) {
-        const offer = offersByPlatform.amazon ?? null;
-        if (offer) {
-          const previousPrice =
-            refreshingAmazonLink.platform_price_inr != null
-              ? Number(refreshingAmazonLink.platform_price_inr)
-              : null;
-          const plausibleJump =
-            offer.priceInr === null ||
-            !previousPrice ||
-            previousPrice <= 0 ||
-            Math.abs(offer.priceInr - previousPrice) / previousPrice <= 0.5;
+      if (specsToFetch.length === 0) return;
 
-          if (plausibleJump) {
-            const nextPrice =
-              offer.priceInr !== null
-                ? offer.priceInr
-                : offer.inStock === false
-                ? previousPrice
-                : null;
+      try {
+        // Only lookups that will spend Apify credit count against the visitor's hourly allowance.
+        if (!rateLimiter.tryConsumeVariant(ip, nowMs)) {
+          rateLimited = true;
+          console.warn("[live-prices]", JSON.stringify({ rateLimited: "variants_per_hour", variantId: variant.id }));
+          return;
+        }
 
-            const updateFields: Record<string, unknown> = {
-              platform_price_inr: nextPrice,
-              in_stock: offer.inStock,
-              price_last_checked: nowIso,
-            };
-            if (offer.externalId) {
-              updateFields.external_id = offer.externalId;
-            }
-            if (offer.productUrl) {
-              updateFields.url = offer.productUrl;
-            }
+        // Mark quick-commerce rows as being refreshed before calling Apify
+        if (qcPlatformsRefreshing.length > 0 && pincode) {
+          await Promise.allSettled(
+            qcPlatformsRefreshing.map((platform) => {
+              const existingLoc = existingLocationRows.find(
+                (r) => r.variant_id === variant.id && r.platform === platform
+              );
+              return db.from("location_prices").upsert(
+                {
+                  variant_id: variant.id,
+                  platform,
+                  pincode,
+                  price_inr: existingLoc?.price_inr ?? null,
+                  mrp_inr: existingLoc?.mrp_inr ?? null,
+                  in_stock: existingLoc?.in_stock ?? null,
+                  delivery_eta: existingLoc?.delivery_eta ?? null,
+                  deep_link_url: existingLoc?.deep_link_url ?? null,
+                  external_id: existingLoc?.external_id ?? null,
+                  source: existingLoc?.source ?? "apify",
+                  price_last_checked: existingLoc?.price_last_checked ?? null,
+                  refresh_locked_until: lockUntilIso,
+                },
+                { onConflict: "variant_id,platform,pincode" }
+              );
+            })
+          );
+        }
 
-            const { data: updatedAmzRows } = await db
+        // Batched Apify execution covering all due platforms for this variant
+        const offersByPlatform = await fetchApifyOffersForVariant(target, specsToFetch, {
+          pincode: pincode || undefined,
+          coords,
+        });
+
+        // Persist quick-commerce results
+        for (const platform of qcPlatformsRefreshing) {
+          const existingLoc = existingLocationRows.find(
+            (r) => r.variant_id === variant.id && r.platform === platform
+          );
+          const offer = offersByPlatform[platform] ?? null;
+          const write = buildLocationWrite(existingLoc, offer, nowIso);
+          const key = { variantId: variant.id, platform, pincode };
+
+          const saved =
+            write.kind === "matched"
+              ? await writeLocationRow(db, { variant_id: variant.id, platform, pincode, ...write.fields }, "upsert", key)
+              : await writeLocationRow(db, write.fields, "update", key);
+
+          if (saved) {
+            upsertReturned(saved);
+            anyRefreshed = true;
+          }
+
+          if (write.kind !== "matched") continue;
+          const nextPrice = write.fields.price_inr;
+
+          if (
+            nextPrice !== null &&
+            (existingLoc?.price_inr !== nextPrice || existingLoc?.in_stock !== write.fields.in_stock)
+          ) {
+            await db.from("price_history").insert({
+              variant_id: variant.id,
+              platform,
+              price_inr: nextPrice,
+              in_stock: write.fields.in_stock,
+              source: "apify",
+              recorded_at: nowIso,
+            });
+          }
+
+          // Save the store's product page on the nationwide store link (it was a search URL),
+          // so the store button opens the product for everyone, not a search.
+          const baseLink = baseLinks.find((l) => l.platform === platform);
+          const productUrl = write.fields.deep_link_url;
+          if (
+            baseLink &&
+            productUrl &&
+            isSearchRedirectUrl(baseLink.url) &&
+            isDirectQuickCommerceUrl(platform, productUrl)
+          ) {
+            const { error: linkError } = await db
               .from("redirect_links")
-              .update(updateFields)
-              .eq("id", refreshingAmazonLink.id)
-              .select("*");
+              .update({ url: productUrl, external_id: write.fields.external_id })
+              .eq("id", baseLink.id);
+            if (!linkError && productSlug) touchedSlugs.add(productSlug);
+          }
+        }
 
-            if (updatedAmzRows && updatedAmzRows[0]) {
-              returnedAmazonLinks.push(updatedAmzRows[0] as RedirectLink);
-              anyRefreshed = true;
-              if (productSlug) touchedSlugs.add(productSlug);
-            }
+        // Persist nationwide Amazon result
+        if (refreshingAmazonLink) {
+          const offer = offersByPlatform.amazon ?? null;
+          if (offer && !offer.matched) {
+            // Amazon listed nothing matching: keep the stored price and its timestamp untouched.
+            amazonMissUntil.set(variant.id, nowMs + AMAZON_MISS_COOLDOWN_MS);
+            returnedAmazonLinks.push(refreshingAmazonLink);
+          } else if (offer) {
+            const previousPrice =
+              refreshingAmazonLink.platform_price_inr != null
+                ? Number(refreshingAmazonLink.platform_price_inr)
+                : null;
+            const plausibleJump =
+              offer.priceInr === null ||
+              !previousPrice ||
+              previousPrice <= 0 ||
+              Math.abs(offer.priceInr - previousPrice) / previousPrice <= 0.5;
 
-            if (nextPrice !== null || offer.inStock === false) {
-              const d2cLink = baseLinks.find((l) => l.platform === "d2c");
-              const nationwidePrices = [
-                d2cLink && d2cLink.in_stock !== false && d2cLink.platform_price_inr
-                  ? Number(d2cLink.platform_price_inr)
-                  : null,
-                offer.inStock !== false && nextPrice ? Number(nextPrice) : null,
-              ].filter((p): p is number => p !== null && p > 0);
-
-              const bestPrice =
-                nationwidePrices.length > 0 ? Math.min(...nationwidePrices) : null;
-              const packProtein =
-                variant.serving_size_g > 0
-                  ? (Number(variant.protein_g) * Number(variant.net_weight_g)) /
-                    Number(variant.serving_size_g)
-                  : Number(variant.protein_g);
-              const bestCost =
-                bestPrice !== null && packProtein > 0
-                  ? Number((bestPrice / packProtein).toFixed(2))
+            if (plausibleJump) {
+              const nextPrice =
+                offer.priceInr !== null
+                  ? offer.priceInr
+                  : offer.inStock === false
+                  ? previousPrice
                   : null;
 
-              await db
-                .from("product_variants")
-                .update({
-                  best_price_inr: bestPrice,
-                  best_cost_per_g_protein: bestCost,
-                })
-                .eq("id", variant.id);
+              const updateFields: Record<string, unknown> = {
+                platform_price_inr: nextPrice,
+                in_stock: offer.inStock,
+                price_last_checked: nowIso,
+              };
+              if (offer.externalId) {
+                updateFields.external_id = offer.externalId;
+              }
+              if (offer.productUrl) {
+                updateFields.url = offer.productUrl;
+              }
+
+              const { data: updatedAmzRows } = await db
+                .from("redirect_links")
+                .update(updateFields)
+                .eq("id", refreshingAmazonLink.id)
+                .select("*");
+
+              if (updatedAmzRows && updatedAmzRows[0]) {
+                returnedAmazonLinks.push(updatedAmzRows[0] as RedirectLink);
+                anyRefreshed = true;
+                if (productSlug) touchedSlugs.add(productSlug);
+              }
+
+              if (nextPrice !== null || offer.inStock === false) {
+                const d2cLink = baseLinks.find((l) => l.platform === "d2c");
+                const nationwidePrices = [
+                  d2cLink && d2cLink.in_stock !== false && d2cLink.platform_price_inr
+                    ? Number(d2cLink.platform_price_inr)
+                    : null,
+                  offer.inStock !== false && nextPrice ? Number(nextPrice) : null,
+                ].filter((p): p is number => p !== null && p > 0);
+
+                const bestPrice =
+                  nationwidePrices.length > 0 ? Math.min(...nationwidePrices) : null;
+                const packProtein =
+                  variant.serving_size_g > 0
+                    ? (Number(variant.protein_g) * Number(variant.net_weight_g)) /
+                      Number(variant.serving_size_g)
+                    : Number(variant.protein_g);
+                const bestCost =
+                  bestPrice !== null && packProtein > 0
+                    ? Number((bestPrice / packProtein).toFixed(2))
+                    : null;
+
+                await db
+                  .from("product_variants")
+                  .update({
+                    best_price_inr: bestPrice,
+                    best_cost_per_g_protein: bestCost,
+                  })
+                  .eq("id", variant.id);
+              }
             }
           }
         }
+      } finally {
+        for (const k of lockedMemKeys) {
+          inflightLocks.delete(k);
+        }
       }
-    } finally {
-      for (const k of lockedMemKeys) {
-        inflightLocks.delete(k);
-      }
-    }
-  }
+    })
+  );
 
   if (touchedSlugs.size > 0) {
     for (const slug of touchedSlugs) {
@@ -477,6 +562,7 @@ export async function POST(request: NextRequest) {
   return Response.json({
     status: "ok",
     refreshed: anyRefreshed,
+    rateLimited,
     locationPrices: returnedLocationPrices,
     amazonLinks: returnedAmazonLinks,
   });

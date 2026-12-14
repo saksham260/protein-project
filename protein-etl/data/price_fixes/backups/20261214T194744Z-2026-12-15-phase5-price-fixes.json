@@ -1,0 +1,176 @@
+[
+  {
+    "variant": {
+      "id": "950b455f-1051-481d-97d8-25280d1d543f",
+      "product_id": "4b3d9f30-0cf0-45fc-a476-5d9145207c1d",
+      "variant_name": "510g",
+      "slug": "pintola-high-protein-peanut-butter-dark-chocolate-crunchy-510g",
+      "sku": null,
+      "barcode_ean": null,
+      "mrp_inr": 355.0,
+      "net_weight_g": 510.0,
+      "serving_size_g": 32.0,
+      "servings_per_pack": 16,
+      "serving_size_label": "32 g (approx. 2 tbsp)",
+      "calories_kcal": 195.0,
+      "protein_g": 10.5,
+      "total_fat_g": 14.0,
+      "saturated_fat_g": 2.8,
+      "trans_fat_g": 0.0,
+      "cholesterol_mg": 2.0,
+      "total_carbs_g": 6.5,
+      "dietary_fiber_g": 2.5,
+      "total_sugars_g": 3.0,
+      "added_sugars_g": 1.5,
+      "sodium_mg": 65.0,
+      "additional_nutrients": {},
+      "ingredient_list": [
+        "Roasted Peanuts (80%)",
+        "Whey Protein Isolate",
+        "Cocoa Powder",
+        "Brown Sugar",
+        "Stabilizer (INS 471)"
+      ],
+      "ingredient_deck_raw": [
+        {
+          "name": "Roasted Peanuts (80%)",
+          "position": 1
+        },
+        {
+          "name": "Whey Protein Isolate",
+          "position": 2
+        },
+        {
+          "name": "Cocoa Powder",
+          "position": 3
+        },
+        {
+          "name": "Brown Sugar",
+          "position": 4
+        },
+        {
+          "name": "Stabilizer (INS 471)",
+          "position": 5
+        }
+      ],
+      "allergens": [
+        "Peanuts",
+        "Milk"
+      ],
+      "dietary_tags": [
+        "Vegetarian",
+        "Gluten-Free"
+      ],
+      "primary_protein_source": "Peanuts",
+      "protein_tier": "Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+      "has_added_free_form_aminos": false,
+      "cost_per_g_protein": 2.98,
+      "protein_density_pct": 21.54,
+      "true_net_carbs_g": 4.0,
+      "image_url": "https://cdn.shopify.com/s/files/1/0538/2137/4655/files/HP_DC_Mockup.png?v=1780312471",
+      "is_active": true,
+      "last_verified_at": "2026-10-26T15:33:52.888728+00:00",
+      "created_at": "2026-10-26T15:33:53.646098+00:00",
+      "updated_at": "2026-10-27T11:07:35.583839+00:00",
+      "non_glycemic_polyols_g": 0.0,
+      "best_price_inr": 499.0,
+      "best_cost_per_g_protein": 2.98,
+      "is_combo": false,
+      "is_available": true
+    },
+    "d2c_link": {
+      "id": "459efe0d-b29c-47ae-8b57-250541209084",
+      "variant_id": "950b455f-1051-481d-97d8-25280d1d543f",
+      "platform": "d2c",
+      "url": "https://pintola.in/products/high-protein-peanut-butter-dark-chocolate",
+      "platform_price_inr": 499.0,
+      "price_last_checked": null,
+      "created_at": "2026-10-26T15:33:54.98156+00:00",
+      "external_id": null,
+      "in_stock": null
+    }
+  },
+  {
+    "variant": {
+      "id": "cc05c6fd-6431-43f2-9976-6b02ad7d9c67",
+      "product_id": "cd4e5e26-87e1-4beb-879e-dc6f855f39eb",
+      "variant_name": "Unflavoured 500g",
+      "slug": "oziva-organic-plant-protein-unflavoured-500g",
+      "sku": null,
+      "barcode_ean": null,
+      "mrp_inr": 1329.0,
+      "net_weight_g": 500.0,
+      "serving_size_g": 30.0,
+      "servings_per_pack": 17,
+      "serving_size_label": "1 scoop (30g)",
+      "calories_kcal": 118.0,
+      "protein_g": 24.0,
+      "total_fat_g": 1.1,
+      "saturated_fat_g": 0.2,
+      "trans_fat_g": 0.0,
+      "cholesterol_mg": 0.0,
+      "total_carbs_g": 3.0,
+      "dietary_fiber_g": 1.5,
+      "total_sugars_g": 0.0,
+      "added_sugars_g": 0.0,
+      "sodium_mg": 75.0,
+      "additional_nutrients": {},
+      "ingredient_list": [
+        "Organic Pea Protein Isolate",
+        "Organic Brown Rice Protein",
+        "Organic Quinoa Seed Powder"
+      ],
+      "ingredient_deck_raw": [
+        {
+          "name": "Organic Pea Protein Isolate",
+          "position": 1
+        },
+        {
+          "name": "Organic Brown Rice Protein",
+          "position": 2
+        },
+        {
+          "name": "Organic Quinoa Seed Powder",
+          "position": 3
+        }
+      ],
+      "allergens": [],
+      "dietary_tags": [
+        "Vegan",
+        "Vegetarian",
+        "Gluten-Free",
+        "No Added Sugar",
+        "Clean Label",
+        "Lactose-Free",
+        "Nut-Free"
+      ],
+      "primary_protein_source": "Pea Protein Isolate",
+      "protein_tier": "Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+      "has_added_free_form_aminos": false,
+      "cost_per_g_protein": 4.0,
+      "protein_density_pct": 81.36,
+      "true_net_carbs_g": 1.5,
+      "image_url": "https://cdn.shopify.com/s/files/1/2393/2199/products/OPPU_1_d1901b8a-5738-40af-8f91-7e93e753c9cf.jpg?v=1701175440",
+      "is_active": true,
+      "last_verified_at": "2026-10-26T15:29:21.926099+00:00",
+      "created_at": "2026-10-26T15:29:22.680003+00:00",
+      "updated_at": "2026-10-27T11:07:26.240343+00:00",
+      "non_glycemic_polyols_g": 0.0,
+      "best_price_inr": 1349.0,
+      "best_cost_per_g_protein": 3.37,
+      "is_combo": false,
+      "is_available": true
+    },
+    "d2c_link": {
+      "id": "c323a1e2-30bf-4909-a34d-584221a13da6",
+      "variant_id": "cc05c6fd-6431-43f2-9976-6b02ad7d9c67",
+      "platform": "d2c",
+      "url": "https://www.oziva.in/products/oziva-organic-plant-protein-for-everyday-fitness-lactose-free-cholesterol-free-soy-free-sugar-free",
+      "platform_price_inr": 1349.0,
+      "price_last_checked": null,
+      "created_at": "2026-10-26T15:29:23.417651+00:00",
+      "external_id": null,
+      "in_stock": null
+    }
+  }
+]

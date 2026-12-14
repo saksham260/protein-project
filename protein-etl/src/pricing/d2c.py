@@ -244,6 +244,17 @@ def match_page_offer(
     return _same_price_group(as_variants)
 
 
+def _is_live_variant(link: dict) -> bool:
+    """False when the link's variant, or its product, was retired (is_active = false)."""
+    variant = link.get("product_variants") or {}
+    if isinstance(variant, list):
+        variant = variant[0] if variant else {}
+    product = variant.get("products") or {}
+    if isinstance(product, list):
+        product = product[0] if product else {}
+    return variant.get("is_active", True) is not False and product.get("is_active", True) is not False
+
+
 def poll_d2c_prices(
     db: Any,
     feed: StoreFeed,
@@ -263,11 +274,16 @@ def poll_d2c_prices(
     summary = D2CSummary()
     links = (
         db.table("redirect_links")
-        .select("id, variant_id, url, external_id, platform_price_inr, in_stock, product_variants(sku, variant_name)")
+        .select(
+            "id, variant_id, url, external_id, platform_price_inr, in_stock, "
+            "product_variants(sku, variant_name, is_active, products(is_active))"
+        )
         .eq("platform", "d2c")
         .execute()
         .data
     )
+    # Retired products and variants keep their links (decision Q13) but are not polled.
+    links = [link for link in links if _is_live_variant(link)]
 
     by_host: dict[str, list[dict]] = {}
     for link in links:

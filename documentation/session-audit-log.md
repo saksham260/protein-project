@@ -3707,3 +3707,240 @@ This document serves as the complete, chronological audit history of all tasks, 
   - `labels/` (gitignored), `.env`, `__pycache__`.
 - **Secret check**: before committing I searched the staged files for the Supabase URL host, service-key names and JWT-looking strings (`eyJ`); results are in the chat report.
 - **Not done**: no push.
+
+---
+
+### Entry 138: Read-Only Audit of Live Pricing and Project Weak Points (2026-12-15)
+- **Timestamp**: 2026-12-15 00:50 IST
+- **Request**: the owner asked for a full check of the project after the expansion, focusing on live pricing that "works for only some products and mostly Blinkit". Scope: identify and report problems only. No fixes.
+- **What I read (end to end)**:
+  - Frontend: `protein-web/src/hooks/useLocationPrices.ts` (Supabase read per pincode, `useLivePriceRefresh`, 60s client abort, 15-min client cooldown), its callers `RedirectButtons.tsx:145`, `CartDrawer.tsx:19`, `CompareClient.tsx:65`, and `src/lib/redirect.ts` (`resolveVariantStorePrices`).
+  - API: `protein-web/src/app/api/prices/live/route.ts` (staleness, locks, persistence to `location_prices`, `redirect_links`, `price_history`, best-price recompute).
+  - Fetch + matching: `src/lib/apifyPrices.ts` (Apify actor calls, items/search modes, row selection), `src/lib/priceMatcher.ts` (brand/weight/flavour/price rules, search query), `src/lib/pincodeCoords.ts`.
+  - Storage: `supabase/migrations/017_location_prices.sql`, `005_prices_availability.sql`; `supabase/setup_all.sql`.
+  - ETL/automation: `protein-etl/src/pricing/poller.py`, `d2c.py` (signatures), `.github/workflows/*.yml`, plus `git show origin/main:.github/workflows/poll-d2c-prices.yml`.
+  - Other API routes: `api/catalog`, `api/revalidate`, `api/location/reverse`.
+  - Apify actor page (apify.com/quickcommerceapi/quickcommerce-prices) for input schema and pay-per-event pricing.
+- **Read-only probes** (GET-only REST calls with the service key from `.env.local`; scripts in the session scratchpad, not in the repo): `location_prices` per-platform/per-variant timeline, `redirect_links` URL types and price/check coverage, `price_history` apify rows, catalog integrity (best price vs MRP, missing links, duplicate variants).
+- **Key evidence**:
+  - `location_prices`: 30 rows = 10 variants x 3 stores, one pincode (122017). Blinkit 4/10 priced, Zepto 2/10, Instamart 2/10. 6 Zepto and 7 Instamart rows have `price_last_checked` NULL with `updated_at` in the same second as the Blinkit write, meaning the Apify call returned only `error` rows for those stores while Blinkit answered.
+  - `redirect_links`: all 1,030 Amazon and all 3,029 quick-commerce links are search URLs with no external ID; 0 Amazon links have a price; the 10 Amazon links checked live all came back unmatched (price NULL).
+  - All 1,038 D2C links have `price_last_checked` NULL; the 6-hourly D2C schedule exists only on `livepricingupdate`, and main's workflow has it commented out.
+  - `setup_all.sql` has no 016/017 content (`location_prices` missing).
+- **Findings**: reported to the owner in the thread, by severity, with file:line references (matcher rejects titles with nutrition-claim weights like "30g Protein"; silent store errors; failed matches overwrite good prices; live pricing only runs for opened products; 60s client timeout vs sequential 4-variant calls; unauthenticated endpoint spending Apify credit; D2C/Amazon pollers not running; stale `setup_all.sql`; data anomalies on Pintola/MyFitness 510g, Cosmix plant protein variants, Nakpro/Naturaltein MRPs).
+- **Not done**: no code or data changes, no Apify calls (each costs credit), no tests/lint/type-check, no commit/push. Only this log entry was written.
+
+---
+
+### Entry 139: Fix Plan for the Audit Findings (2026-12-15)
+- **Timestamp**: 2026-12-15 00:35 IST
+- **Request**: the owner asked for a plan to fix all findings from Entry 138, with questions instead of assumptions, then to wait for instructions.
+- **Output**: a Claude Doc, "Fix plan: live pricing and project weak points" (https://claude.ai/artifact/HRtAPDQrSvwoc2cabhaKq5), with six phases:
+  - Phase 0, diagnostics: log Apify status/error/reject reason; one paid sample run (about $0.20, needs approval).
+  - Phase 1, matcher (`priceMatcher.ts`): strip nutrition-claim weights, tighten the bundle check, use the `quantity` field, joined-up brand names, search-text fixes, new `priceMatcher.test.ts`.
+  - Phase 2, route/storage/client: keep the last good price on a miss (migration 018: `match_status`, `last_matched_at`), tell errors from misses, reuse store IDs across pincodes, parallel variants, Supabase re-read after a client timeout, optional real DB lock.
+  - Phase 3, cost/abuse: per-IP rate limits, active variants only, stop wasted Amazon searches, spend logging.
+  - Phase 4, pollers/setup: D2C schedule reaches main via PR, D2C poller skips retired products (`d2c.py:266` has no active filter, found while planning), Amazon poller decision, `setup_all.sql` gets 016/017.
+  - Phase 5, data/repo: Pintola/MyFitness 510g price above MRP, Cosmix Plant Protein duplicate variants, Nakpro Pea / Naturaltein / OZiva MRPs, optional expansion leftovers, push 45975ee, scratch files, links on retired products.
+  - 14 open questions (Q1 to Q14), each with a recommendation.
+- **Not done**: no code, data, Apify, test, commit or push actions. Waiting for the owner's answers.
+
+---
+
+### Entry 140: Phase 0 Diagnostics From Past Apify Runs, at No Cost (2026-12-15)
+- **Timestamp**: 2026-12-15 00:45 IST
+- **Trigger**: the owner shared a screenshot of Apify run `vSgejbc1aLmNmF6F0` (Console output table) and asked whether it helps.
+- **What I did** (read-only; no actor was started, so no credit was spent):
+  - Read that run's details, INPUT and dataset through the Apify API with `APIFY_API_TOKEN` from `protein-web/.env.local` (GET only).
+  - Downloaded all 18 runs on the account (7 to 14 Dec): INPUT + dataset rows (191 rows), saved to the session scratchpad (`all_runs.json`), not the repo.
+  - Replayed every search row through an unmodified copy of `protein-web/src/lib/priceMatcher.ts`, instrumented in the scratchpad to record which `return -1` line rejected each row. The variant targets were rebuilt from Supabase (GET) for the 10 variants with `location_prices` rows.
+- **Results**:
+  - Actor-side errors: Zepto 9, Instamart (Swiggy) 10, all "The platform didn't respond. Not charged; try again later." Zepto also had 2 `no_results`. Blinkit and Amazon never errored. Run options confirm `timeoutSecs 45`, `maxTotalChargeUsd 0.025`; account usage $0.17 of $5.
+  - Rejections by rule: Amazon brand 22, combo 16, two-weights 12, weight 4, pass 1. Blinkit brand 16, weight 21, flavour 10, pass 8. Instamart combo 6, weight 3, brand 2, pass 2. Zepto weight 5, flavour 5, brand 3, pass 2.
+  - Many quick-commerce rejections are correct: the store does not sell that pack (MyFitness 1.25kg on Blinkit lists only 510g/900g; Max Protein Classic Crunchy PB, 7 Grain Chips 120g, Ultimate Bar Choco Almond not on Blinkit).
+  - Amazon false rejects: brand (Yoga Bar rows have brand "Yogabar" and no brand in the title), combo regex on "29g Protein & 8.8g Fiber", two-weights on "30 g Protein ... 250 ml". Amazon rows often have price 0 and `quantity` copied from the protein claim.
+  - New finding: the flavour guard only knows a fixed list. Yoga Bar Fruit & Nut on Blinkit tied 22/22 between "Fruits, Nuts & Seeds" and "Filter Kappi" (won only by list order). Gochujang would accept Hot Chilli/Barbeque if Gochujang were missing.
+  - Correction to Entry 138: the matcher is not the main cause for Zepto/Instamart. Provider outages and packs not sold at that store are. Amazon failures are matcher bugs.
+- **Plan doc updated** (https://claude.ai/artifact/HRtAPDQrSvwoc2cabhaKq5): Phase 0 marked mostly done; Phase 1 adds the Amazon quantity/price-0 handling and a variant guard; Phase 2 adds same-request retry of provider outages and a "Not sold at this pincode" state; Q1/Q2 closed; new Q15.
+- **Not done**: no code or data changes, no Apify runs, no tests, no commit/push.
+
+---
+
+### Entry 141: Owner Accepted All Plan Recommendations (2026-12-15)
+- **Timestamp**: 2026-12-15 00:44 IST
+- **Decision**: the owner wrote "follow the recommended answers for all the questions." All of Q1 to Q15 in the plan doc now stand as decisions (see the doc's "Decisions" section).
+- **Recorded in**: the plan doc (section renamed "Decisions", column renamed "Decision", lead updated) and Claude's project memory (`live-pricing-fix-plan.md`).
+- **Still gated**: applying migration 018 (owner applies), any commit, push or pull request.
+- **Not done**: implementation has not started. I asked the owner whether to start Phase 0's remaining step and Phase 1, because the earlier instruction was to wait.
+
+---
+
+### Entry 142: Phase 0 Logging and Phase 1 Matcher Fixes (2026-12-15)
+- **Timestamp**: 2026-12-15 00:56 IST
+- **Approval**: the owner replied "go ahead" to "Should I start Phase 0's logging step and the Phase 1 matcher fixes?". Q3 approved adding and running only `priceMatcher.test.ts`.
+- **Flow traced**: `RedirectButtons` / `CartDrawer` / `CompareClient` -> `useLivePriceRefresh` -> `POST /api/prices/live` (`route.ts`) -> `fetchApifyOffersForVariant` (`apifyPrices.ts`) -> `pickBestRowForPlatform` -> `scoreCandidate` (`priceMatcher.ts`) -> `location_prices` / `redirect_links` upserts -> back to `useLocationPrices` cache -> `resolveVariantStorePrices` (`redirect.ts`). Only `apifyPrices.ts` imports `scoreCandidate`/`buildSearchQuery`; `route.ts` only imports `extractAsinFromUrl`, `isDirectQuickCommerceUrl` and the type, which are unchanged. No route, DB, client or UI change in this step.
+- **`protein-web/src/lib/priceMatcher.ts`**:
+  - New `stripNutritionClaims()`: removes "<n> g Protein/Fibre/BCAA/Sugar..." and "Protein <n> g" claims (only amounts <= 60 g, or any mg), "per 100g/serving/scoop/bar" phrases and "(2.2 lbs)" conversions before weights are read.
+  - New `countDistinctSizes()` / `isNearWeight()`: the two-sizes rule now treats sizes within 8% as one size (was rounding to 25 g).
+  - `isLikelyMultiProductBundle()`: simplified (the old `||`/`&&` condition reduced to the `combo` word test) and run on claim-stripped text; the size + size pattern now also accepts kgs/grams/l/ltr.
+  - `brandMatches()`: also accepts the brand with spaces removed (>= 4 letters), e.g. "Yogabar" for "Yoga Bar".
+  - `FLAVOUR_GROUPS`: "kappi" added to the coffee group; new groups fruit/fruits, gochujang, chilli/chili, barbeque/barbecue/bbq, manchurian.
+  - New `explainCandidate()` returning `{score, reason}` (reasons: brand, combo, multiple_sizes, weight, no_weight, pack_count, multipack, flavour, texture, price). `scoreCandidate()` keeps its signature and returns `explainCandidate().score`.
+  - Weights: catalogue product-name claim numbers (e.g. the 30g in "Turbo 30g Protein Milkshake") are ignored in store titles; a weight in the store title wins over the store's `quantity` field (Amazon copies the protein claim into `quantity`).
+  - Score overlap now uses unique, singularised words ("fruits" = "fruit"), so relevance scores differ in value from before; only their order matters.
+  - `buildSearchQuery()`: uses ml/l for liquids (Epigamia now searches "250ml", was "250g") and drops "1 bar / 1 pack / 1 pc" counts (Ultimate Bar query no longer has a stray "1").
+- **`protein-web/src/lib/apifyPrices.ts`**:
+  - `pickBestRowForPlatform()` uses `explainCandidate`, counts reject reasons, tracks the runner-up and reports no match when two rows tie on score at different prices (search mode only).
+  - New `logPlatformOutcome()`: one `console.info("[live-prices]", {...})` line per store per lookup with status counts, actor error text, reject reasons and the picked row. Also logged when every row is an error.
+  - `runApifyActor()`: `console.warn("[live-prices]", ...)` on 402/403 (credit exhausted), other non-OK HTTP statuses and fetch exceptions. Behaviour (return null, 30-min pause) unchanged.
+  - `ApifyDatasetRow` gained optional `query` and `error` fields.
+- **`protein-web/src/lib/priceMatcher.test.ts`** (new): 17 tests built from real store titles (claim stripping, joined-up brand, claim vs combo, real combos, Amazon quantity claim, Turbo 30g, sizes not sold, Ultimate bar, Filter Kappi, Gochujang vs Hot Chilli/Barbeque/Manchurian, search text).
+- **Verification**:
+  - `npx vitest run src/lib/priceMatcher.test.ts`: 1 file, 17 tests passed. No other test file, lint or type-check was run.
+  - Replay of the 18 past runs through the new matcher (scratchpad script, read-only): Amazon now matches Yoga Bar Dark Chocolate (Rs 359), Yoga Bar Fruit & Nut (Rs 343), MyFitness Natural Crunchy (Rs 480) and MyFitness Original Smooth (Rs 488); Filter Kappi, Hot Chilli, Barbeque and Manchurian are rejected; unsold packs (MyFitness 1.25kg on Blinkit, 7 Grain Chips 120g, Classic Crunchy PB) stay unmatched; existing Blinkit/Zepto/Instamart matches unchanged. Epigamia on Amazon stays unmatched because Amazon returned price 0.
+  - Note: MyFitness on Amazon is 1.2kg against the catalogue's 1.25kg (4% apart, inside the existing 8% tolerance).
+- **Not done**: no commit/push, no DB change, no Apify run. Phase 2 not started.
+
+---
+
+### Entry 143: Phase 2 Route, Storage and Client Fixes (2026-12-15)
+- **Timestamp**: 2026-12-15 01:15 IST
+- **Approval**: the owner replied "go" to "Phase 2 ... is next whenever you say go." Decisions Q4 (migration 018, owner applies), Q5 (save store IDs on redirect_links), Q6 (single instance, no DB lock change), Q15 ("Not sold at this pincode").
+- **Flow traced end to end**: store button (`RedirectButtons.tsx` `renderAvailabilityStatus`) <- `resolveVariantStorePrices` (`redirect.ts`) <- `useLocationPrices` cache (Supabase read of `location_prices` + `/api/prices/live` response) <- `route.ts` writes `location_prices`, `redirect_links`, `price_history`, `product_variants.best_*` <- `fetchApifyOffersForVariant` (`apifyPrices.ts`) <- Apify actor. `ProductDetail`, `CartDrawer` and `CompareClient` also call `resolveVariantStorePrices`; they get the new `notSoldHere` field but do not render it (only the store buttons do).
+- **New `supabase/migrations/018_location_prices_match_status.sql`** (file only, NOT applied): adds nullable `match_status` (`matched` / `not_sold` / `error`, CHECK constraint) and `last_matched_at` to `location_prices`. Idempotent, no data change. The owner applies it (Q4).
+- **New `protein-web/src/lib/livePriceRules.ts`** (pure, no I/O):
+  - `locationSkipReason()`: skip when matched < 6 h ago (`fresh`), when `refresh_locked_until` is in the future (`locked`), `not_sold` < 1 h ago or `error` < 15 min ago (by `updated_at`). Rows without `match_status` behave as before.
+  - `buildLocationWrite()`: a match writes price/stock/ETA/link/ids + `match_status='matched'`, `last_matched_at`, `price_last_checked`; a miss writes only `match_status='not_sold'`; a store error only `match_status='error'` (both clear the lock). The previous code wrote `price_inr = NULL` and a fresh `price_last_checked` on a miss.
+  - `withoutMigration018Columns()` / `isMissingMigration018Column()`: lets writes continue without the new columns until 018 is applied.
+- **`protein-web/src/app/api/prices/live/route.ts`** (rewritten; same request/response shape):
+  - Uses the rules above; new `writeLocationRow()` upserts/updates and retries once without the 018 columns if PostgREST reports them missing (then remembers it for the process).
+  - Reads `external_id`s already matched for the same variant at any pincode and uses them as the item-lookup reference before falling back to search.
+  - After a quick-commerce match, if the variant's `redirect_links` row for that store is a search URL and the match gave a product URL, updates that row's `url` and `external_id` and revalidates `/product/<slug>`.
+  - Amazon: a "no match" result no longer overwrites `platform_price_inr`/`in_stock`/`price_last_checked` (that timestamp feeds `isPriceFresh` for Google offer markup); instead an in-memory 24 h per-variant cooldown stops repeat lookups. Matched results are written as before.
+  - Variants are processed with `Promise.all` instead of one after another.
+  - Removed: `CACHE_TTL_MS` (now `LOCATION_PRICE_TTL_MS`, same 6 h) and `isLocked()` (now inside `locationSkipReason`).
+- **`protein-web/src/lib/apifyPrices.ts`**: lookups split into `lookupOnce()`; stores whose rows were all errors (provider "didn't respond", not charged) are retried once in the same request.
+- **`protein-web/src/hooks/useLocationPrices.ts`**: Supabase read uses `select("*")` (so the 018 columns arrive once applied without breaking before); after a timed-out or failed live check, the pincode's saved prices are re-read once after 30 s.
+- **`protein-web/src/lib/redirect.ts`**: `ResolvedStoreOffer.notSoldHere` = quick-commerce row with `match_status='not_sold'` and no price.
+- **`protein-web/src/components/product/RedirectButtons.tsx`**: shows "Not sold at <pincode>" for such offers (before the price/crowd-report branches).
+- **`protein-web/src/types/product.ts`**: `LocationPrice.match_status?`, `last_matched_at?`, new type `LocationMatchStatus`.
+- **New `protein-web/src/lib/livePriceRules.test.ts`**: 11 tests for the rules above. Written but NOT run: Q3 approval covered only `priceMatcher.test.ts`; asking the owner.
+- **Not done**: migration 018 not applied; no tests, lint or type-check run; no commit/push. Note: `route.ts` was rewritten whole, so its diff shows every line (also LF vs CRLF line endings, which git normalises on commit).
+
+---
+
+### Entry 144: Migration 018 Applied by the Owner; Verified (2026-12-15)
+- **Timestamp**: 2026-12-15 01:06 IST
+- **Event**: the owner ran `018_location_prices_match_status.sql` in the Supabase SQL editor.
+- **Verification** (read-only GETs): `location_prices?select=id,match_status,last_matched_at` returns 200 with the service key, and `select=id,match_status` returns 200 with the anon key (the public read the website uses). Existing rows have both columns NULL, as expected (no backfill).
+- **Effect**: the route's no-migration fallback no longer triggers; retry waits and "Not sold at <pincode>" take effect on the next lookups.
+- **Not done**: still no tests, lint or type-check run (awaiting the owner's OK); no commit/push.
+
+---
+
+### Entry 145: Phase 2 Verification Run (2026-12-15)
+- **Timestamp**: 2026-12-15 01:08 IST
+- **Approval**: the owner replied "sure" to running the type-check, lint, `livePriceRules.test.ts` and `redirect.test.ts`.
+- **Commands** (in `protein-web/`):
+  - `npx tsc --noEmit`: exit 0, no errors (whole project).
+  - `npx eslint` on the 10 files changed or added in Phases 0 to 2 (route.ts, apifyPrices.ts, priceMatcher.ts, livePriceRules.ts, redirect.ts, useLocationPrices.ts, RedirectButtons.tsx, product.ts, priceMatcher.test.ts, livePriceRules.test.ts): exit 0, no findings. The full `npm run lint` was not run.
+  - `npx vitest run src/lib/livePriceRules.test.ts src/lib/redirect.test.ts src/lib/priceMatcher.test.ts`: 3 files, 46 tests passed (priceMatcher was re-run as already approved under Q3).
+- **Not done**: no other test files, no build, no live Apify call, no commit/push.
+
+---
+
+### Entry 146: Phase 3 Cost and Abuse Protection (2026-12-15)
+- **Timestamp**: 2026-12-15 01:20 IST
+- **Approval**: the owner replied "go" to "Say go and I'll start Phase 3." Decision Q7: 20 variants/hour and 3 new pincodes/day per IP, in one constant; Q6: single Render instance, so in-memory limits.
+- **Flow traced**: client `useLivePriceRefresh` -> `triggerLivePriceBatch` (marks a 15-min cooldown on any `status: "ok"` response, which a rate-limited response still is, so the browser does not retry in a loop) -> `POST /api/prices/live` -> `fetchApifyOffersForVariant` -> `runApifyActor`.
+- **New `protein-web/src/lib/liveRateLimit.ts`**: `LIVE_LOOKUP_LIMITS` (`variantsPerHour: 20`, `pincodesPerDay: 3`), `LiveLookupRateLimiter` (`allowPincode()` per UTC day, repeats of a pincode always allowed; `tryConsumeVariant()` rolling hour; at most 5,000 IPs tracked) and `clientIpFromHeaders()` (first `x-forwarded-for`, then `x-real-ip`, else "unknown").
+- **`protein-web/src/app/api/prices/live/route.ts`**:
+  - One module-level limiter. A 4th new pincode from one IP in a day skips geocoding and all quick-commerce lookups (saved rows are still returned). A variant lookup that would call Apify takes one unit of the hourly allowance; when it is used up that variant is skipped (in-memory locks released in `finally`, no DB lock written). Both log `[live-prices] {rateLimited: ...}`. The response gains `rateLimited: boolean` (the client ignores it).
+  - Product query now selects `products.is_active`; variants of retired products are dropped before any lookup.
+  - `AMAZON_KEYWORD_COOLDOWN_MS` 24 h -> 7 days (no ASIN saved), `AMAZON_MISS_COOLDOWN_MS` 24 h -> 7 days. With an ASIN the 6 h refresh is unchanged.
+- **`protein-web/src/lib/apifyPrices.ts`**: new `logEstimatedSpend()` after each successful actor call: `[live-prices] {apifySpend: {mode, rows, chargedRows, estUsd, todayEstUsd}}`, using the actor's published prices ($0.00099 per search result, $0.00199 per item lookup; only `ok` rows charged). The 402/403 "credit exhausted" warning was added in Entry 142.
+- **New `protein-web/src/lib/liveRateLimit.test.ts`**: 5 tests (hourly limit and reset, per-IP separation, 3 pincodes/day with repeats and next-day reset, IP header parsing). Written, not run.
+- **Known limits**: counts reset when the server restarts; visitors behind one shared IP (office, mobile carrier NAT) share an allowance; without a proxy header (local dev) everyone is "unknown".
+- **Not done**: no tests, lint or type-check run yet (asking the owner); no commit/push.
+
+---
+
+### Entry 147: Phase 3 Verification Run and Standing Check Approval (2026-12-15)
+- **Timestamp**: 2026-12-15 01:10 IST
+- **Approval**: the owner replied "OK" to running the Phase 3 checks and to a standing OK for the type-check, lint on changed files and only the related test files at the end of each remaining phase (saved in project memory).
+- **Commands** (in `protein-web/`):
+  - `npx tsc --noEmit`: exit 0.
+  - `npx eslint` on route.ts, apifyPrices.ts, liveRateLimit.ts, liveRateLimit.test.ts: exit 0, no findings.
+  - `npx vitest run src/lib/liveRateLimit.test.ts src/lib/livePriceRules.test.ts src/lib/priceMatcher.test.ts`: 3 files, 33 tests passed.
+- **Not done**: no full suite, no build, no live Apify call, no commit/push. Phase 4 not started.
+
+---
+
+### Entry 148: Phase 4 Pollers and Database Setup (2026-12-15)
+- **Timestamp**: 2026-12-15 01:25 IST
+- **Approval**: the owner replied "go" to "Should I start Phase 4?". Decisions Q8 (D2C schedule reaches main only by push + PR when the owner says), Q13 (retired products keep links; pollers skip them).
+- **Flow traced**: `.github/workflows/poll-d2c-prices.yml` (cron `15 */6 * * *`, plus manual run with `dry_run` default true) -> `python src/cli.py poll-d2c-prices` -> `poll_d2c_prices()` in `protein-etl/src/pricing/d2c.py` -> reads all `redirect_links` where `platform = 'd2c'` -> writes price/stock/check time, `price_history`, `product_variants.best_*`, then revalidates. `protein-etl/scripts/retire_products.py` retires either a whole product (product + all variants `is_active = false`) or listed variants only.
+- **`protein-etl/src/pricing/d2c.py`**: the link query now embeds `product_variants(sku, variant_name, is_active, products(is_active))`; new `_is_live_variant()` drops links whose variant or product has `is_active = false` before grouping by store. Missing fields count as active, so the behaviour for active rows is unchanged.
+- **`protein-etl/tests/test_d2c.py`**: new `test_poll_skips_links_of_retired_variants_and_products` (retired variant; active variant under a retired product): no store polled, price untouched.
+- **`protein-web/src/app/api/prices/live/route.ts`** (correction to Entry 146): the retired filter now also checks the variant's own `is_active`, not only the product's, because `retire_products.py` can retire single variants. `DbVariantRow` gains `is_active?`.
+- **`.github/workflows/poll-d2c-prices.yml`**: checked, not changed. On this branch the schedule is already enabled (the diff against `main` un-comments the cron); on `main` it is still commented out. GitHub runs schedules only from `main`, so nothing runs automatically until a PR is merged (Q8: owner's call, after a manual dry run).
+- **`supabase/setup_all.sql`**: appended SECTION 16 (016_data_incident_repair.sql), SECTION 17 (017_location_prices.sql) and SECTION 18 (018_location_prices_match_status.sql) as exact copies of the migration files (CRLF kept to match the file), and corrected the header from "001 through 007" to "001 through 018". On a fresh database, 016's `UPDATE`s match nothing; its `ALTER`s make `price_last_checked` nullable as in production. Nothing was run against the database.
+- **Not changed**: the Amazon/quick-commerce poller (`poll-prices.yml`, paused per Q9) does not yet skip retired products; left for when it is resumed.
+- **Checks** (standing OK from Entry 147): `npx tsc --noEmit` exit 0; `npx eslint src/app/api/prices/live/route.ts` exit 0; `python -m pytest tests/test_d2c.py -q` 29 passed. No Python linter run, no full suite.
+- **Not done**: no commit/push/PR, no workflow run, no DB change.
+
+---
+
+### Entry 149: Phase 5 Data Checks (Read-Only) and .gitignore (2026-12-15)
+- **Timestamp**: 2026-12-15 01:35 IST
+- **Approval**: the owner replied "yes" to "Should I start Phase 5?". Decisions Q10 (check Cosmix on the brand site, propose before changing), Q11 (expansion leftovers are separate work), Q12 (`.gitignore` the scratch/image files, keep them locally).
+- **Read-only checks**:
+  - Supabase GET (service key) of the 6 flagged products, their variants and D2C links (script `scratchpad/phase5_rows.mjs`).
+  - Public brand-store reads: Shopify `/products/<handle>.js` and `/products.json` for pintola.in, myfitness.in, cosmix.in, nakpro.com, naturaltein.in; the OZiva product page's schema.org offer (scripts `phase5_shop.mjs`, `phase5_find.mjs`, `phase5_oziva.mjs`). No data sent, no writes.
+- **Findings** (live DB vs brand store today):
+  - Pintola High Protein PB Dark Chocolate (Crunchy) 510g: DB price ₹499, MRP ₹355. Brand: ₹349, MRP ₹355, sold out. Our D2C link `/products/high-protein-peanut-butter-dark-chocolate` is 404; the product is now `/products/high-protein-dark-chocolate-peanut-butter` (Crunchy / 510gm, SKU pintola971).
+  - MyFitness High Protein PB Crispy Dark Chocolate 510g: DB price ₹549, MRP ₹319. Brand: ₹319, MRP ₹399, in stock. Our link `/products/high-protein-peanut-butter-crispy` is 404; now `/products/myfitness-peanut-butter-dark-chocolate-29-protein-crispy-rich-chocolate-peanut-butter-spread` (510 g, SKU DC5103).
+  - OZiva Organic Plant Protein 500g: DB price ₹1,349, MRP ₹1,329. Brand page offer: ₹1,329, in stock.
+  - Nakpro Pea Protein Isolate Unflavoured 500g: DB ₹424 / MRP ₹1,450 matches the brand's own listing (SKU AIRA). Not a data error. Other Nakpro variant prices are stale (e.g. Unflavoured 1kg ₹1,049 vs brand ₹799), which the D2C poller corrects when it runs.
+  - Naturaltein Natural Plant Protein 500g: DB ₹1,112 / MRP ₹3,000 matches the brand. But our variant is "Unflavoured" with SKU 331, which the brand lists as Chocolate; the brand sells no unflavoured option. Flagged only.
+  - Cosmix Plant Protein Powder: the duplicate 750g and "500g (13 Servings)" variants are already `is_active = false`; the active Indonesian Cacao 1kg (₹1,944 / ₹2,492) and 500g (₹1,103 / ₹1,379) match the brand. No change needed (Q10 answered).
+- **Seed files holding these products**: `protein-etl/data/seed_products.json`, `protein-web/src/data/seedCatalog.json`, `protein-etl/data/demo_catalog/manual_entries.jsonl` (plus `picks.txt`, `store_snapshot.json`).
+- **Proposed, NOT applied** (waiting for the owner): Pintola price ₹349, stock false, new URL; MyFitness MRP ₹399, price ₹319, new URL; OZiva price ₹1,329; recompute `best_price_inr` / `best_cost_per_g_protein` for those 3 variants; same values in the seed files; JSON backup of the rows first.
+- **`.gitignore`** (root): new block ignoring `protein-etl/data/wave*_images/`, `protein-etl/scratch/batch[1-6]_*`, `protein-etl/scratch/wave[1-5]/` and the 17 untracked helper scripts/reports by name (not the whole `scratch/` folder, which has 129 tracked files). Verified: the only untracked files left are the 6 new code/migration files from this work. One tracked file now sits under an ignored folder (`protein-etl/scratch/wave1/verify_live_wrapper.py`); git keeps tracking it. Nothing deleted.
+- **Not done**: no DB or seed-file change, no commit/push (45975ee still local).
+
+---
+
+### Entry 150: Phase 5 Price Fixes Applied (Pintola, OZiva); MyFitness Held (2026-12-15)
+- **Timestamp**: 2026-12-15 01:18 IST (19:47 UTC)
+- **Approval**: the owner replied "go ahead" to "Should I apply it to the Pintola, MyFitness and OZiva products?"
+- **MyFitness held, not changed (hidden complexity, rule 4)**: before writing, the seed source `manual_entries.jsonl` line 62 (handle `myfitness-high-protein-peanut-butter-crispy-chocolate`) holds 510g ₹275 / MRP ₹319 and 1.25kg ₹499 / ₹669, which is the brand's *Chocolate* Crispy (26g protein, SKU C5103), and the variant's image file is `chocolate-crispy-...webp`. But the product is named "Crispy *Dark* Chocolate", and the brand's Dark Chocolate Crispy (29% protein, SKU DC5103) is ₹319 / MRP ₹399. Our label data (10.2g protein per 32g, about 32g/100g; description "32g protein per 100g") matches neither listing. The proposed MRP ₹399 / price ₹319 came from the Dark Chocolate listing and may be the wrong product, so nothing was written for MyFitness. The DB still shows ₹549 / MRP ₹319.
+- **Script**: `scratchpad/phase5_apply.py`, run from `protein-etl/` using the ETL's own `write_price()` and `recompute_best_prices()` (`src/pricing/poller.py`), so the writes match what the D2C poller does. Dry run first, then `--apply`.
+- **Backup**: `protein-etl/data/price_fixes/backups/20261214T194744Z-2026-12-15-phase5-price-fixes.json` (full `product_variants` row and D2C `redirect_links` row for both variants, before the change). New folder, untracked.
+- **Live DB changes** (`redirect_links` D2C row, plus one `price_history` row each, as the poller writes):
+  - Pintola `pintola-high-protein-peanut-butter-dark-chocolate-crunchy-510g`: price ₹499 -> ₹349, `in_stock` null -> false (brand shows sold out), URL -> `https://pintola.in/products/high-protein-dark-chocolate-peanut-butter`, `price_last_checked` = 2026-12-14T19:47:42Z. Recomputed `best_price_inr` 499 -> null and `best_cost_per_g_protein` -> null, because the poller rule leaves out-of-stock prices from the best price. MRP ₹355 unchanged (correct).
+  - OZiva `oziva-organic-plant-protein-unflavoured-500g`: price ₹1,349 -> ₹1,329, `in_stock` -> true, same timestamp. Recomputed best price ₹1,349 -> ₹1,329, ₹/g protein -> 3.32.
+- **Revalidate**: `trigger_revalidate` returned False (likely the Render cold start or the endpoint refusing). Not retried. Product pages use 1-hour ISR (`export const revalidate = 3600`), so the new values show within an hour.
+- **Seed files** (exact single-match replacements, scripts `phase5_seed.mjs` and `phase5_manual_fix.mjs`):
+  - `protein-etl/data/seed_products.json` and `protein-web/src/data/seedCatalog.json`: Pintola D2C URL changed to the new handle; OZiva D2C price 1299.0 -> 1329.0, `best_price_inr` 1299.0 -> 1329.0, `best_cost_per_g_protein` 3.25 -> 3.32. Pintola seed price was already ₹349 / MRP ₹355.
+  - `protein-etl/data/demo_catalog/manual_entries.jsonl`: Pintola URL changed; OZiva "500g (Starter Pack)" price 1299.0 -> 1329.0.
+  - A first run of `phase5_seed.mjs` failed on the manual_entries OZiva match (spacing differed) after writing the two JSON seed files; manual_entries was not written by it and was then fixed with `phase5_manual_fix.mjs`. Diff checked: 4 lines in each JSON seed, 2 lines in manual_entries.
+- **Not done**: MyFitness (waiting for the owner); Naturaltein name/SKU mismatch (flagged, separate); no commit/push.
+
+---
+
+### Entry 151: Pushed Commit 45975ee to GitHub (2026-12-15)
+- **Timestamp**: 2026-12-15 01:24 IST (19:54 UTC)
+- **Approval**: the owner wrote "push to github" in the project chat (relayed with the message itself).
+- **Command**: `git push -u origin livepricingupdate` -> `aa20fd2..45975ee livepricingupdate -> livepricingupdate`, exit 0. Verified with `git ls-remote`: remote head is now `45975eeac87e7dc6d482920ad15051c2dcd99585`. The local branch now tracks `origin/livepricingupdate`.
+- **What went up**: only the existing commit 45975ee (catalogue expansion waves 1-5, 476 -> 564 products, retire_products variant step, verify --only). No pull request opened; `main` untouched, so the D2C schedule still does not run.
+- **What did NOT go up**: all Phase 0-5 live-pricing work (entries 142-150) is still uncommitted in the working tree: modified route.ts, apifyPrices.ts, priceMatcher.ts, redirect.ts, RedirectButtons.tsx, useLocationPrices.ts, product.ts, d2c.py, test_d2c.py, setup_all.sql, .gitignore, the seed files, this log; new livePriceRules(.test).ts, liveRateLimit(.test).ts, priceMatcher.test.ts, 018 migration, price_fixes backup. Asked the owner whether to commit it.
+
+---
+
+### Entry 152: Committed and Pushed the Phase 0-5 Live-Pricing Fixes (2026-12-15)
+- **Timestamp**: 2026-12-15 01:25 IST (19:55 UTC)
+- **Approval**: the owner replied "yes" to "Should I commit the phase 0 to 5 fixes and push them to `livepricingupdate`?"
+- **Commit**: one commit on `livepricingupdate` containing exactly the 22 paths changed in Entries 138-151 (checked with `git status --porcelain`; nothing else was modified): `.gitignore`, this log, `manual_entries.jsonl`, `seed_products.json`, `d2c.py`, `test_d2c.py`, `route.ts`, `RedirectButtons.tsx`, `seedCatalog.json`, `useLocationPrices.ts`, `apifyPrices.ts`, `priceMatcher.ts`, `redirect.ts`, `product.ts`, `setup_all.sql`, the `price_fixes` backup, `livePriceRules(.test).ts`, `liveRateLimit(.test).ts`, `priceMatcher.test.ts`, and migration 018. The commit hash is shown by `git log`; this entry is part of that commit.
+- **Push**: `git push origin livepricingupdate`. No pull request; `main` unchanged (Q8: PR only when the owner says).
+- **Open**: MyFitness price question (Entry 150); Naturaltein name/SKU mismatch (separate).

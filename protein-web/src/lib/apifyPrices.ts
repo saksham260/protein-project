@@ -2,11 +2,11 @@ import "server-only";
 import { QuickCommercePlatform } from "@/types/product";
 import {
   buildSearchQuery,
+  explainCandidate,
   extractAsinFromUrl,
   isDirectQuickCommerceUrl,
   MatchedStorePrice,
   parseCurrencyNumber,
-  scoreCandidate,
   VariantMatchTarget,
 } from "@/lib/priceMatcher";
 
@@ -38,6 +38,32 @@ const FROM_APIFY_PLATFORM: Record<string, LiveFetchPlatform | undefined> = {
 let quotaExhaustedUntilMs = 0;
 const QUOTA_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
 
+// Actor pay-per-event prices (apify.com/quickcommerceapi/quickcommerce-prices, read 2026-12-15):
+// $0.99 per 1,000 search results, $1.99 per 1,000 item lookups; error / no_results / not_found
+// rows are not charged. Used only to log an estimate; the Apify console has the real bill.
+const USD_PER_SEARCH_RESULT = 0.00099;
+const USD_PER_ITEM_LOOKUP = 0.00199;
+let spendDay = "";
+let spendTodayUsd = 0;
+
+/** Logs this call's estimated Apify cost and the running total for the UTC day (in this process). */
+function logEstimatedSpend(mode: string, rows: ApifyDatasetRow[]): void {
+  const chargedRows = rows.filter((r) => r.status === "ok").length;
+  const callUsd = chargedRows * (mode === "items" ? USD_PER_ITEM_LOOKUP : USD_PER_SEARCH_RESULT);
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== spendDay) {
+    spendDay = today;
+    spendTodayUsd = 0;
+  }
+  spendTodayUsd += callUsd;
+  console.info(
+    "[live-prices]",
+    JSON.stringify({
+      apifySpend: { mode, rows: rows.length, chargedRows, estUsd: Number(callUsd.toFixed(5)), todayEstUsd: Number(spendTodayUsd.toFixed(4)) },
+    })
+  );
+}
+
 export function isApifyConfigured(): boolean {
   const token = process.env.APIFY_API_TOKEN?.trim() ?? "";
   return token.length >= 15 && !token.includes("your-token") && !token.includes("placeholder");
@@ -45,6 +71,8 @@ export function isApifyConfigured(): boolean {
 
 interface ApifyDatasetRow {
   mode?: string;
+  query?: string | null;
+  error?: string | null;
   status?: "ok" | "no_results" | "not_found" | "not_available" | "error" | string;
   platform?: string;
   productId?: string | number | null;
@@ -78,13 +106,26 @@ async function runApifyActor(input: Record<string, unknown>): Promise<ApifyDatas
 
     if (res.status === 402 || res.status === 403) {
       quotaExhaustedUntilMs = Date.now() + QUOTA_COOLDOWN_MS;
+      console.warn(
+        "[live-prices]",
+        JSON.stringify({ apifyHttpStatus: res.status, note: "credit exhausted or token refused; live prices paused 30 min" })
+      );
       return null;
     }
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.warn("[live-prices]", JSON.stringify({ apifyHttpStatus: res.status, mode: input.mode ?? null }));
+      return null;
+    }
 
     const rows = (await res.json()) as unknown;
-    return Array.isArray(rows) ? (rows as ApifyDatasetRow[]) : null;
-  } catch {
+    if (!Array.isArray(rows)) return null;
+    logEstimatedSpend(String(input.mode ?? ""), rows as ApifyDatasetRow[]);
+    return rows as ApifyDatasetRow[];
+  } catch (err) {
+    console.warn(
+      "[live-prices]",
+      JSON.stringify({ apifyFetchError: err instanceof Error ? err.message : String(err), mode: input.mode ?? null })
+    );
     return null;
   }
 }
@@ -113,6 +154,46 @@ function resolveDirectItemRef(spec: PlatformLookupSpec): string | null {
   return null;
 }
 
+/**
+ * One server-log line per store per lookup: what the store answered (status counts and the
+ * actor's error text), which rules rejected its rows, and what was picked. Logs only; no data
+ * is written. Search the server log for "[live-prices]".
+ */
+function logPlatformOutcome(
+  platform: LiveFetchPlatform,
+  target: VariantMatchTarget,
+  allRows: ApifyDatasetRow[],
+  platformRows: ApifyDatasetRow[],
+  picked: ApifyDatasetRow | null,
+  pickedScore: number,
+  rejects: Record<string, number>
+): void {
+  const statusCounts: Record<string, number> = {};
+  const errors = new Set<string>();
+  for (const row of platformRows) {
+    const status = row.status ?? "unknown";
+    statusCounts[status] = (statusCounts[status] ?? 0) + 1;
+    if (row.error) errors.add(String(row.error).slice(0, 160));
+  }
+  const firstRow = allRows[0];
+  console.info(
+    "[live-prices]",
+    JSON.stringify({
+      platform,
+      variantId: target.variantId,
+      mode: firstRow?.mode ?? null,
+      query: firstRow?.query ?? null,
+      rows: platformRows.length,
+      status: statusCounts,
+      errors: [...errors],
+      rejects,
+      picked: picked
+        ? { name: picked.name ?? null, price: picked.price ?? null, productId: picked.productId ?? null, score: pickedScore }
+        : null,
+    })
+  );
+}
+
 function pickBestRowForPlatform(
   platform: LiveFetchPlatform,
   target: VariantMatchTarget,
@@ -125,15 +206,22 @@ function pickBestRowForPlatform(
     (r) => FROM_APIFY_PLATFORM[(r.platform ?? "").trim().toLowerCase()] === platform
   );
   if (platformRows.length > 0 && platformRows.every((r) => r.status === "error")) {
+    logPlatformOutcome(platform, target, rows, platformRows, null, -1, {});
     return null;
   }
 
   let bestRow: ApifyDatasetRow | null = null;
   let bestScore = -1;
+  let runnerUpRow: ApifyDatasetRow | null = null;
+  let runnerUpScore = -1;
+  const rejects: Record<string, number> = {};
 
   for (const row of platformRows) {
     if (row.status && row.status !== "ok") continue;
-    if (row.currency && row.currency.toUpperCase() !== "INR") continue;
+    if (row.currency && row.currency.toUpperCase() !== "INR") {
+      rejects.currency = (rejects.currency ?? 0) + 1;
+      continue;
+    }
 
     const price = parseCurrencyNumber(row.price);
     const inStock =
@@ -145,9 +233,12 @@ function pickBestRowForPlatform(
         ? true
         : null;
 
-    if (price === null && inStock !== false) continue;
+    if (price === null && inStock !== false) {
+      rejects.no_price = (rejects.no_price ?? 0) + 1;
+      continue;
+    }
 
-    const score = scoreCandidate(target, {
+    const { score, reason } = explainCandidate(target, {
       title: row.name ?? "",
       brand: row.brand ?? "",
       packSizeText: row.quantity ?? "",
@@ -155,14 +246,33 @@ function pickBestRowForPlatform(
       inStock,
       isDirectUrlFetch,
     });
+    if (reason) rejects[reason] = (rejects[reason] ?? 0) + 1;
 
     if (score > bestScore) {
+      runnerUpScore = bestScore;
+      runnerUpRow = bestRow;
       bestScore = score;
       bestRow = row;
+    } else if (score > runnerUpScore) {
+      runnerUpScore = score;
+      runnerUpRow = row;
     }
   }
 
-  if (!bestRow || bestScore < 0) {
+  // Two different listings scoring the same at different prices: we can't tell which one is the
+  // variant, so report no match rather than show a price that may belong to another flavour or size.
+  const isAmbiguous =
+    !isDirectUrlFetch &&
+    bestRow !== null &&
+    runnerUpRow !== null &&
+    bestScore >= 0 &&
+    runnerUpScore === bestScore &&
+    parseCurrencyNumber(runnerUpRow.price) !== parseCurrencyNumber(bestRow.price);
+  if (isAmbiguous) rejects.ambiguous_tie = (rejects.ambiguous_tie ?? 0) + 1;
+
+  logPlatformOutcome(platform, target, rows, platformRows, isAmbiguous || bestScore < 0 ? null : bestRow, bestScore, rejects);
+
+  if (!bestRow || bestScore < 0 || isAmbiguous) {
     return {
       matched: false,
       priceInr: null,
@@ -231,6 +341,32 @@ export async function fetchApifyOffersForVariant(
   const coords = location?.coords ?? DEFAULT_INDIA_COORDS;
   const pincode = location?.pincode?.trim() || undefined;
 
+  const storeErrors = new Set<LiveFetchPlatform>();
+  await lookupOnce(target, specs, coords, pincode, results, storeErrors);
+
+  // Zepto and Instamart often answer "The platform didn't respond. Not charged; try again later."
+  // Those rows cost nothing, so retry just the stores that failed, once.
+  const retrySpecs = specs.filter((s) => storeErrors.has(s.platform));
+  if (retrySpecs.length > 0) {
+    await lookupOnce(target, retrySpecs, coords, pincode, results, new Set());
+  }
+
+  return results;
+}
+
+/**
+ * One round of lookups: saved item IDs/URLs first (`items` mode), then a search for the rest.
+ * Writes each store's outcome into `results`; adds a store to `storeErrors` when the store
+ * itself failed (every row an error) while the Apify call succeeded.
+ */
+async function lookupOnce(
+  target: VariantMatchTarget,
+  specs: PlatformLookupSpec[],
+  coords: { lat: number; lon: number },
+  pincode: string | undefined,
+  results: Partial<Record<LiveFetchPlatform, MatchedStorePrice | null>>,
+  storeErrors: Set<LiveFetchPlatform>
+): Promise<void> {
   const directSpecs: Array<{ spec: PlatformLookupSpec; itemRef: string }> = [];
   const searchSpecs: PlatformLookupSpec[] = [];
 
@@ -268,6 +404,7 @@ export async function fetchApifyOffersForVariant(
           searchSpecs.push(spec);
         } else {
           results[spec.platform] = picked;
+          if (picked === null) storeErrors.add(spec.platform);
         }
       }
     }
@@ -287,10 +424,13 @@ export async function fetchApifyOffersForVariant(
 
     const rows = await runApifyActor(searchPayload);
     for (const spec of searchSpecs) {
-      results[spec.platform] =
-        rows === null ? null : pickBestRowForPlatform(spec.platform, target, rows, false, null);
+      if (rows === null) {
+        results[spec.platform] = null;
+        continue;
+      }
+      const picked = pickBestRowForPlatform(spec.platform, target, rows, false, null);
+      results[spec.platform] = picked;
+      if (picked === null) storeErrors.add(spec.platform);
     }
   }
-
-  return results;
 }

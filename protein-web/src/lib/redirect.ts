@@ -120,6 +120,11 @@ export interface ResolvedStoreOffer {
   inStock: boolean | null;
   deliveryEta: string | null;
   priceLastChecked: string | null;
+  /**
+   * Quick-commerce only: the store answered for the viewer's pincode but lists no matching
+   * product, and we have no earlier price for it there.
+   */
+  notSoldHere: boolean;
   /** True ONLY when >= 2 in-stock stores have known prices and this store matches the lowest price. */
   isCheapest: boolean;
 }
@@ -228,6 +233,7 @@ export function resolveVariantStorePrices(
       inStock,
       deliveryEta,
       priceLastChecked,
+      notSoldHere: Boolean(loc && loc.match_status === "not_sold" && price === null),
       isCheapest: false,
     };
   });
