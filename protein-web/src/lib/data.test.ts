@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyFilters } from "./catalog";
-import { getProductBySlug, getProducts, getTestReports, getTopPicks, toListProduct } from "./data";
+import { getProductBySlug, getProducts, getTestReports, toListProduct } from "./data";
 import { ProductWithVariants } from "@/types/product";
 
 function makeProduct(overrides: Partial<ProductWithVariants> = {}): ProductWithVariants {
@@ -300,17 +300,6 @@ describe("Suite 17: Data Layer and Filtering", () => {
     const [first] = await getProducts();
     expect((await getProductBySlug(first.slug))?.id).toBe(first.id);
     expect(await getProductBySlug("no-such-product")).toBeNull();
-  });
-
-  it("top picks have no red flags and an ingredient list", async () => {
-    const picks = await getTopPicks();
-    expect(picks.length).toBeGreaterThan(0);
-    for (const { product } of picks) {
-      const winner = product.variants.find((v) => v.id === product.matched_variant_id);
-      expect(winner?.red_flags ?? []).toEqual([]);
-      expect(winner?.ingredient_list.length).toBeGreaterThan(0);
-      expect(winner?.is_available).not.toBe(false);
-    }
   });
 
   it("has no lab reports to show when no database is configured", async () => {

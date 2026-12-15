@@ -2,15 +2,12 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ProductWithVariants } from "@/types/product";
-import { AwardCategory } from "@/lib/topPicksConfig";
 import { getProducts } from "@/lib/catalogClient";
 import { CATEGORIES, PROTEIN_TIERS } from "@/lib/constants";
 import { useCategory } from "@/context/CategoryContext";
 import { ProductCard } from "@/components/product/ProductCard";
-import { AwardProductCard } from "@/components/product/AwardProductCard";
 import { SuggestedForYou } from "@/components/product/SuggestedForYou";
 import { RotatingText } from "@/components/ui/RotatingText";
 
@@ -47,13 +44,6 @@ const HERO_QUICK_FILTERS = [
     href: "/explore?clean=true&sort=cost_per_g_asc",
     icon: "🛡️",
   },
-  {
-    label: "",
-    metric: "10-Min",
-    suffix: " Delivery",
-    href: "/explore?near=1&sort=cost_per_g_asc",
-    icon: "🚀",
-  },
 ];
 
 export interface HomeClientProps {
@@ -61,11 +51,6 @@ export interface HomeClientProps {
   initialProducts: ProductWithVariants[];
   totalProducts: number;
   categoryCounts: Record<string, number>;
-  topPicks: Array<{
-    award: AwardCategory;
-    product: ProductWithVariants;
-    editorialBlurb?: string;
-  }>;
 }
 
 const INITIAL_BATCH_SIZE = 12;
@@ -85,10 +70,8 @@ export const HomeClient: React.FC<HomeClientProps> = ({
   initialProducts,
   totalProducts,
   categoryCounts,
-  topPicks,
 }) => {
-  const router = useRouter();
-  const { activeCategory, setActiveCategory } = useCategory();
+  const { activeCategory } = useCategory();
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_BATCH_SIZE);
   const [catalog, setCatalog] = useState<ProductWithVariants[]>(initialProducts);
   const fullCatalogRequested = useRef(false);
@@ -125,19 +108,6 @@ export const HomeClient: React.FC<HomeClientProps> = ({
     };
   }, [activeCategory, visibleCount, totalProducts]);
 
-  const handleSelectCategory = (slug: string) => {
-    if (slug === "all") {
-      setActiveCategory("all");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (slug === "top-picks") {
-      setActiveCategory("top-picks");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      setActiveCategory(slug);
-      router.push(`/category/${slug}`);
-    }
-  };
-
   return (
     <div className="flex flex-col min-h-screen">
       {/* Compact Clinical Studio Hero */}
@@ -163,8 +133,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({
 
           <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed font-sans">
             Compare true <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">₹/g</span>{" "}
-            protein cost and live <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">10-minute</span>{" "}
-            delivery stock across India.
+            protein cost and check live prices across Blinkit, Zepto and more.
           </p>
 
           {/* Quick-Filter Action Chips */}
@@ -190,40 +159,6 @@ export const HomeClient: React.FC<HomeClientProps> = ({
       </section>
 
       <div className="container max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-20 flex flex-col gap-10 sm:gap-14">
-        {/* Top Picks Active Tab View */}
-        {activeCategory === "top-picks" && (
-          <section className="flex flex-col gap-6 sm:gap-8 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-3 border-b border-[var(--border-hairline)]">
-              <div>
-                <span className="text-xs font-sans font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                  Picked by Formula
-                </span>
-                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] mt-0.5 tracking-tight">
-                  Top Value Picks
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleSelectCategory("all")}
-                className="px-4 py-2 rounded-full bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] text-xs font-sans font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors self-start sm:self-auto cursor-pointer"
-              >
-                ← Back to All Products
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 items-stretch">
-              {topPicks.map(({ award, product, editorialBlurb }) => (
-                <AwardProductCard
-                  key={award.id}
-                  award={award}
-                  product={product}
-                  editorialBlurb={editorialBlurb}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* Default "All" Products Experience */}
         {activeCategory === "all" && (
           <>

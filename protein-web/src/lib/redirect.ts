@@ -20,9 +20,21 @@ export interface RedirectLinkOption {
 }
 
 /** Fixed display order across Product Detail, Cart Drawer, and Compare views. */
-export const PLATFORM_ORDER: Platform[] = ["d2c", "amazon", "blinkit", "zepto", "instamart"];
+export const PLATFORM_ORDER: Platform[] = [
+  "d2c",
+  "amazon",
+  "blinkit",
+  "zepto",
+  "instamart",
+  "flipkart_minutes",
+];
 
-const QUICK_COMMERCE_PLATFORMS: QuickCommercePlatform[] = ["blinkit", "zepto", "instamart"];
+const QUICK_COMMERCE_PLATFORMS: QuickCommercePlatform[] = [
+  "blinkit",
+  "zepto",
+  "instamart",
+  "flipkart_minutes",
+];
 
 /** Freshness windows used for JSON-LD structured data & live revalidation TTL checks. */
 export const AMAZON_PRICE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -83,6 +95,11 @@ export function buildRedirectUrl(
       return ctx.directUrl && ctx.directUrl.startsWith("http")
         ? ctx.directUrl
         : `https://www.swiggy.com/instamart/search?query=${query}`;
+    case "flipkart_minutes":
+      // marketplace=HYPERLOCAL limits Flipkart's search to Minutes (quick-commerce) listings.
+      return ctx.directUrl && ctx.directUrl.startsWith("http")
+        ? ctx.directUrl
+        : `https://www.flipkart.com/search?q=${query}&marketplace=HYPERLOCAL`;
     case "d2c":
       return ctx.directUrl && ctx.directUrl.startsWith("http") ? ctx.directUrl : "#";
   }

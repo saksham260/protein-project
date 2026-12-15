@@ -63,7 +63,7 @@ export const SuggestedForYou: React.FC = () => {
     const byId = new Map(products.map((p) => [p.id, p]));
     return recent.flatMap((r) => {
       const product = byId.get(r.productId);
-      return product ? [{ product, wentToBuy: r.wentToBuy }] : [];
+      return product ? [product] : [];
     });
   }, [recent, products]);
 
@@ -116,13 +116,8 @@ export const SuggestedForYou: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 items-stretch">
-          {items.map(({ product, wentToBuy }) => (
-            <div key={`suggested-${product.id}`} className="relative h-full">
-              {wentToBuy && (
-                <span className="absolute bottom-[132px] left-5 z-20 px-2 py-0.5 rounded-md bg-[var(--accent-primary)] text-[var(--accent-on-primary)] text-[10px] font-sans font-semibold shadow-xs pointer-events-none">
-                  Went to buy
-                </span>
-              )}
+          {items.map((product) => (
+            <div key={`suggested-${product.id}`} className="h-full">
               <ProductCard product={product} />
             </div>
           ))}

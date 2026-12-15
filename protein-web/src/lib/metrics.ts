@@ -45,7 +45,7 @@ const MULTI_UNIT_BUNDLE_RE =
   /(?:pack|carton|box)\s+of\s+\d+|\b\d+\s*x\s*\d+|\b(?:[2-9]|\d{2,})\s+(?:bars?|sachets?|bottles?|packs?|cans?|tetrapaks?|pouches)\b/i;
 
 /**
- * Consistent headline protein & calorie figures shared by ProductCard, AwardProductCard, and ProductDetail:
+ * Consistent headline protein & calorie figures shared by ProductCard and ProductDetail:
  * - Single-consume retail packs (bars/chips/cookies <= 90g, RTD bottles <= 400ml, not multi-packs) show total pack protein & calories ("Per Pack" / "Per Bar" / "Per Bottle").
  * - Multi-serving tubs/jars/cereals and multi-unit cartons ("Pack of 10 bars", "Carton of 30") show per-serving / per-unit protein & calories ("Per Scoop", "Per Bar", "Per Serving", etc.).
  */

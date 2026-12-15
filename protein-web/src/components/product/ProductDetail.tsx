@@ -111,31 +111,6 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
 
   return (
     <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-8 font-sans">
-      {/* Clean Sans Breadcrumbs */}
-      <nav
-        aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-2 text-xs font-sans text-[var(--text-muted)]"
-      >
-        <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">
-          Home
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/explore" className="hover:text-[var(--text-primary)] transition-colors">
-          Explore
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link
-          href={`/category/${category.slug}`}
-          className="hover:text-[var(--text-primary)] transition-colors"
-        >
-          {category.name}
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span className="text-[var(--text-primary)] font-semibold truncate max-w-[260px] sm:max-w-md">
-          {product.name}
-        </span>
-      </nav>
-
       {/* Split-Screen Studio Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Left Side: Studio Framed Product Image */}

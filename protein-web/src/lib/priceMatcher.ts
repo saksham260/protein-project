@@ -41,6 +41,7 @@ export function isDirectQuickCommerceUrl(
   if (platform === "blinkit") return /blinkit\.com\/prn\//i.test(url);
   if (platform === "zepto") return /zeptonow\.com\/pn\//i.test(url) || /zepto\.com\/pn\//i.test(url);
   if (platform === "instamart") return /swiggy\.com\/instamart\/item\//i.test(url);
+  if (platform === "flipkart_minutes") return /flipkart\.com\/.+\/p\/itm/i.test(url);
   return false;
 }
 

@@ -15,7 +15,11 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={(e) => {
+        // The circle reveal grows from the centre of this button.
+        const rect = e.currentTarget.getBoundingClientRect();
+        toggleTheme({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+      }}
       aria-label={
         isDark ? "Switch to Clinical Lab Light theme" : "Switch to Athletic Slate Dark theme"
       }
@@ -25,9 +29,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
         className
       )}
     >
-      {/* Sun icon shown in dark mode */}
+      {/* Sun icon shown in dark mode; spins and grows in when switching to dark */}
       <svg
-        className="w-4 h-4 hidden dark:block"
+        className="absolute inset-0 m-auto w-4 h-4 transition-[rotate,scale,opacity] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none -rotate-90 scale-0 opacity-0 dark:rotate-0 dark:scale-100 dark:opacity-100"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -46,9 +50,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
         <path d="m6.34 17.66-1.41 1.41" />
         <path d="m19.07 4.93-1.41 1.41" />
       </svg>
-      {/* Moon icon shown in light mode */}
+      {/* Moon icon shown in light mode; spins and grows in when switching to light */}
       <svg
-        className="w-4 h-4 block dark:hidden"
+        className="absolute inset-0 m-auto w-4 h-4 transition-[rotate,scale,opacity] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none rotate-0 scale-100 opacity-100 dark:rotate-90 dark:scale-0 dark:opacity-0"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

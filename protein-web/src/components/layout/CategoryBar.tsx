@@ -11,7 +11,6 @@ export interface CategoryBarProps {
 
 export const PRIMARY_CATEGORY_TABS = [
   { id: "all", name: "Home", icon: "🏠" },
-  { id: "top-picks", name: "Top Picks", icon: "🏆" },
   ...CATEGORIES.filter((cat) => (PRIMARY_CATEGORY_SLUGS as readonly string[]).includes(cat.slug)).map((cat) => ({
     id: cat.slug,
     name: cat.name,
@@ -25,7 +24,6 @@ export const SECONDARY_CATEGORIES = CATEGORIES.filter(
 
 export const CATEGORY_TABS = [
   { id: "all", name: "Home", icon: "🏠" },
-  { id: "top-picks", name: "Top Picks", icon: "🏆" },
   ...CATEGORIES.map((cat) => ({
     id: cat.slug,
     name: cat.name,

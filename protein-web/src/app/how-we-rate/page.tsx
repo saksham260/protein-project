@@ -6,7 +6,7 @@ import { PROTEIN_TIERS } from "@/lib/constants";
 export const metadata = {
   title: `How We Rate — ${SITE_NAME}`,
   description:
-    "How cost per gram, protein density, tiers, red flags and Top Picks are worked out, and what we can't check.",
+    "How cost per gram, protein density, tiers and red flags are worked out, and what we can't check.",
   alternates: { canonical: "/how-we-rate" },
 };
 
@@ -68,14 +68,6 @@ export default function HowWeRatePage() {
         </p>
       </InfoSection>
 
-      <InfoSection title="Top Picks">
-        <p>
-          Chosen by formula: the lowest cost per gram in each category, among in-stock products with
-          an ingredient list and no red flags. They are the best value on paper, not personal
-          recommendations or test winners.
-        </p>
-      </InfoSection>
-
       <InfoSection title="Best value lists">
         <p>
           Each list ranks products by cost per gram of protein, using each product&apos;s best-value
@@ -102,7 +94,7 @@ export default function HowWeRatePage() {
       <InfoSection title="Commissions">
         <p>
           We may earn a commission from some store links. Commissions play no part in tiers, red
-          flags, Top Picks or product order, and no brand can pay to change them.
+          flags or product order, and no brand can pay to change them.
         </p>
       </InfoSection>
     </InfoPage>

@@ -16,6 +16,9 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const SESSION_CHECK_COOLDOWN_MS = 15 * 60 * 1000; // 15 min client-side dedup per (variant, pincode)
 const CLIENT_LIVE_FETCH_TIMEOUT_MS = 60_000;
 const TIMEOUT_REREAD_DELAY_MS = 30_000; // after a timed-out live check, re-read saved prices once
+// While a live check runs, re-read this pincode's saved rows for those variants every few seconds:
+// the server saves each store's price as soon as that store answers, so rows fill in one by one.
+const LIVE_POLL_INTERVAL_MS = 3_000;
 
 // Shared module-level caches so 400+ ProductCards share ONE Supabase query and live updates broadcast everywhere.
 const cacheByPincode = new Map<string, VariantLocationPriceMap>();
@@ -132,6 +135,23 @@ export function upsertAmazonLinksInCache(links: RedirectLink[]): void {
   emitChange();
 }
 
+/** Reads the saved rows of a few variants at one pincode and merges them into the shared cache. */
+async function readSavedRowsForVariants(pincode: string, variantIds: string[]): Promise<void> {
+  if (!PINCODE_PATTERN.test(pincode) || variantIds.length === 0 || !isSupabaseConfigured()) return;
+  try {
+    const { data, error } = await createClient()
+      .from("location_prices")
+      .select("*")
+      .eq("pincode", pincode)
+      .in("variant_id", variantIds);
+    if (!error && data && data.length > 0) {
+      upsertLocationPricesInCache(pincode, data as LocationPrice[]);
+    }
+  } catch {
+    // A missed poll is fine: the next one, or the live check's own response, brings the rows.
+  }
+}
+
 /** Force re-fetch cached location prices for a pincode from Supabase. */
 export function refreshLocationPrices(pincode: string): Promise<void> {
   return fetchForPincode(pincode, true);
@@ -160,6 +180,11 @@ function triggerLivePriceBatch(
   const timer = setTimeout(() => controller.abort(), CLIENT_LIVE_FETCH_TIMEOUT_MS);
 
   const task = (async () => {
+    const poller = pincode
+      ? setInterval(() => {
+          void readSavedRowsForVariants(pincode, pendingIds);
+        }, LIVE_POLL_INTERVAL_MS)
+      : null;
     try {
       const res = await fetch("/api/prices/live", {
         method: "POST",
@@ -209,6 +234,7 @@ function triggerLivePriceBatch(
       }
     } finally {
       clearTimeout(timer);
+      if (poller) clearInterval(poller);
       for (const id of pendingIds) {
         inflightLiveChecks.delete(`${id}|${scope}`);
       }
