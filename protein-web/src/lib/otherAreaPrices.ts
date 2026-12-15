@@ -3,7 +3,7 @@ import type { LocationPrice, QuickCommercePlatform } from "@/types/product";
 /** Newest saved quick-commerce price per store, taken from pincodes other than the viewer's. */
 export type OtherAreaPriceMap = Partial<Record<QuickCommercePlatform, LocationPrice>>;
 
-const QUICK_PLATFORMS: QuickCommercePlatform[] = ["blinkit", "zepto", "instamart"];
+const QUICK_PLATFORMS: QuickCommercePlatform[] = ["blinkit", "zepto", "instamart", "flipkart_minutes"];
 
 function checkedAtMs(row: Pick<LocationPrice, "price_last_checked">): number {
   if (!row.price_last_checked) return Number.NaN;

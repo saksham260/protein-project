@@ -9,9 +9,10 @@ import {
   parseCurrencyNumber,
   VariantMatchTarget,
 } from "@/lib/priceMatcher";
+import { createConcurrencyLimiter } from "@/lib/concurrencyLimit";
 
 export type LiveFetchPlatform = QuickCommercePlatform | "amazon";
-type ApifyPlatformName = "BlinkIt" | "Zepto" | "Swiggy" | "Amazon";
+type ApifyPlatformName = "BlinkIt" | "Zepto" | "Swiggy" | "Minutes" | "Amazon";
 
 const APIFY_SYNC_URL =
   "https://api.apify.com/v2/acts/quickcommerceapi~quickcommerce-prices/run-sync-get-dataset-items?timeout=45&maxTotalChargeUsd=0.025";
@@ -22,6 +23,8 @@ const TO_APIFY_PLATFORM: Record<LiveFetchPlatform, ApifyPlatformName> = {
   blinkit: "BlinkIt",
   zepto: "Zepto",
   instamart: "Swiggy",
+  // Flipkart Minutes needs a 6-digit pincode (the route only looks up dark stores when one is set).
+  flipkart_minutes: "Minutes",
   amazon: "Amazon",
 };
 
@@ -31,8 +34,16 @@ const FROM_APIFY_PLATFORM: Record<string, LiveFetchPlatform | undefined> = {
   swiggy: "instamart",
   "swiggy instamart": "instamart",
   instamart: "instamart",
+  minutes: "flipkart_minutes",
+  "flipkart minutes": "flipkart_minutes",
+  flipkart_minutes: "flipkart_minutes",
   amazon: "amazon",
 };
+
+// Each store is looked up in its own actor run, so one product page can start 3-4 runs at once.
+// Apify's Free plan allows 5 concurrent runs; keep one spare. Extra lookups wait their turn.
+const MAX_CONCURRENT_APIFY_RUNS = 4;
+const limitApifyRuns = createConcurrencyLimiter(MAX_CONCURRENT_APIFY_RUNS);
 
 // Short cooldown if the monthly free $5.00 Apify quota is exhausted (HTTP 402/403)
 let quotaExhaustedUntilMs = 0;
@@ -88,7 +99,11 @@ interface ApifyDatasetRow {
   url?: string | null;
 }
 
-async function runApifyActor(input: Record<string, unknown>): Promise<ApifyDatasetRow[] | null> {
+function runApifyActor(input: Record<string, unknown>): Promise<ApifyDatasetRow[] | null> {
+  return limitApifyRuns(() => runApifyActorNow(input));
+}
+
+async function runApifyActorNow(input: Record<string, unknown>): Promise<ApifyDatasetRow[] | null> {
   if (!isApifyConfigured()) return null;
   if (Date.now() < quotaExhaustedUntilMs) return null;
 
@@ -105,6 +120,16 @@ async function runApifyActor(input: Record<string, unknown>): Promise<ApifyDatas
     });
 
     if (res.status === 402 || res.status === 403) {
+      // A run refused for too many concurrent runs or too much memory is temporary: treat it as
+      // a store error (retried later), not as spent credit, so live prices are not paused.
+      const body = await res.text().catch(() => "");
+      if (/concurrent|memory/i.test(body)) {
+        console.warn(
+          "[live-prices]",
+          JSON.stringify({ apifyHttpStatus: res.status, note: "run refused for account limits (concurrency/memory); not paused", detail: body.slice(0, 200) })
+        );
+        return null;
+      }
       quotaExhaustedUntilMs = Date.now() + QUOTA_COOLDOWN_MS;
       console.warn(
         "[live-prices]",
@@ -327,7 +352,8 @@ function pickBestRowForPlatform(
 
 /**
  * Fetches live prices, stock, and delivery ETAs across any subset of
- * (blinkit, zepto, instamart, amazon) for one variant using batched Apify calls.
+ * (blinkit, zepto, instamart, flipkart_minutes, amazon) for one variant. The live route calls it
+ * once per store so each store's answer can be saved as soon as it arrives.
  * Returns a map of platform -> MatchedStorePrice (or null when the API call itself failed).
  */
 export async function fetchApifyOffersForVariant(

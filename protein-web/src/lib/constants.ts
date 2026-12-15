@@ -164,5 +164,6 @@ export const PLATFORM_INFO = {
   blinkit: { name: "Blinkit", color: "#F8CB46", icon: "⚡" },
   zepto: { name: "Zepto", color: "#7B2CBF", icon: "🚀" },
   instamart: { name: "Instamart", color: "#FC8019", icon: "🛵" },
+  flipkart_minutes: { name: "Flipkart Minutes", color: "#2874F0", icon: "🛍️" },
   d2c: { name: "Brand Store", color: "#00D4AA", icon: "🏪" },
 } as const;

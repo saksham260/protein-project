@@ -2,7 +2,7 @@ export type ProteinTier = "Tier 1" | "Tier 2" | "Tier 3" | "Tier 4";
 
 export type FlagSeverity = "high" | "amber" | "info";
 
-export type Platform = "amazon" | "blinkit" | "zepto" | "instamart" | "d2c";
+export type Platform = "amazon" | "blinkit" | "zepto" | "instamart" | "flipkart_minutes" | "d2c";
 
 export interface Brand {
   id: string;
@@ -49,7 +49,7 @@ export interface RedirectLink {
   created_at: string;
 }
 
-export type QuickCommercePlatform = "blinkit" | "zepto" | "instamart";
+export type QuickCommercePlatform = "blinkit" | "zepto" | "instamart" | "flipkart_minutes";
 
 export interface LocationPrice {
   id: string;

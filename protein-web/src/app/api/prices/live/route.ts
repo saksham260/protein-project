@@ -12,6 +12,7 @@ import { resolvePincodeToCoords } from "@/lib/pincodeCoords";
 import {
   extractAsinFromUrl,
   isDirectQuickCommerceUrl,
+  MatchedStorePrice,
   VariantMatchTarget,
 } from "@/lib/priceMatcher";
 import {
@@ -30,11 +31,19 @@ import { isSearchRedirectUrl } from "@/lib/redirect";
 import { clientIpFromHeaders, LiveLookupRateLimiter } from "@/lib/liveRateLimit";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const QUICK_PLATFORMS: QuickCommercePlatform[] = ["blinkit", "zepto", "instamart"];
+const QUICK_PLATFORMS: QuickCommercePlatform[] = ["blinkit", "zepto", "instamart", "flipkart_minutes"];
+// Dark stores the database cannot store yet (its platform CHECK constraint rejects them, e.g.
+// flipkart_minutes before migration 019). Found when marking rows as refreshing, before any
+// Apify call, so no credit is spent on a store whose result could not be saved. Kept in memory.
+const platformsRejectedByDb = new Set<QuickCommercePlatform>();
+const CHECK_VIOLATION = "23514";
 
 const MAX_VARIANTS_PER_REQUEST = 4;
 const AMAZON_KEYWORD_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // no ASIN saved yet: keyword search at most weekly
 const AMAZON_MISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // Amazon listed nothing matching: try again next week
+// Free Apify credit goes to dark stores first (owner decision, 15 Dec 2026): regular Amazon.in is
+// not looked up live and keeps its last saved price. Set to true to look Amazon up again.
+const AMAZON_LIVE_LOOKUPS_ENABLED = false;
 
 // Per-visitor limits on lookups that spend Apify credit (one instance for the whole process).
 const rateLimiter = new LiveLookupRateLimiter();
@@ -321,6 +330,7 @@ export async function POST(request: NextRequest) {
             (r) => r.variant_id === variant.id && r.platform === platform
           );
           if (locationSkipReason(existingLoc, nowMs) !== null) continue;
+          if (platformsRejectedByDb.has(platform)) continue;
 
           const memLockKey = `qc:${variant.id}:${platform}:${pincode}`;
           if (inflightLocks.has(memLockKey)) continue;
@@ -351,7 +361,7 @@ export async function POST(request: NextRequest) {
         const missCoolingDown = (amazonMissUntil.get(variant.id) ?? 0) > nowMs;
         const amzLockKey = `amz:${variant.id}`;
 
-        if (isFresh || missCoolingDown) {
+        if (!AMAZON_LIVE_LOOKUPS_ENABLED || isFresh || missCoolingDown) {
           returnedAmazonLinks.push(amazonLink);
         } else if (!inflightLocks.has(amzLockKey)) {
           inflightLocks.add(amzLockKey);
@@ -376,7 +386,7 @@ export async function POST(request: NextRequest) {
 
         // Mark quick-commerce rows as being refreshed before calling Apify
         if (qcPlatformsRefreshing.length > 0 && pincode) {
-          await Promise.allSettled(
+          const lockResults = await Promise.allSettled(
             qcPlatformsRefreshing.map((platform) => {
               const existingLoc = existingLocationRows.find(
                 (r) => r.variant_id === variant.id && r.platform === platform
@@ -400,20 +410,30 @@ export async function POST(request: NextRequest) {
               );
             })
           );
+          lockResults.forEach((result, i) => {
+            const platform = qcPlatformsRefreshing[i];
+            if (result.status === "fulfilled" && result.value.error?.code === CHECK_VIOLATION) {
+              platformsRejectedByDb.add(platform);
+              console.warn(
+                "[live-prices]",
+                JSON.stringify({ platform, note: "database rejects this store (apply migration 019); its live lookups are skipped until restart" })
+              );
+            }
+          });
         }
+        // Stores the database just refused are not looked up, so no credit is spent on them.
+        const specsToRun = specsToFetch.filter(
+          (spec) => spec.platform === "amazon" || !platformsRejectedByDb.has(spec.platform)
+        );
 
-        // Batched Apify execution covering all due platforms for this variant
-        const offersByPlatform = await fetchApifyOffersForVariant(target, specsToFetch, {
-          pincode: pincode || undefined,
-          coords,
-        });
-
-        // Persist quick-commerce results
-        for (const platform of qcPlatformsRefreshing) {
+        // Saves one dark store's result as soon as that store answers.
+        const persistQuickCommerce = async (
+          platform: QuickCommercePlatform,
+          offer: MatchedStorePrice | null
+        ): Promise<void> => {
           const existingLoc = existingLocationRows.find(
             (r) => r.variant_id === variant.id && r.platform === platform
           );
-          const offer = offersByPlatform[platform] ?? null;
           const write = buildLocationWrite(existingLoc, offer, nowIso);
           const key = { variantId: variant.id, platform, pincode };
 
@@ -427,7 +447,7 @@ export async function POST(request: NextRequest) {
             anyRefreshed = true;
           }
 
-          if (write.kind !== "matched") continue;
+          if (write.kind !== "matched") return;
           const nextPrice = write.fields.price_inr;
 
           if (
@@ -460,19 +480,20 @@ export async function POST(request: NextRequest) {
               .eq("id", baseLink.id);
             if (!linkError && productSlug) touchedSlugs.add(productSlug);
           }
-        }
+        };
 
-        // Persist nationwide Amazon result
-        if (refreshingAmazonLink) {
-          const offer = offersByPlatform.amazon ?? null;
+        // Saves the nationwide Amazon result (only runs when AMAZON_LIVE_LOOKUPS_ENABLED).
+        const persistAmazon = async (offer: MatchedStorePrice | null): Promise<void> => {
+          const amazonToRefresh = refreshingAmazonLink;
+          if (!amazonToRefresh) return;
           if (offer && !offer.matched) {
             // Amazon listed nothing matching: keep the stored price and its timestamp untouched.
             amazonMissUntil.set(variant.id, nowMs + AMAZON_MISS_COOLDOWN_MS);
-            returnedAmazonLinks.push(refreshingAmazonLink);
+            returnedAmazonLinks.push(amazonToRefresh);
           } else if (offer) {
             const previousPrice =
-              refreshingAmazonLink.platform_price_inr != null
-                ? Number(refreshingAmazonLink.platform_price_inr)
+              amazonToRefresh.platform_price_inr != null
+                ? Number(amazonToRefresh.platform_price_inr)
                 : null;
             const plausibleJump =
               offer.priceInr === null ||
@@ -503,7 +524,7 @@ export async function POST(request: NextRequest) {
               const { data: updatedAmzRows } = await db
                 .from("redirect_links")
                 .update(updateFields)
-                .eq("id", refreshingAmazonLink.id)
+                .eq("id", amazonToRefresh.id)
                 .select("*");
 
               if (updatedAmzRows && updatedAmzRows[0]) {
@@ -543,7 +564,22 @@ export async function POST(request: NextRequest) {
               }
             }
           }
-        }
+        };
+
+        // One Apify lookup per store, all started at once: each store's price is saved the moment
+        // that store answers, so a slow or failing store no longer holds back the others. The
+        // actor bills per result row, so this costs the same as one batched call.
+        await Promise.all(
+          specsToRun.map(async (spec) => {
+            const offers = await fetchApifyOffersForVariant(target, [spec], {
+              pincode: pincode || undefined,
+              coords,
+            });
+            const offer = offers[spec.platform] ?? null;
+            if (spec.platform === "amazon") await persistAmazon(offer);
+            else await persistQuickCommerce(spec.platform, offer);
+          })
+        );
       } finally {
         for (const k of lockedMemKeys) {
           inflightLocks.delete(k);

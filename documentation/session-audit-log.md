@@ -4315,3 +4315,73 @@ parth: "push it" (13:10 IST), after the CI checks passed locally (Entry 172) and
 - This entry was committed first, then `git push origin nobundles` (normal push, no force) sent 7 commits on top of 2ee358f: 5f5abfa (Entry 170), 6cb761f (lint fix), 5a82222 (live-pricing "last seen near another pincode"), 07aefac (Entry 171), bbfbfdf (Entry 172), 63fe391 (Entry 173) and this entry's commit.
 - main was not changed (still 0468051). No PR was opened. To get the work onto main, a PR from nobundles to main is the next step; CI will run on it.
 - protein-etl/scratch/bundles/ stays uncommitted on the PC.
+
+---
+
+### Entry 175 — Research: fast live pricing at scale, paid and free (15 Dec 2026, 18:05 IST)
+
+parth: "i still dont have the level of live pricing that will make this project a success, suggest what can be done, we can explore some paid methods aswell ... I want quick live pricing for the user so that they decide on the spot where to buy ... the last checked price will be visible until a new price check has been done. Find out some methods to achieve this level of quickness and scale, both paid and unpaid." Research only: no code change, no paid run, no commit or push. Branch checked: nobundles (HEAD f006b7e), only protein-etl/scratch/bundles/ untracked.
+
+- **Flow re-read**: `POST /api/prices/live` runs one Apify `run-sync` call per variant covering Blinkit, Zepto, Instamart and Amazon together (45 s timeout, outage retry), so the slowest store gates every row; lookups start only on page open; brand-store prices come only from the 6-hourly D2C poller; all 940 seed Amazon links are searches.
+- **Sources researched (vendor pages read 15 Dec 2026)**: Apify Free $5 / Starter $19 and actor rates ($1.99 per 1,000 items, $0.99 per 1,000 search rows); Apify Standby (Server Actors) needs the actor to enable it; Mindcase $0.001 per product row for Blinkit/Zepto/Instamart (vendor blog; reverted 7 Dec over the ~Rs 2,000 minimum top-up, Entries 84-86); Galific $249-$1,999/month, daily to hourly refresh, 50-1,000 SKUs, 10-50 pincodes; Actowiz on-demand API, quote only; Lemondots dashboard only; Oxylabs Amazon API $0.50 per 1,000 results (Starter $15/month; amazon.in not named); vendor-published Amazon API comparison (Rainforest, Bright Data, ScraperAPI, Canopy); Amazon Creators API limits (1 TPS / 8,640 per day initially, revenue-based later); Shopify Global Catalog (agent API, "not for bulk export or inventory synchronization") and Web Bot Auth rate limits for unsigned bots since 30 May 2026.
+- **Cost estimates** (published prices, 940 ASINs, 30 days): Amazon every 6 h about $225 on Apify vs about $56 on Oxylabs vs $0 on the Creators API; quick commerce about $90 (Apify) or $45 (Mindcase) at 500 product-pincode pairs a day, about $900 / $450 at 5,000; pre-warm top 50 products x 10 pincodes every 6 h about $360 / $180.
+- **Recommendation reported**: measure real seconds per store from past Apify runs (free, via Remote Control); free speed changes (one lookup per store in parallel, Supabase Realtime row updates, background worker queue, hourly brand-store poll with Web Bot Auth); Amazon ASIN mapping (about $4.65) then 6-hourly Oxylabs refresh until Creators API eligibility; a $10-$20 quick-commerce provider test (Apify vs Mindcase vs Actowiz) on 50 products x 5 pincodes; pre-warming and wider area caching. Budget about $100-$500 a month at early traffic. Decisions asked: budget ceiling, start the free steps, approve the ASIN mapping + Oxylabs trial, approve the provider test.
+- **Report**: Claude Doc "Fast live pricing at scale: paid and free options" (https://claude.ai/artifact/Scf3rgBMrL5szRScZvZLFU).
+- **Not measured**: real lookup times and match rates per store (Apify and Supabase APIs are not reachable from the device sandbox).
+- **Not done**: no code, data or workflow change; no Apify or other paid run; no tests; no commit or push.
+
+---
+
+### Entry 176 — Faster dark-store prices (per-store lookups, page picks up saved prices) and Flipkart Minutes (15 Dec 2026, 18:42 IST)
+
+parth: "for now lets stick to the free methods, also our priority is getting live prices for the dark stores (blinkt, zepto, amazon now and instamart also flipkart minutes if possible)". Reported: Flipkart Minutes is supported by the Apify actor in use (input `Minutes`, pincode required); Amazon Now has no free source (the actor does not list it; only paid Actowiz found). parth then chose "Speed first, then Flipkart Minutes" on the decision card (per-store parallel checks with rows updating live, then Flipkart Minutes as a 4th dark-store row; Amazon.in stops using the free Apify credit). Branch: nobundles. No commit, no push, no Apify run.
+
+**Flow traced**: product page `RedirectButtons.tsx` -> `useLivePriceRefresh()` / `triggerLivePriceBatch()` (`src/hooks/useLocationPrices.ts`) -> `POST /api/prices/live` (`src/app/api/prices/live/route.ts`) -> `fetchApifyOffersForVariant()` -> `runApifyActor()` (`src/lib/apifyPrices.ts`, actor run-sync) -> `location_prices` / `price_history` / `redirect_links` writes -> display via `resolveVariantStorePrices()` (`src/lib/redirect.ts`, `PLATFORM_ORDER`, `QUICK_COMMERCE_PLATFORMS`, `buildRedirectUrl()`), `PLATFORM_INFO` (`src/lib/constants.ts`), crowd reports (`availability_reports`), click logs (`outbound_clicks`, `user_activity`). Cart drawer, compare page and product cards render the same offers list.
+
+**Speed (A)**
+- `route.ts`: the per-variant batched Apify call is replaced by one `fetchApifyOffersForVariant()` call per store, all started together (`Promise.all` over the due stores). Each store's result is saved as soon as that store answers: the old persistence loop became `persistQuickCommerce(platform, offer)` and the Amazon block became `persistAmazon(offer)` (logic unchanged; `refreshingAmazonLink` read through a narrowed const). The actor bills per result row, so cost is unchanged.
+- `route.ts`: new `AMAZON_LIVE_LOOKUPS_ENABLED = false`. Amazon.in is no longer looked up live (no Apify credit spent on it); the stored Amazon link, price and stock are returned as before. Setting it to true restores the old behaviour.
+- New `src/lib/concurrencyLimit.ts` (`createConcurrencyLimiter(max)`, FIFO) + `concurrencyLimit.test.ts` (4 tests). `apifyPrices.ts`: every actor run goes through a limiter of `MAX_CONCURRENT_APIFY_RUNS = 4` (Apify Free allows 5 concurrent runs); `runApifyActor()` now wraps `runApifyActorNow()`. A 402/403 whose body mentions "concurrent" or "memory" is logged and treated as a temporary store error instead of setting the 30-minute "credit exhausted" pause.
+- `useLocationPrices.ts`: while a live check is in flight for a pincode, `readSavedRowsForVariants()` re-reads that pincode's `location_prices` rows for the checked variants every 3 s (`LIVE_POLL_INTERVAL_MS`) and merges them into the shared cache, so each store's row fills in as the server saves it; the poll stops when the check ends. Read-only, anon client, no Apify call. (Supabase Realtime was not used, to avoid a database publication change.)
+
+**Flipkart Minutes (B)**
+- `types/product.ts`: `Platform` and `QuickCommercePlatform` gain `"flipkart_minutes"`.
+- `constants.ts`: `PLATFORM_INFO.flipkart_minutes` = "Flipkart Minutes", #2874F0.
+- `redirect.ts`: added to `PLATFORM_ORDER` (last) and `QUICK_COMMERCE_PLATFORMS`; `buildRedirectUrl()` falls back to `https://www.flipkart.com/search?q=<brand product>&marketplace=HYPERLOCAL` (assumed to be Flipkart's Minutes-only search; not verified in a browser).
+- `priceMatcher.ts`: `isDirectQuickCommerceUrl()` accepts Flipkart product URLs (`flipkart.com/.../p/itm...`).
+- `apifyPrices.ts`: `flipkart_minutes` <-> actor platform `Minutes` (also "flipkart minutes"). Only looked up when the viewer has a pincode (the actor requires one).
+- `otherAreaPrices.ts`: includes flipkart_minutes in the "Last seen near" fallback.
+- `route.ts`: `QUICK_PLATFORMS` includes flipkart_minutes. New in-memory `platformsRejectedByDb`: if marking a row as refreshing fails with Postgres CHECK violation 23514 (database not yet allowing the platform), that store is dropped before any Apify call and skipped until restart, so no credit is spent on results that could not be saved.
+- No Flipkart Minutes `redirect_links` exist, so its row appears on a product only after a lookup at the viewer's pincode saves a row (matched or "Not sold at <pincode>").
+- New `supabase/migrations/019_flipkart_minutes_platform.sql`: drops the platform CHECK constraints (found by definition, whatever their names) on location_prices, price_history, availability_reports, outbound_clicks, user_activity and re-adds them with 'flipkart_minutes'. Constraint changes only, re-runnable, preview query included. `redirect_links` unchanged. Appended as SECTION 19 to `supabase/setup_all.sql` (CRLF kept; header now "001 through 019"). **Not applied** to the database: needs parth.
+
+**Checks** (standing OK for type-check, lint and related tests at the end of live-pricing phases):
+- `tsc --noEmit` on the PC folder: exit 0.
+- ESLint: on the PC folder it timed out (slow folder reads), so it was run in a throwaway cloud copy (`npm ci` from the project's package-lock, the project's eslint.config.mjs) on the 10 changed files: exit 0.
+- Vitest (same cloud copy, vitest 5.0.3): concurrencyLimit, otherAreaPrices, livePriceRules, liveRateLimit, priceMatcher, redirect: 6 files, 60 tests passed.
+- Not run: full suite, build, browser check, any live Apify call. No new tests for the Flipkart URL helpers.
+
+**Known limits**: free Apify credit ($5/month) covers roughly 2,500 store checks; a 4th store uses about a third more credit per product checked. Amazon Now is not covered. platformsRejectedByDb clears only on restart (redeploy after applying migration 019).
+
+---
+
+### Entry 177 — Migration 019 failed in Supabase (no outbound_clicks table); made it skip missing tables (15 Dec 2026, 18:46 IST)
+
+parth ran `supabase/migrations/019_flipkart_minutes_platform.sql` in the Supabase SQL editor (production project) and shared a screenshot: `ERROR: 42P01: relation "outbound_clicks" does not exist`. So the production database has no `outbound_clicks` table (migration 014's table was never created there). The editor runs the script as one statement batch, so the failed run should have changed nothing; a verify query was added so this can be confirmed.
+
+- `supabase/migrations/019_flipkart_minutes_platform.sql`: the drop and the five re-adds now run in one `DO $$ ... $$` block; each `ALTER TABLE ... ADD CONSTRAINT` is wrapped in `IF to_regclass('public.<table>') IS NOT NULL`, so a missing table is skipped. Header notes this; a commented VERIFY query lists every platform CHECK constraint after the run. Allowed values unchanged from Entry 176.
+- `supabase/setup_all.sql`: SECTION 19 replaced with the new file content (CRLF kept).
+- Side finding (not changed, outside scope): the site's `logOutboundClick()` writes to `outbound_clicks`, which does not exist in production, so store-click logging has been failing silently.
+- Not done: nothing run against the database; no commit or push.
+
+---
+
+### Entry 178 — Migration 019 applied by parth and verified (15 Dec 2026, 18:49 IST)
+
+parth: "okay script has been run and verified" — the updated `019_flipkart_minutes_platform.sql` (Entry 177) was run in the Supabase SQL editor on the production project and checked with the file's VERIFY query. The database now accepts `flipkart_minutes` on the platform CHECK constraints of the tables that exist. The Entry 176 code is still uncommitted on `nobundles`, so the live site does not look up Flipkart Minutes yet. No change made by Claude in this step.
+
+---
+
+### Entry 179 — Committed the dark-store speed and Flipkart Minutes work on nobundles, not pushed (15 Dec 2026, 18:49 IST)
+
+parth chose "Commit locally, no push" on the card. One local commit on `nobundles` (made through Remote Control on parth's Windows PC so line endings follow the PC's git settings), containing: `protein-web/src/app/api/prices/live/route.ts`, `src/hooks/useLocationPrices.ts`, `src/lib/apifyPrices.ts`, `src/lib/concurrencyLimit.ts`, `src/lib/concurrencyLimit.test.ts`, `src/lib/constants.ts`, `src/lib/otherAreaPrices.ts`, `src/lib/priceMatcher.ts`, `src/lib/redirect.ts`, `src/types/product.ts`, `supabase/migrations/019_flipkart_minutes_platform.sql`, `supabase/setup_all.sql` and this audit log (Entries 175-179). `protein-etl/scratch/bundles/` (another thread's work) was left out. Nothing pushed; main and the live site unchanged.
