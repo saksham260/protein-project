@@ -37,8 +37,6 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     const currentTab = pathname.startsWith("/category/")
       ? pathname.replace("/category/", "").split("/")[0]
-      : pathname === "/top-picks"
-      ? "top-picks"
       : isHome
       ? activeCategory
       : null;
@@ -184,8 +182,6 @@ export const Navbar: React.FC = () => {
               const isTabActive =
                 tab.id === "all"
                   ? pathname === "/" && activeCategory === "all"
-                  : tab.id === "top-picks"
-                  ? pathname === "/top-picks" || (pathname === "/" && activeCategory === "top-picks")
                   : currentCategorySlug === tab.id;
 
               return (
@@ -203,8 +199,6 @@ export const Navbar: React.FC = () => {
                       } else {
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }
-                    } else if (tab.id === "top-picks") {
-                      router.push("/top-picks");
                     } else {
                       router.push(`/category/${tab.id}`);
                     }
@@ -329,8 +323,6 @@ export const Navbar: React.FC = () => {
           {/* Mobile Docked Tab Bar */}
           {(() => {
             const isHomeActive = pathname === "/" && activeCategory === "all";
-            const isTopPicksActive =
-              pathname === "/top-picks" || (pathname === "/" && activeCategory === "top-picks");
             const isCategoryActive = currentCategorySlug !== null;
             const activeCatObj = CATEGORIES.find((c) => c.slug === currentCategorySlug);
 
@@ -358,25 +350,6 @@ export const Navbar: React.FC = () => {
                     🏠
                   </span>
                   <span>Home</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileCategoriesOpen(false);
-                    router.push("/top-picks");
-                  }}
-                  className={cn(
-                    "flex-1 flex items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-sans whitespace-nowrap cursor-pointer border-b-2 transition-colors",
-                    isTopPicksActive
-                      ? "border-[var(--accent-primary)] text-[var(--accent-primary)] font-semibold"
-                      : "border-transparent text-[var(--text-secondary)] font-medium"
-                  )}
-                >
-                  <span className="text-sm" aria-hidden="true">
-                    🏆
-                  </span>
-                  <span>Top Picks</span>
                 </button>
 
                 <div className="flex-1 relative" ref={categoriesDropdownRef}>

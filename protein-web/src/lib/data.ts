@@ -6,7 +6,6 @@ import { applyFilters, normalizeTier, QueryFilters } from "@/lib/catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { normalizeVariantFacts } from "@/lib/productFacts";
-import { AwardCategory, TOP_PICKS_CONFIG } from "@/lib/topPicksConfig";
 import { sortVariantsDefaultFirst } from "@/lib/utils";
 
 // Server only: this file holds the seed catalog, which must never reach the browser bundle.
@@ -303,52 +302,4 @@ export function toListProduct(p: ProductWithVariants): ProductWithVariants {
       red_flags: (v.red_flags ?? []).map((flag) => ({ ...flag, flag_description: "" })),
     })),
   };
-}
-
-export interface TopPickResult {
-  award: AwardCategory;
-  product: ProductWithVariants;
-  editorialBlurb: string;
-}
-
-export async function getTopPicks(): Promise<TopPickResult[]> {
-  const allProducts = await getProducts();
-  const results: TopPickResult[] = [];
-
-  for (const award of TOP_PICKS_CONFIG.awards) {
-    if (award.manualOverride?.productSlug) {
-      const matched = allProducts.find((p) => p.slug === award.manualOverride?.productSlug);
-      if (matched) {
-        results.push({
-          award,
-          product: matched,
-          editorialBlurb: award.manualOverride.editorialBlurb || award.description,
-        });
-        continue;
-      }
-    }
-
-    // Auto-rule calculation
-    const rule = award.autoRule;
-    const candidates = applyFilters(allProducts, {
-      categorySlug: rule.categorySlug,
-      sortBy: rule.sortBy || "cost_per_g_asc",
-      zeroFlagsOnly: rule.requireZeroFlags,
-      proteinTiers: rule.requireTier ? [rule.requireTier] : undefined,
-    });
-
-    // A product can't win on a variant the store has run out of.
-    const winner = candidates.find((p) =>
-      p.variants.some((v) => v.id === p.matched_variant_id && v.is_available !== false)
-    );
-    if (winner) {
-      results.push({
-        award,
-        product: winner,
-        editorialBlurb: award.description,
-      });
-    }
-  }
-
-  return results;
 }

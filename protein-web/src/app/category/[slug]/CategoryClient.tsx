@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
 import { FilterPanel } from "@/components/search/FilterPanel";
 import { SortDropdown } from "@/components/search/SortDropdown";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -81,41 +80,8 @@ export function CategoryClient({ category, initialProducts }: CategoryClientProp
 
   return (
     <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-6 font-sans">
-      {/* Clean Sans Breadcrumb */}
-      <nav
-        aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-xs text-[var(--text-muted)]"
-      >
-        <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">
-          Home
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/explore" className="hover:text-[var(--text-primary)] transition-colors">
-          Categories
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span className="text-[var(--text-primary)] font-semibold">{category.name}</span>
-      </nav>
-
-      {/* Category Studio Header */}
-      <div className="flex flex-col gap-3 p-5 sm:p-7 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)]">
-        <div className="flex items-center gap-4">
-          <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-2xl sm:text-3xl shrink-0">
-            {category.icon}
-          </span>
-          <div className="flex flex-col">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-              Form Factor Category
-            </span>
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight mt-0.5">
-              {category.name}
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
-              {category.description}
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* Page title for screen readers and search engines only; the category tab already shows where you are. */}
+      <h1 className="sr-only">{category.name}</h1>
 
       {/* Layout Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start min-h-[80vh]">

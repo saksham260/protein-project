@@ -6,10 +6,16 @@ export type ThemeMode = "light" | "dark";
 
 const STORAGE_KEY = "protein-theme";
 
+/** Screen point (px) the circle reveal grows from, usually the centre of the toggle button. */
+export interface ThemeSwitchOrigin {
+  x: number;
+  y: number;
+}
+
 interface ThemeContextValue {
   theme: ThemeMode;
   setTheme: (next: ThemeMode) => void;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: ThemeSwitchOrigin) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
@@ -84,6 +90,50 @@ function storeTheme(next: ThemeMode) {
   notifyThemeListeners();
 }
 
+const REVEAL_DURATION_MS = 550;
+const REVEAL_CLASS = "theme-reveal"; // turns off the browser's default crossfade (globals.css)
+
+/**
+ * Switches theme with a circle that grows from `origin` and uncovers the new theme.
+ * Uses the browser's View Transition API. Without it, without an origin, or when the visitor
+ * asked for reduced motion, the theme switches instantly as before.
+ */
+function storeThemeWithReveal(next: ThemeMode, origin?: ThemeSwitchOrigin) {
+  const reduceMotion =
+    typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const canAnimate = typeof document !== "undefined" && typeof document.startViewTransition === "function";
+  if (!origin || reduceMotion || !canAnimate) {
+    storeTheme(next);
+    return;
+  }
+
+  const root = document.documentElement;
+  const { x, y } = origin;
+  // Far enough to cover the furthest corner of the viewport.
+  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+  root.classList.add(REVEAL_CLASS);
+  const transition = document.startViewTransition(() => storeTheme(next));
+
+  transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        {
+          duration: REVEAL_DURATION_MS,
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      );
+    })
+    .catch(() => {
+      // Transition skipped (e.g. tab hidden): the theme is already applied by the callback.
+    });
+
+  const cleanUp = () => root.classList.remove(REVEAL_CLASS);
+  transition.finished.then(cleanUp, cleanUp);
+}
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
 
@@ -96,8 +146,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     storeTheme(next);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    storeTheme(getThemeSnapshot() === "dark" ? "light" : "dark");
+  const toggleTheme = useCallback((origin?: ThemeSwitchOrigin) => {
+    storeThemeWithReveal(getThemeSnapshot() === "dark" ? "light" : "dark", origin);
   }, []);
 
   return (

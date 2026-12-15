@@ -455,3 +455,11 @@ h4,
   width: 40px;
   background-color: var(--accent-primary);
 }
+
+/* Theme switch circle reveal (ThemeContext.tsx storeThemeWithReveal). While .theme-reveal is on
+   <html>, the default crossfade is off so only the growing circle on the new view animates. */
+.theme-reveal::view-transition-old(root),
+.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

@@ -72,6 +72,7 @@ export const PRIMARY_CATEGORY_SLUGS = [
   "protein-bars",
   "rtd-drinks",
   "savory-snacks",
+  "dairy",
 ] as const;
 
 export const SORT_OPTIONS = [

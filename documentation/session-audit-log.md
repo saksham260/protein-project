@@ -4385,3 +4385,151 @@ parth: "okay script has been run and verified" — the updated `019_flipkart_min
 ### Entry 179 — Committed the dark-store speed and Flipkart Minutes work on nobundles, not pushed (15 Dec 2026, 18:49 IST)
 
 parth chose "Commit locally, no push" on the card. One local commit on `nobundles` (made through Remote Control on parth's Windows PC so line endings follow the PC's git settings), containing: `protein-web/src/app/api/prices/live/route.ts`, `src/hooks/useLocationPrices.ts`, `src/lib/apifyPrices.ts`, `src/lib/concurrencyLimit.ts`, `src/lib/concurrencyLimit.test.ts`, `src/lib/constants.ts`, `src/lib/otherAreaPrices.ts`, `src/lib/priceMatcher.ts`, `src/lib/redirect.ts`, `src/types/product.ts`, `supabase/migrations/019_flipkart_minutes_platform.sql`, `supabase/setup_all.sql` and this audit log (Entries 175-179). `protein-etl/scratch/bundles/` (another thread's work) was left out. Nothing pushed; main and the live site unchanged.
+
+---
+
+### Entry 180 — Removed the "Went to buy" tag from product cards (15 Dec 2026, 18:57 IST)
+
+parth: "i dont want this went to buy tag on the products, its blocking them" (screenshot: green "Went to buy" pill over the "60% protein density" line of the Nutrela Soya Chunks card).
+
+Traced end to end:
+- The tag is rendered in one place only: `protein-web/src/components/product/SuggestedForYou.tsx`, the "Suggested for You" section on the homepage (`src/app/HomeClient.tsx` line ~231, shown only to signed-in users when the "All" category is active). It was an absolutely positioned `<span>` (`bottom-[132px] left-5 z-20`) laid over the `ProductCard`, which is why it covered the card text. `ProductCard` itself never had the tag, so cards in Explore, category pages, search and Compare were never affected.
+- The flag behind it: `wentToBuy` from `recentProducts()` in `src/lib/activity.ts`, true when the signed-in user has a `purchase_click` row in the Supabase `user_activity` table for that product (written by `logActivity()` in `src/components/product/RedirectButtons.tsx` when a store button is clicked). The list is also cached in localStorage under `suggested:v1:<userId>`.
+
+Changed (one file, `protein-web/src/components/product/SuggestedForYou.tsx`):
+- The `items` memo now returns the matched products directly (`[product]`) instead of `{ product, wentToBuy }`.
+- The grid map now takes `product` only; the `{wentToBuy && <span>Went to buy</span>}` block was deleted, and the wrapper div's `relative` class was dropped (it only existed to position the tag; `h-full` kept).
+
+Left as is (outside scope, still in use or harmless):
+- `src/lib/activity.ts` (`RecentProduct.wentToBuy`, `recentProducts()`) and `src/lib/activity.test.ts` are unchanged; the flag is still computed and cached but no longer displayed anywhere. Purchase clicks are still logged and still put a product into "Suggested for You", so the empty-state text ("the ones you look at, or click through to buy") stays accurate.
+- No database, migration, route or state change.
+
+Checks: `git grep` finds no "Went to buy" / `wentToBuy` left in `src/components` or `src/app`. No type-check, lint, tests, commit or push run (parth's rules: ask first). Branch `nobundles`.
+
+---
+
+### Entry 181 — Changed the homepage hero subtitle to mention live prices on Blinkit and Zepto (15 Dec 2026, 19:00 IST)
+
+parth: change "Compare true ₹/g protein cost and live 10-minute delivery stock across India." to "Compare true ₹/g protein cost and check live prices across Blinkit, zepto and more".
+
+Traced: the line lives only in `protein-web/src/app/HomeClient.tsx` (the `<p>` under the "Discover Protein ..." `<h1>` in the homepage hero, lines ~164-168). `git grep` for "10-minute", "delivery stock" and "across India" in `protein-web/src` found no other copy (no page metadata, layout description or other component uses this sentence), so nothing else needed changing.
+
+Changed (`protein-web/src/app/HomeClient.tsx`):
+- Kept the first line as is, including the styled `₹/g` span.
+- Replaced the two lines `protein cost and live <span ...>10-minute</span>{" "}` / `delivery stock across India.` with one line: `protein cost and check live prices across Blinkit, Zepto and more.`
+- The styled "10-minute" span is gone because the new wording has no such term. "Zepto" capitalised as the brand name, and a closing full stop added to match the previous sentence.
+- File's CRLF line endings kept.
+
+Left as is (outside scope): the "10-Min Delivery" quick-filter chip right below the line (`HERO_QUICK_FILTERS`, links to `/explore?near=1`) is unchanged.
+
+Checks: diff reviewed (with `core.autocrlf=true`, 1 file, 1 line in, 2 out). No type-check, lint, tests, commit or push run. Branch `nobundles`.
+
+---
+
+### Entry 182 — Removed the "🚀 10-Min Delivery" quick-filter button from the homepage hero (15 Dec 2026, 19:01 IST)
+
+parth: "remove the "🚀 10-Min Delivery" filter button".
+
+Traced: the button is one entry in the `HERO_QUICK_FILTERS` array in `protein-web/src/app/HomeClient.tsx`, which the hero maps into `<Link>` chips under the subtitle (keyed by `chip.href`). Its link was `/explore?near=1&sort=cost_per_g_asc`. The `near=1` URL parameter is read by `src/hooks/useFilters.ts` (`nearMe`) and is also used by the Explore page's own filter panel (`src/components/search/FilterPanel.tsx`) and its active-filter pill "10-Min Delivery Near Me" (`src/app/explore/ExploreClient.tsx`), so the filter itself is still in use elsewhere.
+
+Changed (`protein-web/src/app/HomeClient.tsx`): deleted the fourth `HERO_QUICK_FILTERS` entry (`metric: "10-Min"`, `suffix: " Delivery"`, `icon: "🚀"`). The hero now shows three chips: Under ₹3/g, 20g+ Protein, Zero Red Flags. CRLF line endings kept.
+
+Left as is (outside scope): the near-me filter in Explore (`useFilters.ts`, `FilterPanel.tsx`, `ExploreClient.tsx`) is unchanged and still works from the Explore page.
+
+Checks: diff reviewed. No type-check, lint, tests, commit or push run. Branch `nobundles`.
+
+---
+
+### Entry 183 — Removed Top Picks entirely and added Dairy as a main category tab (15 Dec 2026, 19:12 IST)
+
+parth: "remove the top picks category entirely", then, after Claude listed every place Top Picks is wired in and posted a choice card: "remove all and the button itself so the categories section will now have space for one more category, add dairy to the right, shift every category one to the left". "Remove all" fitted both remove-all options on the card; Claude went with the recommended one (old `/top-picks` link redirects to the homepage) and said so in the thread.
+
+Traced end to end before changing anything:
+- Tab: `PRIMARY_CATEGORY_TABS` and `CATEGORY_TABS` in `src/components/layout/CategoryBar.tsx` each had a `top-picks` entry. `Navbar.tsx` rendered the desktop tab strip from `PRIMARY_CATEGORY_TABS` with special cases for `top-picks` (active state, click goes to `/top-picks`, scroll-into-view), and had a separate hard-coded 🏆 Top Picks button in the mobile bottom bar.
+- Page: `src/app/top-picks/page.tsx` + `TopPicksClient.tsx` (server-rendered, ISR 24h), listed in `src/app/sitemap.ts`.
+- Homepage: `src/app/page.tsx` fetched `getTopPicks()` on every build/revalidate and passed `topPicks` to `HomeClient.tsx`, which had a hidden "Top Value Picks" view (shown when the category context was `top-picks`) with a back button wired to `handleSelectCategory`.
+- Logic: `getTopPicks()` + `TopPickResult` in `src/lib/data.ts`, rules in `src/lib/topPicksConfig.ts`, cards in `src/components/product/AwardProductCard.tsx` and `AwardBadge.tsx` (used only by AwardProductCard). One test in `src/lib/data.test.ts`.
+- Copy: `src/app/how-we-rate/page.tsx` had a "Top Picks" section and named Top Picks in its meta description and in the Commissions paragraph. A comment in `src/lib/metrics.ts` named AwardProductCard.
+- Not involved: database, migrations, ETL, API routes, `CategoryContext.tsx` (plain string state, no Top Picks code). "Best value lists" (`/best`) are a separate feature and were not touched.
+
+Changed:
+- `src/components/layout/CategoryBar.tsx`: removed the `top-picks` entry from `PRIMARY_CATEGORY_TABS` and `CATEGORY_TABS`.
+- `src/lib/constants.ts`: added `"dairy"` as the last item of `PRIMARY_CATEGORY_SLUGS`. Main tabs keep `CATEGORIES` order, so the desktop strip is now Home, Protein Powders, Protein Bars, RTD Drinks, Savory Snacks, Dairy, then the "More" dropdown. Every category moved one place left (Top Picks gone) and Dairy sits on the right. Dairy leaves the "More" dropdown automatically (`SECONDARY_CATEGORIES` is everything not in the primary list).
+- `src/components/layout/Navbar.tsx`: removed the `top-picks` branches from the scroll-into-view effect, the desktop tab active check and the desktop tab click; removed `isTopPicksActive` and the mobile 🏆 Top Picks button. The mobile bottom bar is now Home + the categories dropdown (Dairy is in that dropdown, as before).
+- `src/app/HomeClient.tsx`: removed the `topPicks` prop and its type, the Top Value Picks view, `handleSelectCategory`, and the now-unused `useRouter`/`router`, `setActiveCategory`, `AwardCategory` and `AwardProductCard` imports.
+- `src/app/page.tsx`: no longer calls `getTopPicks()`; just `await getProducts()`; no `topPicks` prop.
+- `src/app/sitemap.ts`: removed `/top-picks`.
+- `src/lib/data.ts`: removed the `topPicksConfig` import, `TopPickResult` and `getTopPicks()` (`applyFilters` import kept, still used by `getProducts`).
+- `src/lib/data.test.ts`: removed the `getTopPicks` import and the "top picks have no red flags and an ingredient list" test.
+- `src/app/how-we-rate/page.tsx`: removed the Top Picks section; description now "How cost per gram, protein density, tiers and red flags are worked out, and what we can't check."; Commissions now "...no part in tiers, red flags or product order...".
+- `src/lib/metrics.ts`: comment now says "shared by ProductCard and ProductDetail".
+- `next.config.ts`: added `redirects()` sending `/top-picks` to `/` (permanent, 308) so old links and search results land on the homepage.
+- Deleted (delete permission granted on the device for this): `src/app/top-picks/page.tsx`, `src/app/top-picks/TopPicksClient.tsx` (and the empty folder), `src/lib/topPicksConfig.ts`, `src/components/product/AwardProductCard.tsx`, `src/components/product/AwardBadge.tsx`. All are tracked in git, so they can be restored from HEAD if needed.
+- Line endings of each file kept as they were (some CRLF, some LF).
+
+Checks: `git grep` in `protein-web/src` and `next.config.ts` finds no Top Picks / topPicks / Award references left except the new redirect. Git status (with `core.fileMode=false`, `core.autocrlf=true`) lists only the files above plus the earlier Entries 180-182 changes and another thread's `protein-etl/scratch/bundles/`. No type-check, lint, tests, commit or push run. Branch `nobundles`.
+
+---
+
+### Entry 184 — Removed the breadcrumb trail ("Home / Categories / ...") from every page (15 Dec 2026, 19:14 IST)
+
+parth (screenshot of the Protein Powders category page, breadcrumb "Home / Categories / Protein Powders" circled): "remove the current route section from the website, its taking space and is useless." Read as: remove the breadcrumb row from the whole site.
+
+Traced: `git grep -i breadcrumb` in `protein-web/src` found five separate hand-written `<nav aria-label="Breadcrumb">` blocks (no shared component, no BreadcrumbList structured data, no CSS or state tied to them):
+- `src/app/category/[slug]/CategoryClient.tsx`: Home / Categories / {category} (all 11 category pages).
+- `src/components/product/ProductDetail.tsx`: Home / Explore / {category} / {product} (every product page).
+- `src/app/best/[slug]/page.tsx`: Home / Best Value Lists / {list} (each best-value list).
+- `src/app/compare/CompareClient.tsx`: Home / Compare.
+- `src/components/layout/InfoPage.tsx`: Home / {title}, shared by `/best`, `/how-we-rate`, `/privacy`, `/protein-cost-calculator` and `/terms`.
+
+Changed: deleted each `<nav aria-label="Breadcrumb">...</nav>` block (plus its `{/* Clean Sans Breadcrumb(s) */}` comment where there was one) and the blank line after it. In `CategoryClient.tsx` and `InfoPage.tsx` the `import Link from "next/link";` line was removed because the breadcrumb was its only use. The other three files still use `Link` elsewhere, so their imports stay. `category` in `ProductDetail.tsx` is still used elsewhere (icon, headline nutrition, labels). Each page's container spacing (`gap-6`/`gap-7`/`gap-8`) is unchanged, so the next block (page header) now sits at the top. Line endings kept per file.
+
+Checks: `git grep -i breadcrumb` in `protein-web/src` now returns nothing. No type-check, lint, tests, commit or push run. Branch `nobundles`.
+
+---
+
+### Entry 185 — Removed the category header box from category pages (15 Dec 2026, 19:17 IST)
+
+parth (screenshot of `/category/protein-powders` on localhost): "remove the headings of each category on the page as well because the user knows which category they have clicked and is currently open so that when the category is clicked it shows the products only."
+
+Traced: the box is the "Category Studio Header" in `protein-web/src/app/category/[slug]/CategoryClient.tsx`, shared by all category pages (`/category/[slug]`, built from `CATEGORIES` in `page.tsx`). It held the category icon, the "FORM FACTOR CATEGORY" label, the `<h1>` with the category name and the category description. It reads only the `category` prop; no state, hooks or other components depend on it. The Suspense fallback (`ProductPreviewGrid`) never showed it. The page's browser-tab title and search description come from `generateMetadata` in `page.tsx` and are unchanged.
+
+Changed (`CategoryClient.tsx`): deleted the whole header block. In its place is `<h1 className="sr-only">{category.name}</h1>` with a comment: invisible on screen (Tailwind `sr-only`, already used elsewhere in the app; positioned absolutely so it adds no gap in the flex column), kept so screen readers and search engines still get one page heading. The filters and products now start right under the category tabs. The mobile "{category.name} Filters" label further down is untouched. `category.icon` and `category.description` are no longer shown on this page but stay in the props type (still passed by `page.tsx`). Line endings kept.
+
+Checks: diff reviewed. No type-check, lint, tests, commit or push run. Branch `nobundles`.
+
+---
+
+### Entry 186 — Smooth light/dark switch: circle reveal from the toggle plus a spinning sun/moon icon (15 Dec 2026, 19:22 IST)
+
+parth: "now i want the switch between light mode and dark mode to look very smooth and cool, what can we do?" Claude offered three options on a card (circle reveal + icon spin, soft crossfade + icon spin, icon animation only), noting that same-document View Transitions are supported in all major browsers since Oct 2025 (web.dev "Same-document view transitions are now Baseline Newly available"). parth chose "Circle reveal + icon spin".
+
+Traced the theme flow end to end:
+- `src/components/layout/ThemeToggle.tsx` (rendered once, in `Navbar.tsx`) calls `toggleTheme` from `useTheme()`.
+- `src/context/ThemeContext.tsx`: `toggleTheme` -> `storeTheme(next)` -> `applyDomTheme` toggles the `dark` class on `<html>` and the `color-scheme` meta, writes `localStorage["protein-theme"]`, and notifies the `useSyncExternalStore` listeners. `setTheme` and the cross-tab `storage` listener use the same path. The first paint is set by `THEME_INIT_SCRIPT` in `src/app/layout.tsx`.
+- `src/app/globals.css`: `@custom-variant dark (&:where(.dark, .dark *))`; light and dark colours are CSS variables, so the switch was an instant swap. The two icons were shown/hidden with `hidden dark:block` / `block dark:hidden`.
+- No other code calls `toggleTheme` or uses view transitions.
+
+Changed:
+- `src/context/ThemeContext.tsx`: new exported `ThemeSwitchOrigin {x, y}`; `toggleTheme(origin?)`. New `storeThemeWithReveal(next, origin)`: when an origin is given, the browser supports `document.startViewTransition`, and the visitor has not asked for reduced motion (`prefers-reduced-motion: reduce`), it adds the `theme-reveal` class to `<html>`, runs `storeTheme(next)` inside `document.startViewTransition`, and on `transition.ready` animates `clip-path` on `::view-transition-new(root)` from `circle(0px)` to a circle big enough to cover the furthest viewport corner, centred on the origin (550 ms, `cubic-bezier(0.4, 0, 0.2, 1)`). The class is removed when the transition finishes (or fails). Otherwise it falls back to the old instant `storeTheme(next)`. `setTheme`, the cross-tab sync, storage key and first-paint script are unchanged.
+- `src/components/layout/ThemeToggle.tsx`: the click handler passes the centre of the button (`getBoundingClientRect`) as the origin. Both icons are now stacked in the centre of the button (`absolute inset-0 m-auto`) and animate `rotate`, `scale` and `opacity` over 500 ms with a slight overshoot easing (`cubic-bezier(0.34,1.56,0.64,1)`): the outgoing icon spins 90 degrees and shrinks to nothing while the incoming one spins in to full size. Tailwind v4 `rotate-*`/`scale-*` set the individual `rotate`/`scale` CSS properties, so the transition lists those, not `transform`. `motion-reduce:transition-none` turns the spin off for reduced-motion users. Button size, labels and styling unchanged.
+- `src/app/globals.css` (appended at the end): `.theme-reveal::view-transition-old(root), .theme-reveal::view-transition-new(root) { animation: none; mix-blend-mode: normal; }` so the browser's default crossfade is off during the theme switch only and the circle is the only page animation. Scoped to `.theme-reveal` so any future view transitions keep their defaults.
+- No new packages. All three files keep LF line endings.
+
+Checks: diffs reviewed. Not yet seen running in a browser. No type-check, lint, tests, commit or push run. Branch `nobundles`.
+
+---
+
+### Entry 187 — CI checks run locally on Entries 180-186; committed and pushed nobundles (15 Dec 2026, 19:48 IST)
+
+parth: "okay its looking great, now just check for errors and commit push to branch on github" (19:45 IST). Done through Remote Control on parth's Windows PC, on branch `nobundles`. No source code was changed in this step.
+
+- Same commands as `.github/workflows/ci.yml` (web job), run in `protein-web`; `npm ci` was skipped (the installed node_modules were used) and the build read the local `.env.local`, which CI does not have.
+- `npx tsc --noEmit` (first run): exit 2, one error: `.next/types/validator.ts(161,39): error TS2307: Cannot find module '../../src/app/top-picks/page.js'`. `.next/` is build output and git-ignored (`protein-web/.gitignore:17`); the file was left over from a build made before Top Picks was removed (Entry 183). `git grep "top-picks" -- src` found nothing. CI starts with no `.next/` folder, so it would not see this error.
+- `npm run lint` (`eslint`): exit 0, no warnings or errors.
+- `npm test` (`vitest run`, v5.0.3): 21 test files, 225 tests passed, 0 failed. Exit 0.
+- `npm run build` (`next build`, Next.js 16.3.5): compiled successfully, TypeScript step passed, 600 of 600 static pages generated. No `/top-picks` route in the output. Exit 0. The build rewrote `.next/types`.
+- `npx tsc --noEmit` (second run, after the build): exit 0. All four checks pass.
+- `git status --short` after the checks showed only the files changed in Entries 180-186 plus the untracked `protein-etl/scratch/bundles/`; the build changed no tracked file.
+- Staged with `git add -A -- <path>` only the 26 paths of Entries 180-186 (including the 5 deleted files: top-picks/TopPicksClient.tsx, top-picks/page.tsx, AwardBadge.tsx, AwardProductCard.tsx, lib/topPicksConfig.ts) and this log. `protein-etl/scratch/bundles/` stays untracked.
+- Committed as "feat(web): UI cleanup and animated theme switch (audit Entries 180-186)", then `git push origin nobundles` (normal push, no force). The push also sends cae4982 (Entries 175-179), which was committed locally but not pushed before. main was not changed and no PR was opened.

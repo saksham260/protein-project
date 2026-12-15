@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
+  async redirects() {
+    // Top Picks was removed (Dec 2026); send old links and search results to the homepage.
+    return [{ source: "/top-picks", destination: "/", permanent: true }];
+  },
   images: {
     // Resize at the image's own CDN instead of on our server (see src/lib/imageLoader.ts)
     loader: "custom",

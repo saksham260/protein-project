@@ -53,21 +53,6 @@ export default async function BestListPage({ params }: { params: Promise<{ slug:
     <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-6 font-sans">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 
-      <nav
-        aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-xs text-[var(--text-muted)]"
-      >
-        <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">
-          Home
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/best" className="hover:text-[var(--text-primary)] transition-colors">
-          Best Value Lists
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span className="text-[var(--text-primary)] font-semibold">{list.name}</span>
-      </nav>
-
       <header className="flex flex-col gap-2">
         <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-[var(--text-primary)] tracking-tight">
           {list.title}
