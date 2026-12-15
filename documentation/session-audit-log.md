@@ -4304,3 +4304,14 @@ parth asked: "now remove all useless branches from github" (13:08 IST). I listed
 - **Kept**: main (0468051; GitHub's default branch and the deploy branch) and nobundles (2ee358f on GitHub; the single working branch).
 - **After**: `git ls-remote --heads origin` shows only refs/heads/main (0468051) and refs/heads/nobundles (2ee358f).
 - Local branches on the PC were not touched (the local livepricingupdate now tracks a branch that no longer exists on GitHub). nobundles is not pushed; it holds 6 local commits (Entries 170-173, the lint fix and the live-pricing files) waiting for parth's go.
+
+---
+
+### Entry 174 — nobundles pushed to GitHub (15 Dec 2026, 13:10 IST)
+
+parth: "push it" (13:10 IST), after the CI checks passed locally (Entry 172) and the extra GitHub branches were removed (Entry 173). Done through Remote Control on parth's Windows PC.
+
+- `git fetch origin`; origin/nobundles was 2ee358f, an ancestor of the local nobundles, so the push is a fast-forward.
+- This entry was committed first, then `git push origin nobundles` (normal push, no force) sent 7 commits on top of 2ee358f: 5f5abfa (Entry 170), 6cb761f (lint fix), 5a82222 (live-pricing "last seen near another pincode"), 07aefac (Entry 171), bbfbfdf (Entry 172), 63fe391 (Entry 173) and this entry's commit.
+- main was not changed (still 0468051). No PR was opened. To get the work onto main, a PR from nobundles to main is the next step; CI will run on it.
+- protein-etl/scratch/bundles/ stays uncommitted on the PC.
