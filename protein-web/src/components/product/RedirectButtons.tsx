@@ -10,6 +10,7 @@ import {
 } from "@/types/product";
 import {
   isQuickCommercePlatform,
+  PRODUCT_PAGE_EXTRA_STORES,
   ResolvedStoreOffer,
   resolveVariantStorePrices,
 } from "@/lib/redirect";
@@ -256,6 +257,7 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
         brandName,
         productName,
         amazonOverride,
+        includePlatforms: PRODUCT_PAGE_EXTRA_STORES,
       }),
     [effectiveVariant, locationPrices, brandName, productName, amazonOverride]
   );
