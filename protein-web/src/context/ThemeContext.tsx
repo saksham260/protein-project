@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
 
 export type ThemeMode = "light" | "dark";
 
@@ -28,51 +28,76 @@ function applyDomTheme(mode: ThemeMode) {
   }
 }
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<ThemeMode>("light");
+// The theme lives in a small external store (localStorage plus an in-memory choice) read with
+// useSyncExternalStore, so the provider never calls setState inside an effect. The server and the
+// hydrating client both render "light" (getServerSnapshot); React then re-renders with the saved theme.
+// The inline THEME_INIT_SCRIPT in app/layout.tsx has already applied it to <html> before paint.
+let chosenTheme: ThemeMode | null = null; // set by setTheme / other tabs; wins when storage is blocked
+const themeListeners = new Set<() => void>();
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      const initial: ThemeMode = saved === "dark" ? "dark" : "light";
-      setThemeState(initial);
-      applyDomTheme(initial);
-    } catch {
-      applyDomTheme("light");
+function readStoredTheme(): ThemeMode {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function getThemeSnapshot(): ThemeMode {
+  return chosenTheme ?? readStoredTheme();
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return "light";
+}
+
+function notifyThemeListeners() {
+  themeListeners.forEach((listener) => listener());
+}
+
+function subscribeTheme(listener: () => void) {
+  themeListeners.add(listener);
+  // Another tab changed the theme
+  const handleStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY) {
+      const next: ThemeMode = e.newValue === "dark" ? "dark" : "light";
+      chosenTheme = next;
+      applyDomTheme(next);
+      listener();
     }
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    themeListeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
 
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) {
-        const next: ThemeMode = e.newValue === "dark" ? "dark" : "light";
-        setThemeState(next);
-        applyDomTheme(next);
-      }
-    };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+function storeTheme(next: ThemeMode) {
+  chosenTheme = next;
+  applyDomTheme(next);
+  try {
+    localStorage.setItem(STORAGE_KEY, next);
+  } catch {
+    // Apply visually even when storage is blocked
+  }
+  notifyThemeListeners();
+}
+
+export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
+
+  // Same DOM sync on mount as before (normally a no-op after the inline script); no React state set here.
+  useEffect(() => {
+    applyDomTheme(getThemeSnapshot());
   }, []);
 
   const setTheme = useCallback((next: ThemeMode) => {
-    setThemeState(next);
-    applyDomTheme(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Apply visually even when storage is blocked
-    }
+    storeTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next: ThemeMode = prev === "dark" ? "light" : "dark";
-      applyDomTheme(next);
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Apply visually even when storage is blocked
-      }
-      return next;
-    });
+    storeTheme(getThemeSnapshot() === "dark" ? "light" : "dark");
   }, []);
 
   return (

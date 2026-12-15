@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -52,10 +52,15 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
   const [internalSearchOpen, setInternalSearchOpen] = useState(false);
   const isSearchOpen = controlledSearchOpen ?? internalSearchOpen;
 
-  const setSearchOpen = (open: boolean) => {
-    setInternalSearchOpen(open);
-    onSearchOpenChange?.(open);
-  };
+  // Stable across renders (onSearchOpenChange is Navbar's state setter), so listing it in the
+  // click-outside effect's deps does not make that effect re-run on every render.
+  const setSearchOpen = useCallback(
+    (open: boolean) => {
+      setInternalSearchOpen(open);
+      onSearchOpenChange?.(open);
+    },
+    [onSearchOpenChange]
+  );
 
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -135,7 +140,7 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
     };
-  }, [query, isScrolled]);
+  }, [query, isScrolled, setSearchOpen]);
 
   const handleOpenSearch = (e: React.MouseEvent) => {
     if (!isExpanded) {
