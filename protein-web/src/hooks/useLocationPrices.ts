@@ -5,6 +5,7 @@ import { LocationPrice, RedirectLink } from "@/types/product";
 import { PINCODE_PATTERN } from "@/lib/availability";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { usePincode } from "@/hooks/usePincode";
+import { OtherAreaPriceMap, pickOtherAreaPrices } from "@/lib/otherAreaPrices";
 
 export type VariantLocationPriceMap = Record<string, LocationPrice[]>;
 export type VariantAmazonLinkMap = Record<string, RedirectLink>;
@@ -302,4 +303,56 @@ export function useLivePriceRefresh(
   );
 
   return { isRefreshing };
+}
+
+// Saved quick-commerce prices for one variant at every pincode, for the product page's labelled
+// "Last seen near <pincode>" fallback when the viewer's own pincode has no price yet.
+// One read-only Supabase query per variant per page load; no Apify call.
+const OTHER_AREA_ROW_LIMIT = 200;
+const EMPTY_ROWS: LocationPrice[] = [];
+const otherAreaRowsByVariant = new Map<string, LocationPrice[]>();
+const otherAreaInflight = new Set<string>();
+
+async function fetchOtherAreaRows(variantId: string): Promise<void> {
+  if (!UUID_RE.test(variantId) || !isSupabaseConfigured()) return;
+  if (otherAreaRowsByVariant.has(variantId) || otherAreaInflight.has(variantId)) return;
+  otherAreaInflight.add(variantId);
+  try {
+    const { data, error } = await createClient()
+      .from("location_prices")
+      .select("*")
+      .eq("variant_id", variantId)
+      .gt("price_inr", 0)
+      .not("price_last_checked", "is", null)
+      .order("price_last_checked", { ascending: false })
+      .limit(OTHER_AREA_ROW_LIMIT);
+    otherAreaRowsByVariant.set(variantId, !error && data ? (data as LocationPrice[]) : EMPTY_ROWS);
+  } catch {
+    otherAreaRowsByVariant.set(variantId, EMPTY_ROWS);
+  } finally {
+    otherAreaInflight.delete(variantId);
+    emitChange();
+  }
+}
+
+/**
+ * Newest saved Blinkit / Zepto / Instamart price for this variant from pincodes other than the
+ * viewer's (all pincodes when none is set). Display-only fallback: never used for cheapest-store
+ * or ₹/g calculations.
+ */
+export function useOtherAreaPrices(variantId?: string | null): OtherAreaPriceMap {
+  const { pincode } = usePincode();
+
+  useEffect(() => {
+    if (!variantId) return;
+    void fetchOtherAreaRows(variantId);
+  }, [variantId]);
+
+  const rows = useSyncExternalStore(
+    subscribe,
+    () => (variantId ? otherAreaRowsByVariant.get(variantId) ?? EMPTY_ROWS : EMPTY_ROWS),
+    () => EMPTY_ROWS
+  );
+
+  return useMemo(() => pickOtherAreaPrices(rows, pincode), [rows, pincode]);
 }

@@ -130,7 +130,9 @@ for group_key, r_list in grouped_readings.items():
             
         ingredients = parse_raw_ingredient_deck(r["ing"]) if r.get("ing") else []
         
-        links = [{"platform": "d2c", "url": r_rec["url"], "platform_price_inr": price}]
+        # "no_d2c": the brand store does not sell this pack (e.g. a single bar sold only on quick commerce),
+        # so the variant gets store search links only and no brand-store link or price.
+        links = [] if r.get("no_d2c") else [{"platform": "d2c", "url": r_rec["url"], "platform_price_inr": price}]
         var_display_name = r.get("variant") or name
         if brand == "Amul" and "blueberry" not in r_rec.get("handle", "").lower():
             pass  # User rule: Amul products except blueberry shake are only purchasable on Amul store
@@ -213,6 +215,8 @@ for group_key, r_list in grouped_readings.items():
 
     try:
         product = ProductCreate(
+            # "slug" keeps a card's existing URL when its name changes (e.g. "(Pack of 8)" dropped from the name).
+            slug=primary_r.get("slug"),
             name=name,
             brand_name=brand,
             category_slug=category,

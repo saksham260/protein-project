@@ -4035,3 +4035,283 @@ This document serves as the complete, chronological audit history of all tasks, 
 - **Auto-merged from main without edits**: `constants.ts` (`PROTEIN_TIERS.summary`), `metrics.ts`, `proteinCost.ts`, `imageLoader.ts` (`cardImageLoader`), `features.test.ts`, `protein-etl/src/engine/metrics.py`, `pricing/poller.py`, `tests/test_metrics.py`.
 - **Checks** (standing OK): `npx tsc --noEmit` exit 0 (after the redirect.ts fix); eslint on the 14 merged/changed web files exit 0; vitest `features`, `imageLoader`, `metrics`, `redirect`, `livePriceRules`, `priceMatcher`: 6 files, 85 tests passed; pytest `test_metrics.py`, `test_d2c.py`, `test_pricing.py`: 87 passed. No build, no full suite.
 - **Commit/push**: merge commit on `livepricingupdate`, pushed to `origin`. A PR to `main` should now merge without conflicts. No PR opened.
+
+---
+
+### Entry 157: Merged `livepricingupdate` into `main` on GitHub (2026-12-15)
+- **Timestamp**: 2026-12-15 01:50 IST (20:20 UTC)
+- **Approval**: the owner wrote "yes merge it to main on github" after Entry 156.
+- **Pre-check (read-only)**: `python src/cli.py --dry-run poll-d2c-prices` (the brand-store price check that runs every 6 hours once on main), about 6 minutes, nothing written. 75 stores (2 unreachable: bigmusclesnutrition.com and www.musclehouse.co.in, DNS failure), 927 links checked, 693 rows would be updated (most are the same price with a fresh check time and stock flag), 665 store variant IDs to save, 211 skipped (14 of them "implausible change" guards, e.g. Optimum Nutrition ₹4,319 → ₹8,049, which were correctly held back), 17 dead links (MuscleBlaze, RiteBite cookies, Avvatar, Fuel One product pages returning 404). Output kept at the scratchpad `d2c_dryrun.txt`.
+- **How it was merged**: the GitHub CLI is not installed on this machine, so no pull request was opened. `origin/main` (84bd6b0) was an ancestor of the merge commit 0468051, so main was fast-forwarded with `git push origin 0468051:refs/heads/main`. Result `84bd6b0..0468051`; `git ls-remote` shows `main` and `livepricingupdate` both at 0468051. No force push, no history rewritten.
+- **Effect**: main now has the catalogue expansion (45975ee), the live-pricing fixes for phases 0-5 (0148cee), the MyFitness data fix (39afea8) and the merge with main's 2026-12-02 front-end fixes (0468051). Whatever deploys from main (site, scheduled price workflows) now runs this code.
+
+---
+
+### Entry 158: Checked a Reported Product-Page Error After the Merge (2026-12-15)
+- **Report**: the owner saw an error when opening any product card after the merge to main.
+- **Checks (read-only)**: searched for callers of `proteinInPack()` and `effectiveCostPerGram()` (both may now return null); all handle null and the type-check had passed. Started `next dev` on port 3005, opened `/product/myfitness-natural-unsweetened-peanut-butter-crunchy` directly and `/product/yoga-bar-26-high-protein-oats-fruit-nut` by clicking a home-page card. Both rendered fully (prices, variants, store list, `POST /api/prices/live` 200) with no browser console errors. The only server output was Next's dev warning that `cardImageLoader` returns local `/images/...` paths without a width (not an error). Dev server stopped afterwards.
+- **Outcome**: could not reproduce; suggested clearing `protein-web/.next` if it was a local dev server. The owner then reported it was working. No code changed.
+
+---
+
+### Entry 159: Research: Live Prices on Every Store Link When a Product Opens (Read-Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 11:30 IST (06:00 UTC)
+- **Request**: the owner asked to see live prices on every redirect (store) link for each product as soon as a product page opens, and to find feasible ways to achieve it and report back. Research only: no code change, no commit, no paid Apify run.
+- **Flow traced (read-only)**: `protein-web/src/app/product/[slug]/page.tsx` (ISR 1 h) -> `ProductDetail.tsx` -> `RedirectButtons.tsx` -> `useLivePriceRefresh([variantId])` / `triggerLivePriceBatch()` in `src/hooks/useLocationPrices.ts` (15-min client dedup, 60 s browser timeout) -> `POST /api/prices/live` (`src/app/api/prices/live/route.ts`: max 4 variants, `liveRateLimit.ts` 20 variant lookups/hour and 3 new pincodes/day per IP, `livePriceRules.ts` 6 h TTL, 1 h not-sold retry, 15 min error retry; Amazon 7-day cooldown without ASIN or after a miss) -> `fetchApifyOffersForVariant()` in `src/lib/apifyPrices.ts` (actor `quickcommerceapi~quickcommerce-prices`, `timeout=45`, `maxTotalChargeUsd=0.025`, items mode for saved IDs, else search with `maxResultsPerPlatform: 5`) -> writes `location_prices`, `price_history`, `redirect_links`, `product_variants.best_*` -> `revalidatePath`. Display: `resolveVariantStorePrices()` in `src/lib/redirect.ts` (quick-commerce prices only from the viewer's pincode). D2C prices: `.github/workflows/poll-d2c-prices.yml` (6-hourly) -> `protein-etl/src/pricing/d2c.py` (Shopify `/products.json`, schema.org fallback). Amazon Creators API poller (`poll-prices.yml`, `protein-etl/src/pricing/amazon.py`) still unscheduled.
+- **Findings**:
+  - The on-open live check already exists for Amazon and (with a pincode) Blinkit/Zepto/Instamart. The brand-store (d2c) row is never checked on open, only by the 6-hourly poller.
+  - `protein-web/src/data/seedCatalog.json`: 564 products, 951 variants; 951 d2c links on 75 hosts, all priced; 940 links each for Amazon, Blinkit, Zepto, Instamart, all search URLs with no saved price (no Amazon `/dp/` links). The live DB may have more direct links saved by visits; not checked.
+  - A true "instant" price on every row needs a cache hit; Apify lookups take seconds up to the 45 s timeout.
+  - Costs (actor page, read 2026-12-15): $0.00099 per search row, $0.00199 per item lookup, failures free. First open with pincode about $0.02, repeat about $0.008. Apify Free = $5/month and blocks when used up; Starter $19/month. Scheduled refresh of all Amazon links 4x/day about $225/month; all quick-commerce links at one pincode 4x/day about $670/month per pincode.
+  - Shopify applies the strictest rate limits to unsigned bots since 30 May 2026 (Web Bot Auth); aggregators report 429 on `products.json` since Oct 2026, and Shopify staff say storefront reads stay under the API Terms. Risk for the D2C poller and any on-open brand-store read.
+  - Amazon Creators API: 1 TPS / 8,640 per day at first, then tied to referred revenue; access lost after 30 days with no qualifying sales.
+  - Blinkit, Zepto, Swiggy terms pages did not load, so no clause was quoted; no public third-party price API exists for them.
+- **Options reported**: A close the gaps in on-open checks (recommended), B pre-warm popular products on a schedule, C scheduled refresh of every link (not affordable for quick commerce), D official sources (Creators API, Shopify Web Bot Auth, brand feeds), E browser-side fetch (not workable, CORS), F in-house quick-commerce scraping (highest legal risk).
+- **Recommendation**: (1) free on-open brand-store check, (2) one-off Amazon ASIN mapping (about $4.65 Apify, needs approval), (3) pincode prompt and per-row loading states, (4) pre-warm top 20-50 variants (about $10-30/month), (5) Apify Starter or higher once traffic needs it; Creators API when eligible. Open decisions listed for the owner.
+- **Report**: Claude Doc "Live prices on every store link: options" (https://claude.ai/artifact/AED3uR12yFsZS812nyPgMD).
+- **Attempted but blocked**: read-only GETs to Supabase REST and the Apify API from the device sandbox were refused by its network allowlist (403 "host is not on the allow list"), so live DB coverage and past Apify run durations were not checked. Scratch scripts were in the session home, not the repo.
+- **Not done**: no code, data or workflow change; no Apify run; no tests, lint or type-check; no commit/push.
+
+---
+
+### Entry 160: Product Page Shows the Last Saved Quick-Commerce Price From Another Pincode (2026-12-15)
+- **Timestamp**: 2026-12-15 11:55 IST (06:25 UTC)
+- **Request**: after Entry 159, the owner said "go ahead with showing last stored product prices so there is atleast something." I explained that the page already shows every saved price for the viewer's area and that empty rows have nothing saved, and asked which saved prices should fill them. The owner chose "Other-area prices, labelled" on the decision card: quick-commerce rows with no local price show the newest saved price from another pincode, marked with that pincode. No Apify spend; Amazon and brand-store rows unchanged.
+- **Flow traced**: `src/app/product/[slug]/page.tsx` -> `ProductDetail.tsx` (headline price and Rs/g from `resolveVariantStorePrices()` with the viewer's `location_prices` only; not changed) -> `RedirectButtons.tsx` -> `resolveVariantStorePrices()` in `src/lib/redirect.ts` (quick-commerce price only from the viewer's pincode; cheapest-store logic; not changed) -> `renderAvailabilityStatus()` (row text). Data: `location_prices` table (migration 017), public SELECT policy `USING (true)` and `GRANT SELECT ... TO anon`, so the browser client can read other pincodes' rows. Rows are written only by `POST /api/prices/live` (Apify), so other-area prices exist only where a visitor at some pincode already triggered a lookup.
+- **New `protein-web/src/lib/otherAreaPrices.ts`**: `pickOtherAreaPrices(rows, viewerPincode)` returns, per store (blinkit, zepto, instamart), the row with the newest `price_last_checked` whose pincode is not the viewer's (any pincode when none is set), with a positive price and a valid check time; string prices become numbers.
+- **New `protein-web/src/lib/otherAreaPrices.test.ts`**: 5 tests (newest per store across pincodes; skips the viewer's pincode; all pincodes when none set; skips null/zero price and missing/invalid check time; string price to number). Written, not run.
+- **`protein-web/src/hooks/useLocationPrices.ts`**: new `useOtherAreaPrices(variantId)`. One read-only browser query per variant per page load: `location_prices` where `variant_id` = the variant, `price_inr > 0`, `price_last_checked` not null, newest first, limit 200; module-level cache shared across mounts; result passed through `pickOtherAreaPrices()` with the viewer's pincode. No Apify call, no write.
+- **`protein-web/src/components/product/RedirectButtons.tsx`**: calls `useOtherAreaPrices()` for the selected variant and passes the store's fallback row into `renderAvailabilityStatus()` (new optional `otherAreaPrice` argument) for quick-commerce rows only. In the quick-commerce branch (reached only when there is no local price, the row is not out of stock and not "Not sold at <pincode>"), a fallback shows "Last seen Rs X near <pincode>". No pincode set: followed by "Enter pincode above for your local price". Pincode set and no crowd reports: the fallback alone (replaces "Check live store stock near ..."). Pincode set with crowd reports: fallback, a dot, then the existing report text. Without a fallback every row reads exactly as before.
+- **Unchanged on purpose**: cheapest-store badge, headline price, Rs/g and sorting (fallback never enters `resolveVariantStorePrices()`); "Not sold at <pincode>" and "Out of stock" rows; Amazon and brand-store rows; the row link and "Search"/"Buy" label; live lookups (a real local price replaces the fallback when it lands). Cart drawer, Compare page and product cards do not show the fallback (outside the asked scope). No check time is shown, following the earlier decision to remove "checked ... ago" from the UI, so a fallback can be days old.
+- **Not done**: no type-check, lint or tests run (asking the owner); no browser check; no commit/push.
+
+---
+
+### Entry 161: Checks on the Entry 160 Changes (2026-12-15)
+- **Timestamp**: 2026-12-15 11:52 IST (06:22 UTC)
+- **Approval**: the owner chose "Run the checks" on the card asking to run the type-check, lint and the new test file.
+- **Commands** (in `protein-web/`, from the device sandbox):
+  - `tsc --noEmit`: exit 0.
+  - `eslint src/lib/otherAreaPrices.ts src/lib/otherAreaPrices.test.ts src/hooks/useLocationPrices.ts src/components/product/RedirectButtons.tsx`: exit 0, no findings.
+  - `vitest run src/lib/otherAreaPrices.test.ts`: could not start in the Linux sandbox because `node_modules` holds Windows-only native binaries (rolldown "Cannot find native binding"). Ran instead in a throwaway cloud folder with copies of `otherAreaPrices.ts`, `otherAreaPrices.test.ts` and `types/product.ts`, vitest 5.1.2 (project pins ^5.0.3) and the same `@` -> `src` alias: 1 file, 5 tests passed. Nothing installed or changed in the project.
+- **Not done**: no full suite, no build, no browser check, no commit/push.
+
+---
+
+### Entry 162: Store Links to Product Pages: Owner Chose the Gradual, Free Route (2026-12-15)
+- **Timestamp**: 2026-12-15 11:56 IST (06:26 UTC)
+- **Request**: the owner asked whether each store link could open the product page instead of a search page.
+- **Findings reported** (from Entry 159 data, read-only): all 951 brand-store links are already product pages; all 940 seed links each for Amazon, Blinkit, Zepto and Instamart are search URLs. `POST /api/prices/live` already replaces a search link with the store's product page for everyone when a live lookup matches (Amazon: `url` set to `/dp/<ASIN>`; quick commerce: nationwide `redirect_links.url` updated when `isSearchRedirectUrl()` and `isDirectQuickCommerceUrl()` hold). Estimated one-off Apify mapping cost: Amazon about $4.65, Blinkit/Zepto/Instamart about $14 (5 results per store per variant at $0.00099); top-50 most-clicked products about $1.
+- **Decision**: the owner chose "Leave it gradual (free)" on the decision card. No job is run; links keep switching to product pages as visitors' live checks find matches.
+- **Not done**: no code, data or Apify change; no commit/push.
+
+---
+
+### Entry 163: Research: Replace Bundle Cards With an In-Card Bundle Option (Read-Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 12:20 IST (06:50 UTC)
+- **Request**: the owner: "i want to remove every bundled product from the catalogue and only show individual products with option to buy them as bundle inside the product card if user wants to". The coordinator asked for the flow trace, counts and blockers first, with no data or code change.
+- **Flow traced** (read-only):
+  - Data: `protein-etl/data/demo_catalog` readings → `scripts/build_demo_catalog.py` → `protein-web/src/data/seedCatalog.json` → `scripts/seed.py` (Supabase upsert) → `scripts/retire_products.py` (hides products or single `variant_slugs`, reversible). One product = one card; pack sizes and flavours are variants of it.
+  - `product_variants.is_combo` (migration 008) exists but is `false` on all 951 seed variants. Bundles are only recognisable by name ("Pack of 8", "Box of 5", "1kg x 2", "+ Free Shaker").
+  - Web: `lib/data.ts` sorts variants with `sortVariantsDefaultFirst` (Entry 16 rule, `lib/utils.ts getPreferredDefaultVariantIndex`); `lib/catalog.ts applyFilters` shows the first passing variant on the card; `components/product/ProductCard.tsx` has no pack picker (one variant, one price, one cart button); `components/product/ProductDetail.tsx` + `VariantSelector.tsx` ("Select Variant / Pack Size", "Combo" badge) is the only place to switch packs; `context/CartContext.tsx` adds the default variant; `lib/bestLists.ts bestValueVariant` picks the cheapest-per-gram variant, which is often a pack; `lib/ranking.ts bundleLevel`, `lib/metrics.ts` (per-unit headline), `lib/priceMatcher.ts` (rejects combo / wrong pack-count listings) and `app/api/prices/live/route.ts` read `is_combo` or pack words in names; `app/product/[slug]/page.tsx`, `NavbarSearch.tsx`, `SearchBar.tsx` use `variants[0]`.
+- **Counts** (seedCatalog.json = live 564 active cards, 951 variants; scratch classifier outside the repo):
+  - 412 cards: single items only, nothing to do.
+  - 18 cards: single item plus pack variants. These already work the asked way on the product page (single is default, packs selectable). 1 has a combo variant (Fast&Up Plant Protein "Cookies & Cream 1kg + Free Shaker"); some packs are a flavour with no single (Alpino Super Bar Cookies n' Cream Pack of 10, ON Gold Standard Vanilla Pack of 5).
+  - 134 cards (174 variants): bundle only, no single-unit variant anywhere in the catalogue. By category: bars 58, savory snacks 22, RTD 11, cookies 11, staples 9, dairy 8, powders 5, cereals 4, adult nutrition 3, spreads 3. Top brands: Chase 22, Phab 16, SuperYou 13, Taali 11, Yoga Bar 10, The Whole Truth 10, WickedGud 9, Open Secret 7, Amul 6. Includes 2 duplicate Yoga Bar 26g Shake Double Chocolate Pack of 6 cards and 2 Scitron "(Combo)" powder cards.
+- **Blockers found**:
+  1. No single-unit data (MRP, weight, store link, image) exists for the 134 cards; hiding them drops the catalogue to about 430 cards. Adding singles is a new data wave (research, labels, verify, seed, retire) like Waves 1-5.
+  2. Earlier owner decision (Entries around line 278-321 of this log): Amul products except the Blueberry Shake are sold only by the carton on shop.amul.com and are listed carton-only. The Blueberry Shake "Single Pack (200ml)" variant from then is no longer in the seed (only Pack of 30 remains).
+  3. Unclear which items count as bundles: sachet boxes (Steadfast 30 sachets, Amul whey 30/60, Sleepy Owl box of 5, PentaSure 7 x 50g), cookie boxes (Open Secret Story Box 5), yogurt multipacks (Epigamia Pack of 4) are each sold as one retail box.
+  4. "Inside the product card": the listing card has no pack picker today; adding one changes ProductCard, cart add, price lookups per variant and possibly best-list picks.
+  5. `is_combo` is unused in data; a clean in-card bundle option likely needs a pack-count field (new migration) instead of name regexes.
+- **Not done**: no code, data, DB or seed change; no tests; no commit/push. Plan and questions sent to the owner.
+
+---
+
+### Entry 164: Bundle Cards: Owner Chose "Find Singles, Keep Pack-Only Cards"; Brand-Store Check for Single Items (Read-Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 12:35 IST (07:05 UTC)
+- **Decision**: the owner chose "Find singles, keep pack-only as is" on the card "What should happen to the 134 cards that only sell bundles?". Meaning: add a single item as each card's default with packs as the in-card bundle option; cards whose single item is not sold anywhere stay as pack cards.
+- **Network**: the device sandbox and the cloud workspace both refused brand-store hosts. The owner approved adding 26 brand-store hosts to the cloud workspace's allowed list (getphab.com, chaseprotein.com, superyou.in, shop.amul.com, taalifoods.in, yogabars.in, www.wickedgud.com, thewholetruthfoods.com, www.thewholetruthfoods.com, eatbetterco.com, opensecret.in, sleepyowl.co, eatanytime.in, epigamia.com, pentasurenutrition.com, steadfastnutrition.in, scitron.com, www.avvatarindia.com, maxprotein.in, musclenectar.com, cosmix.in, www.muscleblaze.com, thebutternutcompany.com, boltnutritions.com, bagrrys.com, alpino.store).
+- **Method** (cloud workspace, read-only): copied `seedCatalog.json` from the device; read each Shopify store's public `/products.json` (22 stores); matched each of the 134 bundle-only cards to its brand-store product via the handle in its `d2c` link; listed every pack option the store sells.
+- **Result** (`/mnt/project-files/bundles/brand-store-single-check-2026-12-15.csv` in the project's shared files, one row per card):
+  - 105 cards: the brand store sells packs only, no single item (e.g. Chase smallest Pack of 8, SuperYou Pack of 6/10, Phab Pack of 6/10/12, Yoga Bar shakes Pack of 6, Taali Pack of 3/6, WickedGud Pack of 4/10, Eat Anytime "Pack of 1" = 10 bars).
+  - 18 cards not checked: The Whole Truth (10, not a Shopify store), Amul (6, carton-only by the owner's earlier rule), Avvatar (1), MuscleBlaze (1).
+  - 11 unclear: Sleepy Owl 3 (the store sells one box of sachets as the single unit, so these look like single items already), Scitron Ripped Whey (store sells a plain 1.8 kg tub, our "(Combo)" label looks stale), Scitron Nitro (all options bundle a free gift and are out of stock), WickedGud Wraps (one pack is the unit), 5 cards whose linked store product no longer exists (Taali Masala Mania, Korean Style, Pudina Pop; Max Protein 7 Grain Cookie x2).
+  - Brand stores also sell larger packs (e.g. Chase 8/16/24/32/60/80, Yoga Bar shake 6/24/30) that could become in-card bundle options.
+- **Blocker**: single items, where they exist, are sold on Blinkit / Zepto / Instamart / Amazon, which this workspace cannot read (quick commerce needs Apify and a pincode). Asked the owner how to check those.
+- **Not done**: no code, data, DB or seed change; no Apify run; no tests; no commit/push.
+
+---
+
+### Entry 165: Bundle Cards: Blinkit Check for Single Items (Read-Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 13:15 IST (07:45 UTC)
+- **Decision**: the owner chose "Your PC's browser, free" on the card asking how to check Blinkit, Zepto, Instamart and Amazon.
+- **Method**: Claude in Chrome was not connected, so the Claude desktop app's built-in browser was used. Amazon is blocked in that browser. Blinkit searches by brand (Chase, Phab, SuperYou, Yoga Bar, The Whole Truth, Taali, WickedGud, Open Secret, Amul, Eat Better, Eat Anytime, Sleepy Owl, Epigamia, Max Protein, MuscleBlaze, protein wafer, Alpino) at Blinkit's default location (Gurugram, no address set, no sign-in, nothing added to cart). Product tiles read from the page. Zepto and Instamart not checked (same brands; Blinkit was enough to decide).
+- **Result** (`/mnt/project-files/bundles/single-item-check-2026-12-15.csv`, one row per card, merged with the brand-store check from Entry 164):
+  - 50 cards: same-flavour, same-size single item found (Phab 17, Chase 8, SuperYou 9, The Whole Truth 7, Yoga Bar 7, Taali 3, WickedGud 2, Open Secret 1, Avvatar 1 flavour). Includes the 2 duplicate Yoga Bar 26g Shake Double Chocolate cards (merge to one).
+  - 6 to confirm: a similar single exists but the name or size differs (Yoga Bar Coffee Rush vs Coffee Crush, Taali Masala vs Masala Mania, Taali Cheese Balls vs Cheese & Herbs, WickedGud spaghetti/penne/Hakka).
+  - 7 already single items, only the label is wrong (Open Secret Story Box x2, Sleepy Owl boxes x3, Scitron Ripped Whey "(Combo)", WickedGud Wraps).
+  - 71 no single found (e.g. 5 Chase bars sold only in packs, Chase bars 2-packs only, Chase cereals, SuperYou minis, Eat Anytime 10-packs, Eat Better, Amul x6, PentaSure, Steadfast, Epigamia multipacks, Open Secret peanut butter 2-packs, Max Protein 7 Grain cookies). These stay as pack cards per the owner's choice.
+  - Blinkit prices are one location's prices on 15 Dec 2026.
+- **Not done**: no code, data, DB or seed change; no tests; no commit/push.
+
+---
+
+### Entry 166: Bundle Cards: Single Items Added to 48 Cards and an In-Card Pack Picker (Local Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 12:45 IST (07:15 UTC)
+- **Approval**: the owner chose "Build data and picker locally" on the card "Start building the single items and in-card bundle picker locally?", then said "continue" after the PC reconnected.
+- **Where the build ran**: the device sandbox has no pydantic and no PyPI access, so the ETL inputs were copied (tar at `protein-etl/scratch/bundles/etl_src.tgz`, left in place because the sandbox cannot delete files) into the cloud workspace, built there with the project's own `scripts/build_demo_catalog.py`, and copied back. Before any change, a baseline rebuild there reproduced `seedCatalog.json` exactly (0 cards changed). The PC files' SHA-256 hashes matched the copied base before they were overwritten, and the written files' hashes match the cloud results.
+- **Flow traced**: readings.jsonl (one reading = one variant; `g` groups readings into a card) → picks.txt line `i` (store | handle | category | brand) → store_snapshot.json or manual_entries.jsonl (price, image, URL) → `build_demo_catalog.py` (VariantCreate / ProductCreate; default variant = smallest non-combo pack for non-powders) → seed_products.json + seedCatalog.json → web `lib/data.ts` `sortVariantsDefaultFirst` (a "single" name scores 0, so it is index 0) → `ProductCard` / `ProductDetail` / `CartContext`. Card best price uses only Amazon + brand-store prices (`PRICED_PLATFORMS`); quick-commerce prices are per pincode (`location_prices`).
+- **Code changes**:
+  - `protein-etl/scripts/build_demo_catalog.py` (6 lines): a reading with `"no_d2c": true` gets no brand-store link or price (only the Amazon / Blinkit / Zepto / Instamart search links); a card's first reading may carry `"slug"` so a renamed card keeps its URL.
+  - `protein-web/src/lib/packOptions.ts` (new): `packCount`, `flavourKey`, `packOptionsFor`. A card's options are the variants of the flavour it shows that differ only in unit count; options must have the same per-unit weight (within 15%); shown only when at least one option is a multi-unit pack. Labels "Single" / "Pack of N".
+  - `protein-web/src/components/product/ProductCard.tsx`: `baseVariant` (as before) plus a `pickedVariantId` state; a row of chips between the title and the stat strip when there are 2+ options. Picking a chip switches the price, ₹/g, pack weight, subtitle, stock badge, cart add/remove and location prices (the location-price cache already holds every variant per pincode). Nothing changes on cards with no options.
+  - `protein-web/src/lib/packOptions.test.ts` (new, not run yet).
+- **Data changes**:
+  - `readings.jsonl`: 951 → 1002. +52 single readings (i 1051–1102) copying the pack reading's nutrition, ingredients, allergens, tags and tier, with `net` = one unit, Blinkit MRP, `no_d2c`, and `src` "Blinkit 15 Dec 2026 (default Gurugram location)". Reading 73 removed (duplicate Yoga Bar 26g Shake Double Chocolate Pack of 6). 19 card names lose "(Pack of N)" and keep their slug via `"slug"`. Readings 490/491 get an explicit `g`.
+  - WickedGud single noodle packs (1095/1096): the source readings are per 100 g, larger than the 69 g pack, which the model rejects; values scaled to the 69 g pack.
+  - `picks.txt` +52 `manual|single-…` lines; `manual_entries.jsonl` +52 entries (Blinkit price and MRP, card image, empty URL).
+  - `seedCatalog.json` / `seed_products.json`: rebuilt. 564 → 563 cards, 951 → 1,002 variants. 48 cards changed; each now opens on its single item. Old pack variants change only in their search-link text on the 19 renamed cards. Variant slugs (product + variant) all unique.
+  - New: `data/waves/bundles_singles_slugs.json` (48 slugs to seed) and `data/retirements/2026-12-15-bundle-merge-retirements.json` (1 slug, `kept_instead` the kept shake card). Neither applied.
+- **Picker coverage** (simulated with the real module on the new catalogue): 75 flavour groups get chips, including all 48 changed cards and older ones (Max Protein bars, Yoga Bar oats x2, Naturaltein 2 x 1 kg, Epigamia smoothies, Amul whey 30/60 sachets). Sleepy Owl "box vs 2 boxes" and ON Gold Standard "tub vs Pack of 5" are left out by the per-unit weight check.
+- **Known effects**: singles have no nationwide price, so their card shows MRP and a higher ₹/g until a visitor's pincode check finds a quick-commerce price; in ₹/g sorting these cards move down unless a pack is picked. Best-of lists still pick each card's cheapest-per-gram variant (often a pack).
+- **Not done (flagged)**: 6 near matches to confirm; Open Secret White Choco Cashew 62.5 g box (different box size); Scitron Ripped Whey "(Combo)" label; 71 cards with no single stay as packs. No tsc / lint / tests run (asking first). No seed, no retirement, no SQL, no commit/push.
+
+---
+
+### Entry 167 — Checks for the in-card bundle picker (15 Dec 2026, 12:43 IST)
+
+parth chose "Run the checks" on the decision card that asked to run the type-check, lint and the new packOptions test. The checks ran on parth's Windows PC through Remote Control, in protein-web.
+
+- Type-check: `npx tsc --noEmit -p tsconfig.json`. Exit 0, no errors.
+- Lint: `npx eslint src/lib/packOptions.ts src/lib/packOptions.test.ts src/components/product/ProductCard.tsx`. Exit 0, no errors or warnings.
+- Unit test: `npx vitest run src/lib/packOptions.test.ts` (vitest v5.0.3). Exit 0: 1 file, 8 of 8 tests passed, 258 ms. No other tests were run.
+- `git -c core.autocrlf=true status --short` was the same before and after the checks. The checks changed no files, installed nothing, and made no commit or push.
+
+Still not done (each needs parth's OK): seed the 48 changed cards live (protein-etl/data/waves/bundles_singles_slugs.json), apply the Yoga Bar duplicate retirement (2026-12-15-bundle-merge-retirements.json), run a read-only live variant-slug collision check, decide on the 6 near-match singles and the Scitron "(Combo)" label, and commit. protein-etl/scratch/bundles/etl_src.tgz is still in the working tree, is not git-ignored, and should not be committed.
+
+---
+
+### Entry 168 — Bundle work committed and pushed to branch nobundles (15 Dec 2026, 12:48 IST)
+
+parth asked to push the bundle work to a new GitHub branch named nobundles once everything was complete. Done through Remote Control on parth's Windows PC.
+
+- Checked first: `git fetch origin`; base 0468051 is on both origin/main and origin/livepricingupdate; no nobundles branch existed locally or on origin.
+- `git switch -c nobundles` from livepricingupdate (0468051). Uncommitted changes carried over.
+- Staged exactly 12 files: the audit log, manual_entries.jsonl, picks.txt, readings.jsonl, seed_products.json, build_demo_catalog.py, data/waves/bundles_singles_slugs.json, data/retirements/2026-12-15-bundle-merge-retirements.json, seedCatalog.json, ProductCard.tsx, lib/packOptions.ts, lib/packOptions.test.ts (21,808 insertions, 8,876 deletions).
+- Left uncommitted on purpose: these belong to the separate live-pricing "Last seen near <pincode>" work, which isn't finished: RedirectButtons.tsx, useLocationPrices.ts, lib/otherAreaPrices.ts, lib/otherAreaPrices.test.ts. Also left uncommitted: the scratch folder protein-etl/scratch/bundles/. ProductCard.tsx depends only on lib/packOptions.ts, so the branch stands on its own.
+- Commit 52c6747 "feat(catalog): single items with in-card bundle option". A first attempt (49e9297) had a PowerShell byte-order mark in the subject line. It was amended before pushing and was never on GitHub.
+- `git push -u origin nobundles`: new branch, origin/nobundles = 52c6747. No PR, no merge, main unchanged. Nothing was seeded to the live database.
+- The PC was switched back to livepricingupdate, with the live-pricing files and the scratch folder still uncommitted. Note that the audit log on livepricingupdate doesn't have Entries 163-168. They're on nobundles only until the branches are merged.
+
+---
+
+### Entry 169 — Merged nobundles into livepricingupdate (15 Dec 2026, 12:49 IST)
+
+parth asked to merge the nobundles and livepricingupdate branches. Done through Remote Control on parth's Windows PC.
+
+- Entry 168 was committed on nobundles as 4b654ff ("docs(audit): Entry 168, bundle work pushed to nobundles"; subject checked, no BOM). It was committed locally only. An earlier attempt to commit and push it in one step was blocked by Claude Code's permission check on the PC, and 4b654ff has not been pushed. origin/nobundles is still 52c6747.
+- `git fetch origin`: origin/livepricingupdate and local livepricingupdate are both still 0468051; `git merge-base --is-ancestor livepricingupdate nobundles` returned 0 (ancestor).
+- `git switch livepricingupdate`, then `git merge --ff-only nobundles`: fast-forward 0468051..4b654ff, no merge commit, no conflicts. 12 files changed (the bundle work from 52c6747 plus Entry 168).
+- The uncommitted live-pricing "Last seen near <pincode>" files (RedirectButtons.tsx, useLocationPrices.ts, lib/otherAreaPrices.ts, lib/otherAreaPrices.test.ts) and protein-etl/scratch/bundles/ were carried over untouched and are still uncommitted.
+- Not done: livepricingupdate was not pushed (it is 2 commits ahead of origin/livepricingupdate locally), 4b654ff was not pushed to nobundles, and this Entry 169 is not committed. Each waits for parth's OK. main was not changed, no PR was opened, no tests or builds were run, and nothing was seeded to the live database.
+- Commands run: `git commit -F <message file>` (Entry 168, on nobundles); `git fetch origin`; `git rev-parse livepricingupdate origin/livepricingupdate`; `git merge-base --is-ancestor livepricingupdate nobundles`; `git switch livepricingupdate`; `git merge --ff-only nobundles`.
+
+---
+
+### Entry 170 — Bundle singles: read-only checks passed, 48 cards seeded live (no retirement, main unchanged) (15 Dec 2026, 12:54–13:00 IST)
+
+parth sent "go" (12:52 IST). The coordinator's note read it as approval to seed the 48 bundle-single cards live, apply the Yoga Bar retirement and fast-forward main. parth's message itself named none of these steps, and each one changes the live site or main on GitHub, so I ran only the read-only phases and stopped to ask parth to confirm by name. Done through Remote Control on parth's Windows PC.
+
+- **Phase 0 (commands learned, read only)**: seed.py takes `--slugs-file <json list>` and `--dry-run` (dry run writes only local `data/dry_run_exports/<slug>.json`). retire_products.py is a dry run by default and writes only with `--apply` (it backs up rows to `data/retirements/backups/` first and sets is_active = false; nothing is deleted). Same commands as Wave 5 Part A/B (Entries 132, 136). Python: system Python 3.12.10, run from protein-etl/, keys from protein-etl/.env.
+- **Phase 1 (read-only live checks)**: select-only script `bundle_live_precheck.py`, kept in the Claude scratchpad outside the repo.
+  - Baseline: 564 active products, 72 inactive (636 total), 1,047 variant rows.
+  - All 48 slugs in bundles_singles_slugs.json are live and active; all 48 are in seed_products.json; their brands and categories all exist.
+  - 123 planned variant slugs: 71 already live (all active, all on the same product as planned), 52 new, 0 on another product, 0 listed twice.
+  - Live variants on the 48 products that are not in the seed file: none (active or inactive), so the upsert leaves no stale variants.
+  - 19 products will be renamed (the "(Pack of N)" names), slugs unchanged.
+  - All 52 new variants have only amazon, blinkit, zepto and instamart links (no brand-store link).
+  - Retirement: yoga-bar-26g-protein-shake-double-chocolate-pack-of-6 is live and active; kept_instead yoga-bar-26g-protein-shake-double-chocolate is live and active and is one of the 48.
+- **Dry runs**: `python scripts/seed.py --dry-run --slugs-file data/waves/bundles_singles_slugs.json`: "Seeding completed successfully! Total products: 48", exit 0. `python scripts/retire_products.py data/retirements/2026-12-15-bundle-merge-retirements.json`: "1 live products and 0 variants would be hidden", exit 0. No tracked files changed.
+- **Main check (read only)**: `git fetch origin`; origin/main = 0468051, an ancestor of livepricingupdate (2ee358f), so main can fast-forward.
+- **Expected after go-live**: 563 active products, 73 inactive, 1,099 variant rows (1,047 + 52).
+- **Approval (12:55 IST)**: parth chose "Seed live only, keep main as is" on the card "Seed the 48 single-item cards live, hide the Yoga duplicate, and push main?". The card said this updates the live database but leaves main at 0468051, so the site's card chips wait for a later deploy. So the Yoga Bar retirement and the main push were not done.
+- **Backup (read-only)**: new `protein-etl/scratch/bundles/live_snapshot_bundles.py` → `scratch/bundles/live_before_seed.json`: full products, product_variants, redirect_links and variant_red_flags rows of the 48 cards (48 products, 71 variants, 355 links, 30 red flags) and counts 564 active / 72 inactive / 1,047 variants.
+- **Live seed**: `python scripts/seed.py --slugs-file data/waves/bundles_singles_slugs.json` (run from protein-etl/), output in `scratch/bundles/seed_live.txt`: "Mode: LIVE (Supabase) | Products: 48", "Seeding completed successfully! Total products: 48", exit 0, no timeout or error.
+- **Read-back (read-only)**: new `scratch/bundles/live_recheck_bundles.py` → `scratch/bundles/live_after_seed.json`. The first run stopped on a script bug (it asked for a redirect_links.is_active column, which doesn't exist); fixed and re-run.
+  - Counts: 564 active (unchanged, nothing retired), 72 inactive, 1,099 variants (1,047 + 52).
+  - All 48 cards active; on every card the active live variants are exactly the seed-file variants (no stale variants).
+  - All 52 new single variants live, active, on the right card, with MRP and net weight equal to the seed file; their links are amazon, blinkit, zepto and instamart only (no brand-store link), and the link prices equal the seed file. In the seed file none of the 52 has a store price (platform_price_inr empty), so the cards show the Blinkit MRP until a pincode lookup finds a quick-commerce price, as Entry 166 planned.
+  - All 71 existing variants: MRP and net weight equal to the seed file.
+  - The 19 renamed cards show their new names under their old slugs (e.g. chase-tiramisu-20g-protein-bar-pack-of-8 is now "Tiramisu 20g Protein Bar").
+  - Mismatches: none.
+- **Known effect left in place**: yoga-bar-26g-protein-shake-double-chocolate-pack-of-6 is still active, so the Yoga Bar 26g Double Chocolate Pack of 6 shows on two live cards (its own card and the kept card) until the retirement in `data/retirements/2026-12-15-bundle-merge-retirements.json` is applied. The live site still runs main (0468051), which has no pack-picker chips, so the singles and packs show through the old card UI until a later deploy.
+- **Not done**: Yoga Bar retirement, any change to main, any commit or push (this entry is not committed). No tests, no SQL.
+
+---
+
+### Entry 171 — CI lint fix, branch consolidation onto nobundles, live-pricing files committed (15 Dec 2026, 13:04 IST)
+
+parth reported that merging livepricingupdate into main on GitHub failed in CI (job 152345426488, `npm run lint`): ESLint rejected the setState call in protein-web `src/context/ThemeContext.tsx` line 38 ("Calling setState synchronously within an effect can trigger cascading renders"), plus a React Hook dependency warning (setSearchOpen missing from a search effect's deps). parth's instruction: "the branches are getting messy lets stay on one branch i.e. new bundles merge everything to it on the pc so that it is up to date then wait for me to tell you to push it to github". At 13:02 IST parth also chose "Yes, commit them into nobundles" on the card about the "Last seen near pincode" live-pricing files. Done through Remote Control on parth's Windows PC. Nothing pushed.
+
+- **Branch consolidation**:
+  - `git fetch origin --prune`. The prune removed only stale remote-tracking refs for 8 branches already deleted on GitHub (feat/supabase-setup, feature/demo-catalog-100-products, new-product-list, newchanges1, newchanges2410, phase-1-fixes, phase-2-raw, phase2ui); the local branches are untouched.
+  - origin/main = 0468051, origin/livepricingupdate = origin/nobundles = 2ee358f. Every branch on GitHub (main, livepricingupdate, nobundles, newprod, round2, feat/catalog-expansion-488, feat/apply-migration-workflow, fix/data-incident-live-pricing, fix/migration-016-not-null) has 0 commits that are not already in 2ee358f, so there was nothing to merge in.
+  - Local branches: all contained in 2ee358f except `phase2ui` (1 commit, 004799c "test: comprehensive test suites and edge-case bug fixes across ETL and Web"; GitHub branch deleted; `git cherry` shows no equivalent patch). Not merged: it rewrites package.json/package-lock.json and many test files, so it is left for parth to decide.
+  - `git merge-base --is-ancestor nobundles HEAD` (0), `git branch -f nobundles HEAD` (4b654ff → 2ee358f, a fast-forward of the local pointer), `git switch nobundles`. No branch deleted.
+- **Commit 5f5abfa** "docs(audit): Entry 170, bundle singles seeded live" (audit log only).
+- **Flow traced for the lint fix**:
+  - CI (`.github/workflows/ci.yml`, on pull_request and push to main): web job runs `npm ci`, `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`; etl job runs pytest. The failed run stopped at lint, so `npm test`, `npm run build` and pytest have not run on CI for this change yet.
+  - Theme: key `protein-theme` in localStorage, values dark/light, default light. `app/layout.tsx` runs the inline THEME_INIT_SCRIPT before paint: it reads localStorage, toggles the `dark` class on `<html>` and sets `<meta name="color-scheme">`; `<html>` has suppressHydrationWarning. `ThemeProvider` wraps the app in layout.tsx. The only consumer of `useTheme()` is `components/layout/ThemeToggle.tsx` (reads `theme` for the aria-label/title and calls `toggleTheme`); its icons switch by the `dark:` CSS class, not by state. `setTheme` has no callers.
+  - Search: the warning is in `components/search/NavbarSearch.tsx` (not Navbar.tsx). `setSearchOpen` there was a new function on every render; it calls `setInternalSearchOpen` and `onSearchOpenChange`, which Navbar passes as its `setIsSearchOpen` state setter (stable). It is used in the click-outside effect and in event handlers.
+- **Code change (commit 6cb761f "fix(lint): theme init without setState in effect; NavbarSearch effect deps")**:
+  - `ThemeContext.tsx`: `useState` + setState-in-effect replaced by a module-level store read with `useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot)`. Snapshot = the in-memory choice (`chosenTheme`, set by setTheme/toggle/other tabs) or else localStorage, "light" if storage throws. Server snapshot = "light". `subscribeTheme` keeps the cross-tab `storage` listener (sets the choice, applies the DOM, notifies). `setTheme` / `toggleTheme` call `storeTheme`, which sets the choice, applies the DOM, writes localStorage (ignored if blocked) and notifies. The mount effect only calls `applyDomTheme(getThemeSnapshot())` and sets no React state. `applyDomTheme`, the context shape and `useTheme` are unchanged.
+  - Why behaviour is unchanged: same storage key, values and default; server and hydrating client render "light" as before (no hydration mismatch), then React re-renders with the saved theme, as the old effect did; the `<html>` class is still set before paint by the unchanged inline script, so no flash; toggling and setTheme still apply the DOM and persist; a blocked localStorage still switches the theme visually (the in-memory choice); other tabs still sync through the `storage` event.
+  - `NavbarSearch.tsx`: `setSearchOpen` wrapped in `useCallback(..., [onSearchOpenChange])` and added to the click-outside effect's deps (`[query, isScrolled, setSearchOpen]`). Because `onSearchOpenChange` is a stable state setter, `setSearchOpen` is stable, so the effect still re-runs only when `query` or `isScrolled` changes. Nothing else changed.
+- **Checks** (in protein-web, on the working tree with the live-pricing files included; no test suites run): `npx tsc --noEmit` exit 0, no output; `npm run lint` (`eslint`) exit 0, no errors and no warnings.
+- **Commit 5a82222** "feat(pricing): show last-seen price near another pincode on QC rows with no local price (audit Entries 160-161)": RedirectButtons.tsx, useLocationPrices.ts, lib/otherAreaPrices.ts, lib/otherAreaPrices.test.ts (193 insertions, 4 deletions).
+- **State**: branch nobundles, 4 local commits ahead of origin/nobundles (5f5abfa, 6cb761f, 5a82222 and this entry's commit). protein-etl/scratch/ stays uncommitted. livepricingupdate and main local branches unchanged. Nothing pushed; waiting for parth to say when to push.
+
+---
+
+### Entry 172 — CI's remaining checks run locally on nobundles before push: all pass (15 Dec 2026, 13:06 IST)
+
+parth chose "Run them on my PC first" (13:05 IST) on the card asking to run CI's remaining checks (npm test, build, ETL pytest) before pushing. Run on parth's Windows PC through Remote Control, on branch nobundles at 07aefac. No code was changed, nothing was pushed, and the live database was not written to.
+
+- Same commands and working directories as `.github/workflows/ci.yml`. Differences from CI: `npm ci` and `pip install -e ".[dev]"` were not run (they would replace the installed packages; the existing node_modules and Python 3.12.10 packages were used, CI uses Node 22 and Python 3.11); the build read the local `protein-web/.env.local`, which CI does not have (the workflow sets no env vars).
+- `npm test` (`vitest run`, vitest v5.0.3) in protein-web: 20 test files, 222 tests passed, 0 failed. Exit 0.
+- `npm run build` (`next build`) in protein-web: compiled successfully, 601 of 601 static pages generated. Exit 0.
+- `python -m pytest -q` in protein-etl: 234 passed, 0 failed. Exit 0.
+- Earlier in Entry 171: `npx tsc --noEmit` and `npm run lint` passed on the same tree. So every step of the CI web and etl jobs has now passed locally.
+- `git status --short` after the checks: only `?? protein-etl/scratch/bundles/`. Build output (`.next/`, `next-env.d.ts`, `tsconfig.tsbuildinfo`) is git-ignored; no tracked file changed, so nothing needed reverting.
+- Not pushed; waiting for parth to say when to push nobundles to GitHub.
+
+---
+
+### Entry 173 — Removed 7 merged branches from GitHub; only main and nobundles remain (15 Dec 2026, 13:09 IST)
+
+parth asked: "now remove all useless branches from github" (13:08 IST). I listed every GitHub branch and sent the exact list to delete and keep. parth chose "Delete all 7" (13:09 IST) on the card "Delete these 7 GitHub branches, keeping only main and nobundles?". Done through Remote Control on parth's Windows PC.
+
+- **Checks**: `git fetch origin --prune`; default branch is main (`refs/remotes/origin/HEAD -> origin/main`). Right before each delete, the branch's GitHub tip was read with `git ls-remote --heads origin refs/heads/<name>`, compared with the reported SHA, and checked with `git merge-base --is-ancestor <sha> origin/nobundles` (origin/nobundles = 2ee358f). All 7 passed, so all of their commits stay reachable from nobundles. Pull requests could not be checked (no GitHub CLI on this PC); if a PR from livepricingupdate to main was open, deleting the branch closed it.
+- **Deleted** with `git push origin --delete <name>` (restore any of them with `git push origin <sha>:refs/heads/<name>`):
+  - livepricingupdate: 2ee358fec9267b36883b92210d12ba6602732f81
+  - feat/apply-migration-workflow: 7cccfe8510bd03c1ee765e23e73f6ef8ac534dc1
+  - fix/migration-016-not-null: ca98ad8f865c3a2ba4fdf2460be39022623f7389
+  - fix/data-incident-live-pricing: f659d61f717555ec885a3e6f31dd9bb948f3b2ea
+  - feat/catalog-expansion-488: d1b505bafb504d70ff9fe9d0528adce715ceed24
+  - newprod: aeff544c5f831e52f14136ddaa07fd29ad0771e5
+  - round2: 13fb8edbee319f01f7ebd1adc882313f912e4232
+- **Kept**: main (0468051; GitHub's default branch and the deploy branch) and nobundles (2ee358f on GitHub; the single working branch).
+- **After**: `git ls-remote --heads origin` shows only refs/heads/main (0468051) and refs/heads/nobundles (2ee358f).
+- Local branches on the PC were not touched (the local livepricingupdate now tracks a branch that no longer exists on GitHub). nobundles is not pushed; it holds 6 local commits (Entries 170-173, the lint fix and the live-pricing files) waiting for parth's go.
+
+---
+
+### Entry 174 — nobundles pushed to GitHub (15 Dec 2026, 13:10 IST)
+
+parth: "push it" (13:10 IST), after the CI checks passed locally (Entry 172) and the extra GitHub branches were removed (Entry 173). Done through Remote Control on parth's Windows PC.
+
+- `git fetch origin`; origin/nobundles was 2ee358f, an ancestor of the local nobundles, so the push is a fast-forward.
+- This entry was committed first, then `git push origin nobundles` (normal push, no force) sent 7 commits on top of 2ee358f: 5f5abfa (Entry 170), 6cb761f (lint fix), 5a82222 (live-pricing "last seen near another pincode"), 07aefac (Entry 171), bbfbfdf (Entry 172), 63fe391 (Entry 173) and this entry's commit.
+- main was not changed (still 0468051). No PR was opened. To get the work onto main, a PR from nobundles to main is the next step; CI will run on it.
+- protein-etl/scratch/bundles/ stays uncommitted on the PC.
