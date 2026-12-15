@@ -4035,3 +4035,157 @@ This document serves as the complete, chronological audit history of all tasks, 
 - **Auto-merged from main without edits**: `constants.ts` (`PROTEIN_TIERS.summary`), `metrics.ts`, `proteinCost.ts`, `imageLoader.ts` (`cardImageLoader`), `features.test.ts`, `protein-etl/src/engine/metrics.py`, `pricing/poller.py`, `tests/test_metrics.py`.
 - **Checks** (standing OK): `npx tsc --noEmit` exit 0 (after the redirect.ts fix); eslint on the 14 merged/changed web files exit 0; vitest `features`, `imageLoader`, `metrics`, `redirect`, `livePriceRules`, `priceMatcher`: 6 files, 85 tests passed; pytest `test_metrics.py`, `test_d2c.py`, `test_pricing.py`: 87 passed. No build, no full suite.
 - **Commit/push**: merge commit on `livepricingupdate`, pushed to `origin`. A PR to `main` should now merge without conflicts. No PR opened.
+
+---
+
+### Entry 157: Merged `livepricingupdate` into `main` on GitHub (2026-12-15)
+- **Timestamp**: 2026-12-15 01:50 IST (20:20 UTC)
+- **Approval**: the owner wrote "yes merge it to main on github" after Entry 156.
+- **Pre-check (read-only)**: `python src/cli.py --dry-run poll-d2c-prices` (the brand-store price check that runs every 6 hours once on main), about 6 minutes, nothing written. 75 stores (2 unreachable: bigmusclesnutrition.com and www.musclehouse.co.in, DNS failure), 927 links checked, 693 rows would be updated (most are the same price with a fresh check time and stock flag), 665 store variant IDs to save, 211 skipped (14 of them "implausible change" guards, e.g. Optimum Nutrition ₹4,319 → ₹8,049, which were correctly held back), 17 dead links (MuscleBlaze, RiteBite cookies, Avvatar, Fuel One product pages returning 404). Output kept at the scratchpad `d2c_dryrun.txt`.
+- **How it was merged**: the GitHub CLI is not installed on this machine, so no pull request was opened. `origin/main` (84bd6b0) was an ancestor of the merge commit 0468051, so main was fast-forwarded with `git push origin 0468051:refs/heads/main`. Result `84bd6b0..0468051`; `git ls-remote` shows `main` and `livepricingupdate` both at 0468051. No force push, no history rewritten.
+- **Effect**: main now has the catalogue expansion (45975ee), the live-pricing fixes for phases 0-5 (0148cee), the MyFitness data fix (39afea8) and the merge with main's 2026-12-02 front-end fixes (0468051). Whatever deploys from main (site, scheduled price workflows) now runs this code.
+
+---
+
+### Entry 158: Checked a Reported Product-Page Error After the Merge (2026-12-15)
+- **Report**: the owner saw an error when opening any product card after the merge to main.
+- **Checks (read-only)**: searched for callers of `proteinInPack()` and `effectiveCostPerGram()` (both may now return null); all handle null and the type-check had passed. Started `next dev` on port 3005, opened `/product/myfitness-natural-unsweetened-peanut-butter-crunchy` directly and `/product/yoga-bar-26-high-protein-oats-fruit-nut` by clicking a home-page card. Both rendered fully (prices, variants, store list, `POST /api/prices/live` 200) with no browser console errors. The only server output was Next's dev warning that `cardImageLoader` returns local `/images/...` paths without a width (not an error). Dev server stopped afterwards.
+- **Outcome**: could not reproduce; suggested clearing `protein-web/.next` if it was a local dev server. The owner then reported it was working. No code changed.
+
+---
+
+### Entry 159: Research: Live Prices on Every Store Link When a Product Opens (Read-Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 11:30 IST (06:00 UTC)
+- **Request**: the owner asked to see live prices on every redirect (store) link for each product as soon as a product page opens, and to find feasible ways to achieve it and report back. Research only: no code change, no commit, no paid Apify run.
+- **Flow traced (read-only)**: `protein-web/src/app/product/[slug]/page.tsx` (ISR 1 h) -> `ProductDetail.tsx` -> `RedirectButtons.tsx` -> `useLivePriceRefresh([variantId])` / `triggerLivePriceBatch()` in `src/hooks/useLocationPrices.ts` (15-min client dedup, 60 s browser timeout) -> `POST /api/prices/live` (`src/app/api/prices/live/route.ts`: max 4 variants, `liveRateLimit.ts` 20 variant lookups/hour and 3 new pincodes/day per IP, `livePriceRules.ts` 6 h TTL, 1 h not-sold retry, 15 min error retry; Amazon 7-day cooldown without ASIN or after a miss) -> `fetchApifyOffersForVariant()` in `src/lib/apifyPrices.ts` (actor `quickcommerceapi~quickcommerce-prices`, `timeout=45`, `maxTotalChargeUsd=0.025`, items mode for saved IDs, else search with `maxResultsPerPlatform: 5`) -> writes `location_prices`, `price_history`, `redirect_links`, `product_variants.best_*` -> `revalidatePath`. Display: `resolveVariantStorePrices()` in `src/lib/redirect.ts` (quick-commerce prices only from the viewer's pincode). D2C prices: `.github/workflows/poll-d2c-prices.yml` (6-hourly) -> `protein-etl/src/pricing/d2c.py` (Shopify `/products.json`, schema.org fallback). Amazon Creators API poller (`poll-prices.yml`, `protein-etl/src/pricing/amazon.py`) still unscheduled.
+- **Findings**:
+  - The on-open live check already exists for Amazon and (with a pincode) Blinkit/Zepto/Instamart. The brand-store (d2c) row is never checked on open, only by the 6-hourly poller.
+  - `protein-web/src/data/seedCatalog.json`: 564 products, 951 variants; 951 d2c links on 75 hosts, all priced; 940 links each for Amazon, Blinkit, Zepto, Instamart, all search URLs with no saved price (no Amazon `/dp/` links). The live DB may have more direct links saved by visits; not checked.
+  - A true "instant" price on every row needs a cache hit; Apify lookups take seconds up to the 45 s timeout.
+  - Costs (actor page, read 2026-12-15): $0.00099 per search row, $0.00199 per item lookup, failures free. First open with pincode about $0.02, repeat about $0.008. Apify Free = $5/month and blocks when used up; Starter $19/month. Scheduled refresh of all Amazon links 4x/day about $225/month; all quick-commerce links at one pincode 4x/day about $670/month per pincode.
+  - Shopify applies the strictest rate limits to unsigned bots since 30 May 2026 (Web Bot Auth); aggregators report 429 on `products.json` since Oct 2026, and Shopify staff say storefront reads stay under the API Terms. Risk for the D2C poller and any on-open brand-store read.
+  - Amazon Creators API: 1 TPS / 8,640 per day at first, then tied to referred revenue; access lost after 30 days with no qualifying sales.
+  - Blinkit, Zepto, Swiggy terms pages did not load, so no clause was quoted; no public third-party price API exists for them.
+- **Options reported**: A close the gaps in on-open checks (recommended), B pre-warm popular products on a schedule, C scheduled refresh of every link (not affordable for quick commerce), D official sources (Creators API, Shopify Web Bot Auth, brand feeds), E browser-side fetch (not workable, CORS), F in-house quick-commerce scraping (highest legal risk).
+- **Recommendation**: (1) free on-open brand-store check, (2) one-off Amazon ASIN mapping (about $4.65 Apify, needs approval), (3) pincode prompt and per-row loading states, (4) pre-warm top 20-50 variants (about $10-30/month), (5) Apify Starter or higher once traffic needs it; Creators API when eligible. Open decisions listed for the owner.
+- **Report**: Claude Doc "Live prices on every store link: options" (https://claude.ai/artifact/AED3uR12yFsZS812nyPgMD).
+- **Attempted but blocked**: read-only GETs to Supabase REST and the Apify API from the device sandbox were refused by its network allowlist (403 "host is not on the allow list"), so live DB coverage and past Apify run durations were not checked. Scratch scripts were in the session home, not the repo.
+- **Not done**: no code, data or workflow change; no Apify run; no tests, lint or type-check; no commit/push.
+
+---
+
+### Entry 160: Product Page Shows the Last Saved Quick-Commerce Price From Another Pincode (2026-12-15)
+- **Timestamp**: 2026-12-15 11:55 IST (06:25 UTC)
+- **Request**: after Entry 159, the owner said "go ahead with showing last stored product prices so there is atleast something." I explained that the page already shows every saved price for the viewer's area and that empty rows have nothing saved, and asked which saved prices should fill them. The owner chose "Other-area prices, labelled" on the decision card: quick-commerce rows with no local price show the newest saved price from another pincode, marked with that pincode. No Apify spend; Amazon and brand-store rows unchanged.
+- **Flow traced**: `src/app/product/[slug]/page.tsx` -> `ProductDetail.tsx` (headline price and Rs/g from `resolveVariantStorePrices()` with the viewer's `location_prices` only; not changed) -> `RedirectButtons.tsx` -> `resolveVariantStorePrices()` in `src/lib/redirect.ts` (quick-commerce price only from the viewer's pincode; cheapest-store logic; not changed) -> `renderAvailabilityStatus()` (row text). Data: `location_prices` table (migration 017), public SELECT policy `USING (true)` and `GRANT SELECT ... TO anon`, so the browser client can read other pincodes' rows. Rows are written only by `POST /api/prices/live` (Apify), so other-area prices exist only where a visitor at some pincode already triggered a lookup.
+- **New `protein-web/src/lib/otherAreaPrices.ts`**: `pickOtherAreaPrices(rows, viewerPincode)` returns, per store (blinkit, zepto, instamart), the row with the newest `price_last_checked` whose pincode is not the viewer's (any pincode when none is set), with a positive price and a valid check time; string prices become numbers.
+- **New `protein-web/src/lib/otherAreaPrices.test.ts`**: 5 tests (newest per store across pincodes; skips the viewer's pincode; all pincodes when none set; skips null/zero price and missing/invalid check time; string price to number). Written, not run.
+- **`protein-web/src/hooks/useLocationPrices.ts`**: new `useOtherAreaPrices(variantId)`. One read-only browser query per variant per page load: `location_prices` where `variant_id` = the variant, `price_inr > 0`, `price_last_checked` not null, newest first, limit 200; module-level cache shared across mounts; result passed through `pickOtherAreaPrices()` with the viewer's pincode. No Apify call, no write.
+- **`protein-web/src/components/product/RedirectButtons.tsx`**: calls `useOtherAreaPrices()` for the selected variant and passes the store's fallback row into `renderAvailabilityStatus()` (new optional `otherAreaPrice` argument) for quick-commerce rows only. In the quick-commerce branch (reached only when there is no local price, the row is not out of stock and not "Not sold at <pincode>"), a fallback shows "Last seen Rs X near <pincode>". No pincode set: followed by "Enter pincode above for your local price". Pincode set and no crowd reports: the fallback alone (replaces "Check live store stock near ..."). Pincode set with crowd reports: fallback, a dot, then the existing report text. Without a fallback every row reads exactly as before.
+- **Unchanged on purpose**: cheapest-store badge, headline price, Rs/g and sorting (fallback never enters `resolveVariantStorePrices()`); "Not sold at <pincode>" and "Out of stock" rows; Amazon and brand-store rows; the row link and "Search"/"Buy" label; live lookups (a real local price replaces the fallback when it lands). Cart drawer, Compare page and product cards do not show the fallback (outside the asked scope). No check time is shown, following the earlier decision to remove "checked ... ago" from the UI, so a fallback can be days old.
+- **Not done**: no type-check, lint or tests run (asking the owner); no browser check; no commit/push.
+
+---
+
+### Entry 161: Checks on the Entry 160 Changes (2026-12-15)
+- **Timestamp**: 2026-12-15 11:52 IST (06:22 UTC)
+- **Approval**: the owner chose "Run the checks" on the card asking to run the type-check, lint and the new test file.
+- **Commands** (in `protein-web/`, from the device sandbox):
+  - `tsc --noEmit`: exit 0.
+  - `eslint src/lib/otherAreaPrices.ts src/lib/otherAreaPrices.test.ts src/hooks/useLocationPrices.ts src/components/product/RedirectButtons.tsx`: exit 0, no findings.
+  - `vitest run src/lib/otherAreaPrices.test.ts`: could not start in the Linux sandbox because `node_modules` holds Windows-only native binaries (rolldown "Cannot find native binding"). Ran instead in a throwaway cloud folder with copies of `otherAreaPrices.ts`, `otherAreaPrices.test.ts` and `types/product.ts`, vitest 5.1.2 (project pins ^5.0.3) and the same `@` -> `src` alias: 1 file, 5 tests passed. Nothing installed or changed in the project.
+- **Not done**: no full suite, no build, no browser check, no commit/push.
+
+---
+
+### Entry 162: Store Links to Product Pages: Owner Chose the Gradual, Free Route (2026-12-15)
+- **Timestamp**: 2026-12-15 11:56 IST (06:26 UTC)
+- **Request**: the owner asked whether each store link could open the product page instead of a search page.
+- **Findings reported** (from Entry 159 data, read-only): all 951 brand-store links are already product pages; all 940 seed links each for Amazon, Blinkit, Zepto and Instamart are search URLs. `POST /api/prices/live` already replaces a search link with the store's product page for everyone when a live lookup matches (Amazon: `url` set to `/dp/<ASIN>`; quick commerce: nationwide `redirect_links.url` updated when `isSearchRedirectUrl()` and `isDirectQuickCommerceUrl()` hold). Estimated one-off Apify mapping cost: Amazon about $4.65, Blinkit/Zepto/Instamart about $14 (5 results per store per variant at $0.00099); top-50 most-clicked products about $1.
+- **Decision**: the owner chose "Leave it gradual (free)" on the decision card. No job is run; links keep switching to product pages as visitors' live checks find matches.
+- **Not done**: no code, data or Apify change; no commit/push.
+
+---
+
+### Entry 163: Research: Replace Bundle Cards With an In-Card Bundle Option (Read-Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 12:20 IST (06:50 UTC)
+- **Request**: the owner: "i want to remove every bundled product from the catalogue and only show individual products with option to buy them as bundle inside the product card if user wants to". The coordinator asked for the flow trace, counts and blockers first, with no data or code change.
+- **Flow traced** (read-only):
+  - Data: `protein-etl/data/demo_catalog` readings → `scripts/build_demo_catalog.py` → `protein-web/src/data/seedCatalog.json` → `scripts/seed.py` (Supabase upsert) → `scripts/retire_products.py` (hides products or single `variant_slugs`, reversible). One product = one card; pack sizes and flavours are variants of it.
+  - `product_variants.is_combo` (migration 008) exists but is `false` on all 951 seed variants. Bundles are only recognisable by name ("Pack of 8", "Box of 5", "1kg x 2", "+ Free Shaker").
+  - Web: `lib/data.ts` sorts variants with `sortVariantsDefaultFirst` (Entry 16 rule, `lib/utils.ts getPreferredDefaultVariantIndex`); `lib/catalog.ts applyFilters` shows the first passing variant on the card; `components/product/ProductCard.tsx` has no pack picker (one variant, one price, one cart button); `components/product/ProductDetail.tsx` + `VariantSelector.tsx` ("Select Variant / Pack Size", "Combo" badge) is the only place to switch packs; `context/CartContext.tsx` adds the default variant; `lib/bestLists.ts bestValueVariant` picks the cheapest-per-gram variant, which is often a pack; `lib/ranking.ts bundleLevel`, `lib/metrics.ts` (per-unit headline), `lib/priceMatcher.ts` (rejects combo / wrong pack-count listings) and `app/api/prices/live/route.ts` read `is_combo` or pack words in names; `app/product/[slug]/page.tsx`, `NavbarSearch.tsx`, `SearchBar.tsx` use `variants[0]`.
+- **Counts** (seedCatalog.json = live 564 active cards, 951 variants; scratch classifier outside the repo):
+  - 412 cards: single items only, nothing to do.
+  - 18 cards: single item plus pack variants. These already work the asked way on the product page (single is default, packs selectable). 1 has a combo variant (Fast&Up Plant Protein "Cookies & Cream 1kg + Free Shaker"); some packs are a flavour with no single (Alpino Super Bar Cookies n' Cream Pack of 10, ON Gold Standard Vanilla Pack of 5).
+  - 134 cards (174 variants): bundle only, no single-unit variant anywhere in the catalogue. By category: bars 58, savory snacks 22, RTD 11, cookies 11, staples 9, dairy 8, powders 5, cereals 4, adult nutrition 3, spreads 3. Top brands: Chase 22, Phab 16, SuperYou 13, Taali 11, Yoga Bar 10, The Whole Truth 10, WickedGud 9, Open Secret 7, Amul 6. Includes 2 duplicate Yoga Bar 26g Shake Double Chocolate Pack of 6 cards and 2 Scitron "(Combo)" powder cards.
+- **Blockers found**:
+  1. No single-unit data (MRP, weight, store link, image) exists for the 134 cards; hiding them drops the catalogue to about 430 cards. Adding singles is a new data wave (research, labels, verify, seed, retire) like Waves 1-5.
+  2. Earlier owner decision (Entries around line 278-321 of this log): Amul products except the Blueberry Shake are sold only by the carton on shop.amul.com and are listed carton-only. The Blueberry Shake "Single Pack (200ml)" variant from then is no longer in the seed (only Pack of 30 remains).
+  3. Unclear which items count as bundles: sachet boxes (Steadfast 30 sachets, Amul whey 30/60, Sleepy Owl box of 5, PentaSure 7 x 50g), cookie boxes (Open Secret Story Box 5), yogurt multipacks (Epigamia Pack of 4) are each sold as one retail box.
+  4. "Inside the product card": the listing card has no pack picker today; adding one changes ProductCard, cart add, price lookups per variant and possibly best-list picks.
+  5. `is_combo` is unused in data; a clean in-card bundle option likely needs a pack-count field (new migration) instead of name regexes.
+- **Not done**: no code, data, DB or seed change; no tests; no commit/push. Plan and questions sent to the owner.
+
+---
+
+### Entry 164: Bundle Cards: Owner Chose "Find Singles, Keep Pack-Only Cards"; Brand-Store Check for Single Items (Read-Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 12:35 IST (07:05 UTC)
+- **Decision**: the owner chose "Find singles, keep pack-only as is" on the card "What should happen to the 134 cards that only sell bundles?". Meaning: add a single item as each card's default with packs as the in-card bundle option; cards whose single item is not sold anywhere stay as pack cards.
+- **Network**: the device sandbox and the cloud workspace both refused brand-store hosts. The owner approved adding 26 brand-store hosts to the cloud workspace's allowed list (getphab.com, chaseprotein.com, superyou.in, shop.amul.com, taalifoods.in, yogabars.in, www.wickedgud.com, thewholetruthfoods.com, www.thewholetruthfoods.com, eatbetterco.com, opensecret.in, sleepyowl.co, eatanytime.in, epigamia.com, pentasurenutrition.com, steadfastnutrition.in, scitron.com, www.avvatarindia.com, maxprotein.in, musclenectar.com, cosmix.in, www.muscleblaze.com, thebutternutcompany.com, boltnutritions.com, bagrrys.com, alpino.store).
+- **Method** (cloud workspace, read-only): copied `seedCatalog.json` from the device; read each Shopify store's public `/products.json` (22 stores); matched each of the 134 bundle-only cards to its brand-store product via the handle in its `d2c` link; listed every pack option the store sells.
+- **Result** (`/mnt/project-files/bundles/brand-store-single-check-2026-12-15.csv` in the project's shared files, one row per card):
+  - 105 cards: the brand store sells packs only, no single item (e.g. Chase smallest Pack of 8, SuperYou Pack of 6/10, Phab Pack of 6/10/12, Yoga Bar shakes Pack of 6, Taali Pack of 3/6, WickedGud Pack of 4/10, Eat Anytime "Pack of 1" = 10 bars).
+  - 18 cards not checked: The Whole Truth (10, not a Shopify store), Amul (6, carton-only by the owner's earlier rule), Avvatar (1), MuscleBlaze (1).
+  - 11 unclear: Sleepy Owl 3 (the store sells one box of sachets as the single unit, so these look like single items already), Scitron Ripped Whey (store sells a plain 1.8 kg tub, our "(Combo)" label looks stale), Scitron Nitro (all options bundle a free gift and are out of stock), WickedGud Wraps (one pack is the unit), 5 cards whose linked store product no longer exists (Taali Masala Mania, Korean Style, Pudina Pop; Max Protein 7 Grain Cookie x2).
+  - Brand stores also sell larger packs (e.g. Chase 8/16/24/32/60/80, Yoga Bar shake 6/24/30) that could become in-card bundle options.
+- **Blocker**: single items, where they exist, are sold on Blinkit / Zepto / Instamart / Amazon, which this workspace cannot read (quick commerce needs Apify and a pincode). Asked the owner how to check those.
+- **Not done**: no code, data, DB or seed change; no Apify run; no tests; no commit/push.
+
+---
+
+### Entry 165: Bundle Cards: Blinkit Check for Single Items (Read-Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 13:15 IST (07:45 UTC)
+- **Decision**: the owner chose "Your PC's browser, free" on the card asking how to check Blinkit, Zepto, Instamart and Amazon.
+- **Method**: Claude in Chrome was not connected, so the Claude desktop app's built-in browser was used. Amazon is blocked in that browser. Blinkit searches by brand (Chase, Phab, SuperYou, Yoga Bar, The Whole Truth, Taali, WickedGud, Open Secret, Amul, Eat Better, Eat Anytime, Sleepy Owl, Epigamia, Max Protein, MuscleBlaze, protein wafer, Alpino) at Blinkit's default location (Gurugram, no address set, no sign-in, nothing added to cart). Product tiles read from the page. Zepto and Instamart not checked (same brands; Blinkit was enough to decide).
+- **Result** (`/mnt/project-files/bundles/single-item-check-2026-12-15.csv`, one row per card, merged with the brand-store check from Entry 164):
+  - 50 cards: same-flavour, same-size single item found (Phab 17, Chase 8, SuperYou 9, The Whole Truth 7, Yoga Bar 7, Taali 3, WickedGud 2, Open Secret 1, Avvatar 1 flavour). Includes the 2 duplicate Yoga Bar 26g Shake Double Chocolate cards (merge to one).
+  - 6 to confirm: a similar single exists but the name or size differs (Yoga Bar Coffee Rush vs Coffee Crush, Taali Masala vs Masala Mania, Taali Cheese Balls vs Cheese & Herbs, WickedGud spaghetti/penne/Hakka).
+  - 7 already single items, only the label is wrong (Open Secret Story Box x2, Sleepy Owl boxes x3, Scitron Ripped Whey "(Combo)", WickedGud Wraps).
+  - 71 no single found (e.g. 5 Chase bars sold only in packs, Chase bars 2-packs only, Chase cereals, SuperYou minis, Eat Anytime 10-packs, Eat Better, Amul x6, PentaSure, Steadfast, Epigamia multipacks, Open Secret peanut butter 2-packs, Max Protein 7 Grain cookies). These stay as pack cards per the owner's choice.
+  - Blinkit prices are one location's prices on 15 Dec 2026.
+- **Not done**: no code, data, DB or seed change; no tests; no commit/push.
+
+---
+
+### Entry 166: Bundle Cards: Single Items Added to 48 Cards and an In-Card Pack Picker (Local Only) (2026-12-15)
+- **Timestamp**: 2026-12-15 12:45 IST (07:15 UTC)
+- **Approval**: the owner chose "Build data and picker locally" on the card "Start building the single items and in-card bundle picker locally?", then said "continue" after the PC reconnected.
+- **Where the build ran**: the device sandbox has no pydantic and no PyPI access, so the ETL inputs were copied (tar at `protein-etl/scratch/bundles/etl_src.tgz`, left in place because the sandbox cannot delete files) into the cloud workspace, built there with the project's own `scripts/build_demo_catalog.py`, and copied back. Before any change, a baseline rebuild there reproduced `seedCatalog.json` exactly (0 cards changed). The PC files' SHA-256 hashes matched the copied base before they were overwritten, and the written files' hashes match the cloud results.
+- **Flow traced**: readings.jsonl (one reading = one variant; `g` groups readings into a card) → picks.txt line `i` (store | handle | category | brand) → store_snapshot.json or manual_entries.jsonl (price, image, URL) → `build_demo_catalog.py` (VariantCreate / ProductCreate; default variant = smallest non-combo pack for non-powders) → seed_products.json + seedCatalog.json → web `lib/data.ts` `sortVariantsDefaultFirst` (a "single" name scores 0, so it is index 0) → `ProductCard` / `ProductDetail` / `CartContext`. Card best price uses only Amazon + brand-store prices (`PRICED_PLATFORMS`); quick-commerce prices are per pincode (`location_prices`).
+- **Code changes**:
+  - `protein-etl/scripts/build_demo_catalog.py` (6 lines): a reading with `"no_d2c": true` gets no brand-store link or price (only the Amazon / Blinkit / Zepto / Instamart search links); a card's first reading may carry `"slug"` so a renamed card keeps its URL.
+  - `protein-web/src/lib/packOptions.ts` (new): `packCount`, `flavourKey`, `packOptionsFor`. A card's options are the variants of the flavour it shows that differ only in unit count; options must have the same per-unit weight (within 15%); shown only when at least one option is a multi-unit pack. Labels "Single" / "Pack of N".
+  - `protein-web/src/components/product/ProductCard.tsx`: `baseVariant` (as before) plus a `pickedVariantId` state; a row of chips between the title and the stat strip when there are 2+ options. Picking a chip switches the price, ₹/g, pack weight, subtitle, stock badge, cart add/remove and location prices (the location-price cache already holds every variant per pincode). Nothing changes on cards with no options.
+  - `protein-web/src/lib/packOptions.test.ts` (new, not run yet).
+- **Data changes**:
+  - `readings.jsonl`: 951 → 1002. +52 single readings (i 1051–1102) copying the pack reading's nutrition, ingredients, allergens, tags and tier, with `net` = one unit, Blinkit MRP, `no_d2c`, and `src` "Blinkit 15 Dec 2026 (default Gurugram location)". Reading 73 removed (duplicate Yoga Bar 26g Shake Double Chocolate Pack of 6). 19 card names lose "(Pack of N)" and keep their slug via `"slug"`. Readings 490/491 get an explicit `g`.
+  - WickedGud single noodle packs (1095/1096): the source readings are per 100 g, larger than the 69 g pack, which the model rejects; values scaled to the 69 g pack.
+  - `picks.txt` +52 `manual|single-…` lines; `manual_entries.jsonl` +52 entries (Blinkit price and MRP, card image, empty URL).
+  - `seedCatalog.json` / `seed_products.json`: rebuilt. 564 → 563 cards, 951 → 1,002 variants. 48 cards changed; each now opens on its single item. Old pack variants change only in their search-link text on the 19 renamed cards. Variant slugs (product + variant) all unique.
+  - New: `data/waves/bundles_singles_slugs.json` (48 slugs to seed) and `data/retirements/2026-12-15-bundle-merge-retirements.json` (1 slug, `kept_instead` the kept shake card). Neither applied.
+- **Picker coverage** (simulated with the real module on the new catalogue): 75 flavour groups get chips, including all 48 changed cards and older ones (Max Protein bars, Yoga Bar oats x2, Naturaltein 2 x 1 kg, Epigamia smoothies, Amul whey 30/60 sachets). Sleepy Owl "box vs 2 boxes" and ON Gold Standard "tub vs Pack of 5" are left out by the per-unit weight check.
+- **Known effects**: singles have no nationwide price, so their card shows MRP and a higher ₹/g until a visitor's pincode check finds a quick-commerce price; in ₹/g sorting these cards move down unless a pack is picked. Best-of lists still pick each card's cheapest-per-gram variant (often a pack).
+- **Not done (flagged)**: 6 near matches to confirm; Open Secret White Choco Cashew 62.5 g box (different box size); Scitron Ripped Whey "(Combo)" label; 71 cards with no single stay as packs. No tsc / lint / tests run (asking first). No seed, no retirement, no SQL, no commit/push.
+
+---
+
+### Entry 167 — Checks for the in-card bundle picker (15 Dec 2026, 12:43 IST)
+
+parth chose "Run the checks" on the decision card that asked to run the type-check, lint and the new packOptions test. The checks ran on parth's Windows PC through Remote Control, in protein-web.
+
+- Type-check: `npx tsc --noEmit -p tsconfig.json`. Exit 0, no errors.
+- Lint: `npx eslint src/lib/packOptions.ts src/lib/packOptions.test.ts src/components/product/ProductCard.tsx`. Exit 0, no errors or warnings.
+- Unit test: `npx vitest run src/lib/packOptions.test.ts` (vitest v5.0.3). Exit 0: 1 file, 8 of 8 tests passed, 258 ms. No other tests were run.
+- `git -c core.autocrlf=true status --short` was the same before and after the checks. The checks changed no files, installed nothing, and made no commit or push.
+
+Still not done (each needs parth's OK): seed the 48 changed cards live (protein-etl/data/waves/bundles_singles_slugs.json), apply the Yoga Bar duplicate retirement (2026-12-15-bundle-merge-retirements.json), run a read-only live variant-slug collision check, decide on the 6 near-match singles and the Scitron "(Combo)" label, and commit. protein-etl/scratch/bundles/etl_src.tgz is still in the working tree, is not git-ignored, and should not be committed.

@@ -16,6 +16,7 @@ import { headlineNutrition, priceLabel } from "@/lib/metrics";
 import { resolveVariantStorePrices } from "@/lib/redirect";
 import { useLocationPrices } from "@/hooks/useLocationPrices";
 import { cardImageLoader } from "@/lib/imageLoader";
+import { packOptionsFor } from "@/lib/packOptions";
 
 export interface ProductCardProps {
   product: Product & {
@@ -37,7 +38,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const defaultVariant = product.variants
     ? product.variants[getPreferredDefaultVariantIndex(product.variants)] || product.variants[0]
     : undefined;
-  const variant = explicitVariant || matchedVariant || defaultVariant;
+  const baseVariant = explicitVariant || matchedVariant || defaultVariant;
+  // "Buy as bundle": the same item in other pack sizes (Single, Pack of 8, ...). The card opens on the
+  // single item; picking a pack switches the price, ₹/g, pack weight and the variant added to the cart.
+  const [pickedVariantId, setPickedVariantId] = React.useState<string | null>(null);
+  const packOptions = packOptionsFor(product.variants, baseVariant);
+  const variant =
+    packOptions.find((o) => o.variant.id === pickedVariantId)?.variant ?? baseVariant;
   const brand = product.brand;
   const category = product.category;
 
@@ -201,6 +208,36 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </span>
         )}
       </Link>
+
+      {/* Pack-size picker: single item or a bundle of the same item */}
+      {packOptions.length > 1 && (
+        <div
+          role="group"
+          aria-label="Buy as a single item or a bundle"
+          className="mt-2 flex flex-wrap items-center gap-1"
+        >
+          {packOptions.map((option) => {
+            const isSelected = option.variant.id === variant?.id;
+            return (
+              <button
+                key={option.variant.id}
+                type="button"
+                aria-pressed={isSelected}
+                title={option.variant.variant_name}
+                onClick={() => setPickedVariantId(option.variant.id)}
+                className={cn(
+                  "rounded-md border px-1.5 py-1 text-[10px] font-sans font-semibold leading-none transition-colors cursor-pointer touch-manipulation",
+                  isSelected
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-tint)] text-[var(--accent-primary)]"
+                    : "border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                )}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Clean 3-Column Stat Strip */}
       <div className="mt-3 grid grid-cols-3 divide-x divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)]/65 py-2 text-center">

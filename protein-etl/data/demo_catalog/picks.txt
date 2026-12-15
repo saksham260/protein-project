@@ -1048,3 +1048,55 @@ plantigo.in|plant-protein-powered-by-moringa|protein-powders|Plantigo
 plantigo.in|plant-protein-powered-by-moringa|protein-powders|Plantigo
 cosmix.in|no-nonsense-plant-protein-pro-kerala-vanilla-bean|protein-powders|Cosmix
 cosmix.in|no-nonsense-plant-protein-pro-malnad-arabica-coffee|protein-powders|Cosmix
+manual|single-avvatar-protein-wafer-bar-tiramisu-flavour-single-bar-42g|protein-bars|Avvatar
+manual|single-chase-tomato-blast-20g-protein-puffs-pack-of-8-single-pack-50g|savory-snacks|Chase
+manual|single-chase-sour-cream-onion-20g-protein-puffs-pack-of-8-single-pack-50g|savory-snacks|Chase
+manual|single-chase-masala-magic-20g-protein-puffs-pack-of-8-single-pack-50g|savory-snacks|Chase
+manual|single-chase-spicy-jalapeno-20g-protein-puffs-pack-of-8-single-pack-50g|savory-snacks|Chase
+manual|single-chase-classic-salted-20g-protein-puffs-pack-of-8-single-pack-50g|savory-snacks|Chase
+manual|single-chase-black-truffle-20g-protein-puffs-pack-of-8-single-pack-50g|savory-snacks|Chase
+manual|single-chase-tiramisu-20g-protein-bar-pack-of-8-single-bar-50g|protein-bars|Chase
+manual|single-chase-peanut-butter-cup-20g-protein-bar-pack-of-8-single-bar-50g|protein-bars|Chase
+manual|single-phab-10g-protein-milkshake-double-chocolate-single-bottle-200ml|rtd-drinks|Phab
+manual|single-phab-10g-protein-millet-wafer-bar-lemon-pie-single-bar-40g|protein-bars|Phab
+manual|single-phab-10g-protein-millet-wafer-bar-cookies-cream-single-bar-40g|protein-bars|Phab
+manual|single-phab-10g-protein-millet-wafer-choco-truffle-single-bar-40g|cookies-baked|Phab
+manual|single-phab-10g-protein-millet-wafer-mocha-latte-single-bar-40g|cookies-baked|Phab
+manual|single-phab-10g-protein-millet-wafer-strawberry-cake-single-bar-40g|cookies-baked|Phab
+manual|single-phab-11g-protein-bar-chocolate-brownie-single-bar-35g|protein-bars|Phab
+manual|single-phab-11g-protein-bar-strawberries-greek-yogurt-single-bar-35g|protein-bars|Phab
+manual|single-phab-15g-protein-cheat-bar-blueberry-cheesecake-single-bar-50g|protein-bars|Phab
+manual|single-phab-15g-protein-cheat-bar-chocolate-hazelnut-single-bar-50g|protein-bars|Phab
+manual|single-phab-15g-protein-cheat-bar-chocolate-peanut-butter-single-bar-50g|protein-bars|Phab
+manual|single-phab-18g-protein-milkshake-cold-coffee-single-bottle-200ml|rtd-drinks|Phab
+manual|single-phab-18g-protein-milkshake-strawberries-cream-single-bottle-200ml|rtd-drinks|Phab
+manual|single-phab-18g-protein-milkshake-classic-chocolate-single-bottle-200ml|rtd-drinks|Phab
+manual|single-phab-21g-protein-bar-chocolate-brownie-single-bar-65g|protein-bars|Phab
+manual|single-phab-21g-protein-bar-mocha-nut-fudge-single-bar-65g|protein-bars|Phab
+manual|single-phab-21g-protein-bar-strawberries-greek-yogurt-single-bar-65g|protein-bars|Phab
+manual|single-superyou-10g-protein-wafer-chocolate-pack-of-10-single-bar-40g|protein-bars|SuperYou
+manual|single-superyou-10g-protein-wafer-choco-peanut-butter-pack-of-10-single-bar-40g|protein-bars|SuperYou
+manual|single-superyou-10g-protein-wafer-cookies-cream-pack-of-10-single-bar-40g|protein-bars|SuperYou
+manual|single-superyou-10g-protein-wafer-coffee-pack-of-10-single-bar-40g|protein-bars|SuperYou
+manual|single-superyou-10g-protein-wafer-strawberry-crème-pack-of-10-single-bar-40g|protein-bars|SuperYou
+manual|single-superyou-20g-mega-protein-wafer-kesar-pista-badam-pack-of-6-single-bar-60g|protein-bars|SuperYou
+manual|single-superyou-20g-mega-protein-wafer-cranberry-crunch-pack-of-6-single-bar-60g|protein-bars|SuperYou
+manual|single-superyou-20g-mega-protein-wafer-nutty-chocolate-pack-of-6-single-bar-60g|protein-bars|SuperYou
+manual|single-taali-foods-protein-puffs-korean-style-single-pack-60g|savory-snacks|Taali Foods
+manual|single-taali-foods-protein-puffs-smoky-barbeque-single-pack-60g|savory-snacks|Taali Foods
+manual|single-taali-foods-roasted-peanuts-korean-style-single-pack-140g|savory-snacks|Taali Foods
+manual|single-the-whole-truth-coconut-cocoa-protein-bar-single-bar-52g|protein-bars|The Whole Truth
+manual|single-the-whole-truth-coffee-cocoa-protein-bar-single-bar-52g|protein-bars|The Whole Truth
+manual|single-the-whole-truth-cranberry-raisin-protein-bar-single-bar-52g|protein-bars|The Whole Truth
+manual|single-the-whole-truth-coffee-cocoa-pro-protein-bar-single-bar-67g|protein-bars|The Whole Truth
+manual|single-the-whole-truth-peanut-cocoa-pro-protein-bar-single-bar-67g|protein-bars|The Whole Truth
+manual|single-the-whole-truth-hazelnut-cocoa-pro-protein-bar-single-bar-67g|protein-bars|The Whole Truth
+manual|single-the-whole-truth-double-cocoa-pro-protein-bar-single-bar-67g|protein-bars|The Whole Truth
+manual|single-wickedgud-nourishing-instant-noodles-schezwan-zero-maida-single-pack-69g|staples|WickedGud
+manual|single-wickedgud-nourishing-instant-noodles-masala-zero-maida-single-pack-69g|staples|WickedGud
+manual|single-yoga-bar-10g-protein-wafer-bars-cookies-cream-pack-of-10-single-bar-40g|protein-bars|Yoga Bar
+manual|single-yoga-bar-10g-protein-wafer-bars-dark-chocolate-pack-of-10-single-bar-40g|protein-bars|Yoga Bar
+manual|single-yoga-bar-10g-protein-wafer-bars-strawberry-pop-single-bar-40g|cookies-baked|Yoga Bar
+manual|single-yoga-bar-26g-protein-shake-cold-coffee-pack-of-6-single-bottle-250ml|rtd-drinks|Yoga Bar
+manual|single-yoga-bar-26g-protein-shake-double-chocolate-single-bottle-250ml|rtd-drinks|Yoga Bar
+manual|single-yoga-bar-power-up-20g-protein-bar-choco-peanut-butter-single-bar-70g|protein-bars|Yoga Bar
