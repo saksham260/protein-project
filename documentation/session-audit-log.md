@@ -4203,3 +4203,16 @@ parth asked to push the bundle work to a new GitHub branch named nobundles once 
 - Commit 52c6747 "feat(catalog): single items with in-card bundle option". A first attempt (49e9297) had a PowerShell byte-order mark in the subject line. It was amended before pushing and was never on GitHub.
 - `git push -u origin nobundles`: new branch, origin/nobundles = 52c6747. No PR, no merge, main unchanged. Nothing was seeded to the live database.
 - The PC was switched back to livepricingupdate, with the live-pricing files and the scratch folder still uncommitted. Note that the audit log on livepricingupdate doesn't have Entries 163-168. They're on nobundles only until the branches are merged.
+
+---
+
+### Entry 169 — Merged nobundles into livepricingupdate (15 Dec 2026, 12:49 IST)
+
+parth asked to merge the nobundles and livepricingupdate branches. Done through Remote Control on parth's Windows PC.
+
+- Entry 168 was committed on nobundles as 4b654ff ("docs(audit): Entry 168, bundle work pushed to nobundles"; subject checked, no BOM). It was committed locally only. An earlier attempt to commit and push it in one step was blocked by Claude Code's permission check on the PC, and 4b654ff has not been pushed. origin/nobundles is still 52c6747.
+- `git fetch origin`: origin/livepricingupdate and local livepricingupdate are both still 0468051; `git merge-base --is-ancestor livepricingupdate nobundles` returned 0 (ancestor).
+- `git switch livepricingupdate`, then `git merge --ff-only nobundles`: fast-forward 0468051..4b654ff, no merge commit, no conflicts. 12 files changed (the bundle work from 52c6747 plus Entry 168).
+- The uncommitted live-pricing "Last seen near <pincode>" files (RedirectButtons.tsx, useLocationPrices.ts, lib/otherAreaPrices.ts, lib/otherAreaPrices.test.ts) and protein-etl/scratch/bundles/ were carried over untouched and are still uncommitted.
+- Not done: livepricingupdate was not pushed (it is 2 commits ahead of origin/livepricingupdate locally), 4b654ff was not pushed to nobundles, and this Entry 169 is not committed. Each waits for parth's OK. main was not changed, no PR was opened, no tests or builds were run, and nothing was seeded to the live database.
+- Commands run: `git commit -F <message file>` (Entry 168, on nobundles); `git fetch origin`; `git rev-parse livepricingupdate origin/livepricingupdate`; `git merge-base --is-ancestor livepricingupdate nobundles`; `git switch livepricingupdate`; `git merge --ff-only nobundles`.
