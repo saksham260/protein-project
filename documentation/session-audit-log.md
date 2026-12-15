@@ -4285,3 +4285,22 @@ parth chose "Run them on my PC first" (13:05 IST) on the card asking to run CI's
 - Earlier in Entry 171: `npx tsc --noEmit` and `npm run lint` passed on the same tree. So every step of the CI web and etl jobs has now passed locally.
 - `git status --short` after the checks: only `?? protein-etl/scratch/bundles/`. Build output (`.next/`, `next-env.d.ts`, `tsconfig.tsbuildinfo`) is git-ignored; no tracked file changed, so nothing needed reverting.
 - Not pushed; waiting for parth to say when to push nobundles to GitHub.
+
+---
+
+### Entry 173 — Removed 7 merged branches from GitHub; only main and nobundles remain (15 Dec 2026, 13:09 IST)
+
+parth asked: "now remove all useless branches from github" (13:08 IST). I listed every GitHub branch and sent the exact list to delete and keep. parth chose "Delete all 7" (13:09 IST) on the card "Delete these 7 GitHub branches, keeping only main and nobundles?". Done through Remote Control on parth's Windows PC.
+
+- **Checks**: `git fetch origin --prune`; default branch is main (`refs/remotes/origin/HEAD -> origin/main`). Right before each delete, the branch's GitHub tip was read with `git ls-remote --heads origin refs/heads/<name>`, compared with the reported SHA, and checked with `git merge-base --is-ancestor <sha> origin/nobundles` (origin/nobundles = 2ee358f). All 7 passed, so all of their commits stay reachable from nobundles. Pull requests could not be checked (no GitHub CLI on this PC); if a PR from livepricingupdate to main was open, deleting the branch closed it.
+- **Deleted** with `git push origin --delete <name>` (restore any of them with `git push origin <sha>:refs/heads/<name>`):
+  - livepricingupdate: 2ee358fec9267b36883b92210d12ba6602732f81
+  - feat/apply-migration-workflow: 7cccfe8510bd03c1ee765e23e73f6ef8ac534dc1
+  - fix/migration-016-not-null: ca98ad8f865c3a2ba4fdf2460be39022623f7389
+  - fix/data-incident-live-pricing: f659d61f717555ec885a3e6f31dd9bb948f3b2ea
+  - feat/catalog-expansion-488: d1b505bafb504d70ff9fe9d0528adce715ceed24
+  - newprod: aeff544c5f831e52f14136ddaa07fd29ad0771e5
+  - round2: 13fb8edbee319f01f7ebd1adc882313f912e4232
+- **Kept**: main (0468051; GitHub's default branch and the deploy branch) and nobundles (2ee358f on GitHub; the single working branch).
+- **After**: `git ls-remote --heads origin` shows only refs/heads/main (0468051) and refs/heads/nobundles (2ee358f).
+- Local branches on the PC were not touched (the local livepricingupdate now tracks a branch that no longer exists on GitHub). nobundles is not pushed; it holds 6 local commits (Entries 170-173, the lint fix and the live-pricing files) waiting for parth's go.
