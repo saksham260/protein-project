@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   AvailabilitySummary,
+  LocationPrice,
   ProductVariant,
   QuickCommercePlatform,
   RedirectLink,
@@ -15,7 +16,11 @@ import {
 import { cn, formatPrice } from "@/lib/utils";
 import { AMAZON_DISCLOSURE, PLATFORM_INFO } from "@/lib/constants";
 import { usePincode } from "@/hooks/usePincode";
-import { useLivePriceRefresh, useLocationPrices } from "@/hooks/useLocationPrices";
+import {
+  useLivePriceRefresh,
+  useLocationPrices,
+  useOtherAreaPrices,
+} from "@/hooks/useLocationPrices";
 import {
   getAvailabilitySummaries,
   isReportedAvailable,
@@ -40,7 +45,8 @@ export interface RedirectButtonsProps {
 function renderAvailabilityStatus(
   offer: ResolvedStoreOffer,
   summary: AvailabilitySummary | undefined,
-  pincode: string
+  pincode: string,
+  otherAreaPrice?: LocationPrice
 ): React.ReactNode {
   if (offer.inStock === false) {
     return (
@@ -84,9 +90,32 @@ function renderAvailabilityStatus(
   }
 
   if (isQuickCommercePlatform(offer.platform)) {
+    // No price for the viewer's pincode yet: show the newest saved price from another pincode,
+    // clearly labelled with that pincode. Display only; it never counts as the cheapest store.
+    const fallbackPrice =
+      otherAreaPrice && otherAreaPrice.price_inr != null && otherAreaPrice.price_inr > 0
+        ? otherAreaPrice.price_inr
+        : null;
+    const fallbackNode =
+      fallbackPrice !== null ? (
+        <span>
+          Last seen{" "}
+          <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
+            {formatPrice(fallbackPrice)}
+          </span>{" "}
+          near <span className="font-mono tabular-nums">{otherAreaPrice!.pincode}</span>
+        </span>
+      ) : null;
+
     let statusNode: React.ReactNode;
     if (!pincode) {
-      statusNode = <span>Enter pincode above for local dark-store price</span>;
+      statusNode = fallbackNode ? (
+        <span>Enter pincode above for your local price</span>
+      ) : (
+        <span>Enter pincode above for local dark-store price</span>
+      );
+    } else if (!summary && fallbackNode) {
+      statusNode = null;
     } else if (!summary) {
       statusNode = (
         <span>
@@ -129,6 +158,8 @@ function renderAvailabilityStatus(
             <span className="font-mono tabular-nums">{offer.deliveryEta}</span>
           </span>
         )}
+        {fallbackNode}
+        {fallbackNode && statusNode && <span aria-hidden="true">·</span>}
         {statusNode}
       </span>
     );
@@ -152,6 +183,7 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
   const locationPrices = getForVariant(resolvedVariantId);
   const amazonOverride = getAmazonOverride(resolvedVariantId);
   const { isRefreshing } = useLivePriceRefresh([resolvedVariantId]);
+  const otherAreaPrices = useOtherAreaPrices(resolvedVariantId);
 
   const [summaries, setSummaries] = useState<AvailabilitySummary[]>([]);
   const [askFor, setAskFor] = useState<QuickCommercePlatform | null>(null);
@@ -337,7 +369,14 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
                   </div>
 
                   <div suppressHydrationWarning className="text-xs mt-0.5 min-w-0">
-                    {renderAvailabilityStatus(offer, summary, pincode)}
+                    {renderAvailabilityStatus(
+                      offer,
+                      summary,
+                      pincode,
+                      isQuickCommercePlatform(offer.platform)
+                        ? otherAreaPrices[offer.platform]
+                        : undefined
+                    )}
                   </div>
                 </div>
               </div>
