@@ -4216,3 +4216,34 @@ parth asked to merge the nobundles and livepricingupdate branches. Done through 
 - The uncommitted live-pricing "Last seen near <pincode>" files (RedirectButtons.tsx, useLocationPrices.ts, lib/otherAreaPrices.ts, lib/otherAreaPrices.test.ts) and protein-etl/scratch/bundles/ were carried over untouched and are still uncommitted.
 - Not done: livepricingupdate was not pushed (it is 2 commits ahead of origin/livepricingupdate locally), 4b654ff was not pushed to nobundles, and this Entry 169 is not committed. Each waits for parth's OK. main was not changed, no PR was opened, no tests or builds were run, and nothing was seeded to the live database.
 - Commands run: `git commit -F <message file>` (Entry 168, on nobundles); `git fetch origin`; `git rev-parse livepricingupdate origin/livepricingupdate`; `git merge-base --is-ancestor livepricingupdate nobundles`; `git switch livepricingupdate`; `git merge --ff-only nobundles`.
+
+---
+
+### Entry 170 — Bundle singles: read-only checks passed, 48 cards seeded live (no retirement, main unchanged) (15 Dec 2026, 12:54–13:00 IST)
+
+parth sent "go" (12:52 IST). The coordinator's note read it as approval to seed the 48 bundle-single cards live, apply the Yoga Bar retirement and fast-forward main. parth's message itself named none of these steps, and each one changes the live site or main on GitHub, so I ran only the read-only phases and stopped to ask parth to confirm by name. Done through Remote Control on parth's Windows PC.
+
+- **Phase 0 (commands learned, read only)**: seed.py takes `--slugs-file <json list>` and `--dry-run` (dry run writes only local `data/dry_run_exports/<slug>.json`). retire_products.py is a dry run by default and writes only with `--apply` (it backs up rows to `data/retirements/backups/` first and sets is_active = false; nothing is deleted). Same commands as Wave 5 Part A/B (Entries 132, 136). Python: system Python 3.12.10, run from protein-etl/, keys from protein-etl/.env.
+- **Phase 1 (read-only live checks)**: select-only script `bundle_live_precheck.py`, kept in the Claude scratchpad outside the repo.
+  - Baseline: 564 active products, 72 inactive (636 total), 1,047 variant rows.
+  - All 48 slugs in bundles_singles_slugs.json are live and active; all 48 are in seed_products.json; their brands and categories all exist.
+  - 123 planned variant slugs: 71 already live (all active, all on the same product as planned), 52 new, 0 on another product, 0 listed twice.
+  - Live variants on the 48 products that are not in the seed file: none (active or inactive), so the upsert leaves no stale variants.
+  - 19 products will be renamed (the "(Pack of N)" names), slugs unchanged.
+  - All 52 new variants have only amazon, blinkit, zepto and instamart links (no brand-store link).
+  - Retirement: yoga-bar-26g-protein-shake-double-chocolate-pack-of-6 is live and active; kept_instead yoga-bar-26g-protein-shake-double-chocolate is live and active and is one of the 48.
+- **Dry runs**: `python scripts/seed.py --dry-run --slugs-file data/waves/bundles_singles_slugs.json`: "Seeding completed successfully! Total products: 48", exit 0. `python scripts/retire_products.py data/retirements/2026-12-15-bundle-merge-retirements.json`: "1 live products and 0 variants would be hidden", exit 0. No tracked files changed.
+- **Main check (read only)**: `git fetch origin`; origin/main = 0468051, an ancestor of livepricingupdate (2ee358f), so main can fast-forward.
+- **Expected after go-live**: 563 active products, 73 inactive, 1,099 variant rows (1,047 + 52).
+- **Approval (12:55 IST)**: parth chose "Seed live only, keep main as is" on the card "Seed the 48 single-item cards live, hide the Yoga duplicate, and push main?". The card said this updates the live database but leaves main at 0468051, so the site's card chips wait for a later deploy. So the Yoga Bar retirement and the main push were not done.
+- **Backup (read-only)**: new `protein-etl/scratch/bundles/live_snapshot_bundles.py` → `scratch/bundles/live_before_seed.json`: full products, product_variants, redirect_links and variant_red_flags rows of the 48 cards (48 products, 71 variants, 355 links, 30 red flags) and counts 564 active / 72 inactive / 1,047 variants.
+- **Live seed**: `python scripts/seed.py --slugs-file data/waves/bundles_singles_slugs.json` (run from protein-etl/), output in `scratch/bundles/seed_live.txt`: "Mode: LIVE (Supabase) | Products: 48", "Seeding completed successfully! Total products: 48", exit 0, no timeout or error.
+- **Read-back (read-only)**: new `scratch/bundles/live_recheck_bundles.py` → `scratch/bundles/live_after_seed.json`. The first run stopped on a script bug (it asked for a redirect_links.is_active column, which doesn't exist); fixed and re-run.
+  - Counts: 564 active (unchanged, nothing retired), 72 inactive, 1,099 variants (1,047 + 52).
+  - All 48 cards active; on every card the active live variants are exactly the seed-file variants (no stale variants).
+  - All 52 new single variants live, active, on the right card, with MRP and net weight equal to the seed file; their links are amazon, blinkit, zepto and instamart only (no brand-store link), and the link prices equal the seed file. In the seed file none of the 52 has a store price (platform_price_inr empty), so the cards show the Blinkit MRP until a pincode lookup finds a quick-commerce price, as Entry 166 planned.
+  - All 71 existing variants: MRP and net weight equal to the seed file.
+  - The 19 renamed cards show their new names under their old slugs (e.g. chase-tiramisu-20g-protein-bar-pack-of-8 is now "Tiramisu 20g Protein Bar").
+  - Mismatches: none.
+- **Known effect left in place**: yoga-bar-26g-protein-shake-double-chocolate-pack-of-6 is still active, so the Yoga Bar 26g Double Chocolate Pack of 6 shows on two live cards (its own card and the kept card) until the retirement in `data/retirements/2026-12-15-bundle-merge-retirements.json` is applied. The live site still runs main (0468051), which has no pack-picker chips, so the singles and packs show through the old card UI until a later deploy.
+- **Not done**: Yoga Bar retirement, any change to main, any commit or push (this entry is not committed). No tests, no SQL.
