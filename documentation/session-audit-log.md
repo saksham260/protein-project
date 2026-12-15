@@ -4189,3 +4189,17 @@ parth chose "Run the checks" on the decision card that asked to run the type-che
 - `git -c core.autocrlf=true status --short` was the same before and after the checks. The checks changed no files, installed nothing, and made no commit or push.
 
 Still not done (each needs parth's OK): seed the 48 changed cards live (protein-etl/data/waves/bundles_singles_slugs.json), apply the Yoga Bar duplicate retirement (2026-12-15-bundle-merge-retirements.json), run a read-only live variant-slug collision check, decide on the 6 near-match singles and the Scitron "(Combo)" label, and commit. protein-etl/scratch/bundles/etl_src.tgz is still in the working tree, is not git-ignored, and should not be committed.
+
+---
+
+### Entry 168 — Bundle work committed and pushed to branch nobundles (15 Dec 2026, 12:48 IST)
+
+parth asked to push the bundle work to a new GitHub branch named nobundles once everything was complete. Done through Remote Control on parth's Windows PC.
+
+- Checked first: `git fetch origin`; base 0468051 is on both origin/main and origin/livepricingupdate; no nobundles branch existed locally or on origin.
+- `git switch -c nobundles` from livepricingupdate (0468051). Uncommitted changes carried over.
+- Staged exactly 12 files: the audit log, manual_entries.jsonl, picks.txt, readings.jsonl, seed_products.json, build_demo_catalog.py, data/waves/bundles_singles_slugs.json, data/retirements/2026-12-15-bundle-merge-retirements.json, seedCatalog.json, ProductCard.tsx, lib/packOptions.ts, lib/packOptions.test.ts (21,808 insertions, 8,876 deletions).
+- Left uncommitted on purpose: these belong to the separate live-pricing "Last seen near <pincode>" work, which isn't finished: RedirectButtons.tsx, useLocationPrices.ts, lib/otherAreaPrices.ts, lib/otherAreaPrices.test.ts. Also left uncommitted: the scratch folder protein-etl/scratch/bundles/. ProductCard.tsx depends only on lib/packOptions.ts, so the branch stands on its own.
+- Commit 52c6747 "feat(catalog): single items with in-card bundle option". A first attempt (49e9297) had a PowerShell byte-order mark in the subject line. It was amended before pushing and was never on GitHub.
+- `git push -u origin nobundles`: new branch, origin/nobundles = 52c6747. No PR, no merge, main unchanged. Nothing was seeded to the live database.
+- The PC was switched back to livepricingupdate, with the live-pricing files and the scratch folder still uncommitted. Note that the audit log on livepricingupdate doesn't have Entries 163-168. They're on nobundles only until the branches are merged.
