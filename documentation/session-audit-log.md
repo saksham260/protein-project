@@ -4271,3 +4271,17 @@ parth reported that merging livepricingupdate into main on GitHub failed in CI (
 - **Checks** (in protein-web, on the working tree with the live-pricing files included; no test suites run): `npx tsc --noEmit` exit 0, no output; `npm run lint` (`eslint`) exit 0, no errors and no warnings.
 - **Commit 5a82222** "feat(pricing): show last-seen price near another pincode on QC rows with no local price (audit Entries 160-161)": RedirectButtons.tsx, useLocationPrices.ts, lib/otherAreaPrices.ts, lib/otherAreaPrices.test.ts (193 insertions, 4 deletions).
 - **State**: branch nobundles, 4 local commits ahead of origin/nobundles (5f5abfa, 6cb761f, 5a82222 and this entry's commit). protein-etl/scratch/ stays uncommitted. livepricingupdate and main local branches unchanged. Nothing pushed; waiting for parth to say when to push.
+
+---
+
+### Entry 172 — CI's remaining checks run locally on nobundles before push: all pass (15 Dec 2026, 13:06 IST)
+
+parth chose "Run them on my PC first" (13:05 IST) on the card asking to run CI's remaining checks (npm test, build, ETL pytest) before pushing. Run on parth's Windows PC through Remote Control, on branch nobundles at 07aefac. No code was changed, nothing was pushed, and the live database was not written to.
+
+- Same commands and working directories as `.github/workflows/ci.yml`. Differences from CI: `npm ci` and `pip install -e ".[dev]"` were not run (they would replace the installed packages; the existing node_modules and Python 3.12.10 packages were used, CI uses Node 22 and Python 3.11); the build read the local `protein-web/.env.local`, which CI does not have (the workflow sets no env vars).
+- `npm test` (`vitest run`, vitest v5.0.3) in protein-web: 20 test files, 222 tests passed, 0 failed. Exit 0.
+- `npm run build` (`next build`) in protein-web: compiled successfully, 601 of 601 static pages generated. Exit 0.
+- `python -m pytest -q` in protein-etl: 234 passed, 0 failed. Exit 0.
+- Earlier in Entry 171: `npx tsc --noEmit` and `npm run lint` passed on the same tree. So every step of the CI web and etl jobs has now passed locally.
+- `git status --short` after the checks: only `?? protein-etl/scratch/bundles/`. Build output (`.next/`, `next-env.d.ts`, `tsconfig.tsbuildinfo`) is git-ignored; no tracked file changed, so nothing needed reverting.
+- Not pushed; waiting for parth to say when to push nobundles to GitHub.
