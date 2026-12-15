@@ -19,6 +19,13 @@ export interface RedirectLinkOption {
   label: string;
 }
 
+/**
+ * Stores the product page lists on every product even without a saved link: Flipkart Minutes has
+ * no saved store links, so it shows its search link until a live check at the viewer's pincode
+ * finds the product (owner decision, 15 Dec 2026). Cart and Compare do not use this.
+ */
+export const PRODUCT_PAGE_EXTRA_STORES: Platform[] = ["flipkart_minutes"];
+
 /** Fixed display order across Product Detail, Cart Drawer, and Compare views. */
 export const PLATFORM_ORDER: Platform[] = [
   "d2c",
@@ -174,6 +181,12 @@ export function resolveVariantStorePrices(
     brandName?: string;
     productName?: string;
     amazonOverride?: RedirectLink | null;
+    /**
+     * Stores to list even when this variant has no saved link or local price for them (they get
+     * the store's search link until a live check finds the product). The product page passes
+     * PRODUCT_PAGE_EXTRA_STORES so Flipkart Minutes shows on every product.
+     */
+    includePlatforms?: Platform[];
   } = {}
 ): VariantPriceSummary {
   if (!variant) {
@@ -198,14 +211,18 @@ export function resolveVariantStorePrices(
   const productName = ctx.productName ?? variant.variant_name;
 
   // Determine which platforms exist for this variant (keeping fixed PLATFORM_ORDER).
+  const extraPlatforms = ctx.includePlatforms ?? [];
   const hasExplicitLinks = baseLinks.length > 0 || locationPrices.length > 0;
   const platformsToInclude: Platform[] = hasExplicitLinks
     ? PLATFORM_ORDER.filter(
         (p) =>
           baseLinks.some((l) => l.platform === p) ||
-          (isQuickCommercePlatform(p) && locationPrices.some((lp) => lp.platform === p))
+          (isQuickCommercePlatform(p) && locationPrices.some((lp) => lp.platform === p)) ||
+          extraPlatforms.includes(p)
       )
-    : ["amazon", "blinkit", "zepto", "instamart"];
+    : PLATFORM_ORDER.filter(
+        (p) => (["amazon", "blinkit", "zepto", "instamart"] as Platform[]).includes(p) || extraPlatforms.includes(p)
+      );
 
   const draftOffers = platformsToInclude.map((platform) => {
     const base = baseLinks.find((l) => l.platform === platform);

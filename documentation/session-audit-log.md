@@ -4533,3 +4533,24 @@ parth: "okay its looking great, now just check for errors and commit push to bra
 - `git status --short` after the checks showed only the files changed in Entries 180-186 plus the untracked `protein-etl/scratch/bundles/`; the build changed no tracked file.
 - Staged with `git add -A -- <path>` only the 26 paths of Entries 180-186 (including the 5 deleted files: top-picks/TopPicksClient.tsx, top-picks/page.tsx, AwardBadge.tsx, AwardProductCard.tsx, lib/topPicksConfig.ts) and this log. `protein-etl/scratch/bundles/` stays untracked.
 - Committed as "feat(web): UI cleanup and animated theme switch (audit Entries 180-186)", then `git push origin nobundles` (normal push, no force). The push also sends cae4982 (Entries 175-179), which was committed locally but not pushed before. main was not changed and no PR was opened.
+
+---
+
+### Entry 188 — Flipkart Minutes row on every product page; main confirmed up to date (15 Dec 2026, 19:58 IST)
+
+parth: "i cant see the flipkart minutes link on the website" and "i have done the migrations and merged branches as well".
+- **Checked (read-only)**: GitHub `saksham260/protein-project` (public, anonymous git read): `main` is at 7a9bc61 (Merge PR #19 from nobundles), which contains cae4982 (Entry 179); `main`'s `redirect.ts` and `route.ts` include `flipkart_minutes`. The live host's deploy status was not visible to Claude.
+- **Cause (by design, Entry 176)**: Flipkart Minutes has no `redirect_links`, and `resolveVariantStorePrices()` listed a dark store only when the variant had a saved link for it or a `location_prices` row at the viewer's pincode. So the row appeared only after a live check at that pincode (needs a pincode, an hourly lookup allowance, Apify credit).
+- **Decision**: parth chose "Always show the row" on the card.
+- **`protein-web/src/lib/redirect.ts`**: new export `PRODUCT_PAGE_EXTRA_STORES = ["flipkart_minutes"]`; `resolveVariantStorePrices()` takes optional `ctx.includePlatforms` — those stores are listed even with no saved link or local price (also added to the no-links default list, in `PLATFORM_ORDER` order). Without the option, behaviour is unchanged.
+- **`protein-web/src/components/product/RedirectButtons.tsx`**: passes `includePlatforms: PRODUCT_PAGE_EXTRA_STORES`, so every product page lists Flipkart Minutes. With no price yet it uses `buildRedirectUrl()`'s search link (`flipkart.com/search?q=<brand product>&marketplace=HYPERLOCAL`), the "Search" button, and the usual dark-store status text ("Enter pincode above ..." / "Check live store stock near ..." / "Last seen ... near ..."); a live check fills the price as before. It never counts as cheapest without a price.
+- **Unchanged**: product headline price and Rs/g (`ProductDetail.tsx` calls the resolver without the option; a priceless row would not change them anyway), cart drawer, compare page, product cards.
+- **`protein-web/src/lib/redirect.test.ts`**: 3 new tests (listed with search link when asked; not listed when not asked; added to the no-links default list).
+- **Checks**: `tsc --noEmit` on the PC folder exit 0; ESLint on the 3 files and `vitest run src/lib/redirect.test.ts` (21 passed) in the cloud copy (PC folder too slow for them).
+- **Not done**: no commit or push; no browser check.
+
+---
+
+### Entry 189 — Committed and pushed the Flipkart Minutes row change on nobundles (15 Dec 2026, 19:58 IST)
+
+parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (made through Remote Control on parth's Windows PC) with `protein-web/src/lib/redirect.ts`, `protein-web/src/lib/redirect.test.ts`, `protein-web/src/components/product/RedirectButtons.tsx` and this audit log (Entries 188-189), then a normal (non-force) `git push origin nobundles`. `protein-etl/scratch/bundles/` left out. main is not changed by this step; a merge of nobundles into main is needed to deploy.

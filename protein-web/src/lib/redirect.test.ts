@@ -272,3 +272,52 @@ describe("Suite 15: Redirect URL and Price Display", () => {
     });
   });
 });
+
+describe("resolveVariantStorePrices includePlatforms (product page extra stores)", () => {
+  const variantWithLinks = (): ProductVariant =>
+    makeVariant({
+      redirect_links: [
+        {
+          id: "rl-1",
+          variant_id: "v-1",
+          platform: "blinkit",
+          url: "https://blinkit.com/s/?q=whey",
+          platform_price_inr: null,
+          price_last_checked: null,
+          created_at: "2026-11-01T00:00:00Z",
+        },
+      ],
+    });
+
+  it("lists Flipkart Minutes with its search link when asked, even without a saved link", () => {
+    const summary = resolveVariantStorePrices(variantWithLinks(), [], {
+      brandName: "Brand",
+      productName: "Whey",
+      includePlatforms: ["flipkart_minutes"],
+    });
+    const minutes = summary.offers.find((o) => o.platform === "flipkart_minutes");
+    expect(minutes).toBeDefined();
+    expect(minutes?.price).toBeNull();
+    expect(minutes?.isSearchUrl).toBe(true);
+    expect(minutes?.url).toContain("flipkart.com/search?q=");
+    expect(summary.offers.map((o) => o.platform)).toEqual(["blinkit", "flipkart_minutes"]);
+  });
+
+  it("does not list Flipkart Minutes when not asked and nothing is saved for it", () => {
+    const summary = resolveVariantStorePrices(variantWithLinks(), []);
+    expect(summary.offers.some((o) => o.platform === "flipkart_minutes")).toBe(false);
+  });
+
+  it("adds the extra store to the default list for a variant with no links", () => {
+    const summary = resolveVariantStorePrices(makeVariant({ redirect_links: [] }), [], {
+      includePlatforms: ["flipkart_minutes"],
+    });
+    expect(summary.offers.map((o) => o.platform)).toEqual([
+      "amazon",
+      "blinkit",
+      "zepto",
+      "instamart",
+      "flipkart_minutes",
+    ]);
+  });
+});
