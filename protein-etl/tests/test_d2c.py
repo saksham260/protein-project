@@ -310,3 +310,46 @@ def test_poll_skips_variants_that_share_one_store_listing():
     summary = poll_d2c_prices(db, FakeFeed({"brand.in": [sv(sku="SKU-1", price=1100.0)]}))
     assert summary.changed == 0 and len(summary.skipped) == 2
     assert [l["platform_price_inr"] for l in db.rows["redirect_links"]] == [1000.0, 1800.0]
+
+
+def _add_second_store(db):
+    db.rows["redirect_links"].append(
+        {
+            "id": "l2",
+            "variant_id": "v2",
+            "platform": "d2c",
+            "url": "https://other.in/products/bar",
+            "platform_price_inr": 500.0,
+            "in_stock": True,
+            "product_variants": {"sku": "BAR-1", "variant_name": "Bar 60g"},
+        }
+    )
+    db.rows["product_variants"].append({"id": "v2", "protein_g": 20, "net_weight_g": 60, "serving_size_g": 60})
+
+
+def test_poll_reports_progress_once_per_store():
+    db = make_db(price=1000.0)
+    _add_second_store(db)
+    lines = []
+    feed = FakeFeed({"brand.in": [sv(price=1100.0)], "other.in": httpx.ConnectError("boom")})
+    poll_d2c_prices(db, feed, progress=lines.append)
+    assert len(lines) == 2
+    assert lines[0].startswith("[1/2] brand.in: 1 link(s) checked, 1 changed (")
+    assert lines[1].startswith("[2/2] other.in: unreachable (")
+
+
+def test_best_prices_are_saved_per_store_so_a_cut_off_run_keeps_them():
+    class CutOff(Exception):
+        """Stands in for the run being stopped (e.g. a CI time limit) while the second store is read."""
+
+    db = make_db(price=1000.0)
+    _add_second_store(db)
+    feed = FakeFeed({"brand.in": [sv(price=1100.0)], "other.in": CutOff()})
+    try:
+        poll_d2c_prices(db, feed)
+    except CutOff:
+        pass
+    else:
+        raise AssertionError("the cut-off should stop the run")
+    assert db.rows["redirect_links"][0]["platform_price_inr"] == 1100.0
+    assert db.rows["product_variants"][0]["best_price_inr"] == 1100.0
