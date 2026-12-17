@@ -18,7 +18,7 @@ on:
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60 # a full live run checks ~950 links across ~75 stores
     defaults:
       run:
         working-directory: protein-etl
@@ -30,6 +30,7 @@ jobs:
       - run: pip install -e .
       - run: python src/cli.py ${{ inputs.dry_run && '--dry-run' || '' }} poll-d2c-prices ${{ inputs.force && '--force' || '' }}
         env:
+          PYTHONUNBUFFERED: "1" # print each store's progress line as it happens, not only at the end
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           REVALIDATE_URL: ${{ secrets.REVALIDATE_URL }}

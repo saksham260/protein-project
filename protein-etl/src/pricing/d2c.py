@@ -12,7 +12,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Optional, Protocol
+from typing import Any, Callable, Optional, Protocol
 from urllib.parse import urlparse
 import httpx
 
@@ -261,6 +261,7 @@ def poll_d2c_prices(
     dry_run: bool = False,
     force: bool = False,
     page_reader: Optional[PageReader] = None,
+    progress: Optional[Callable[[str], None]] = None,
 ) -> D2CSummary:
     """Refresh the price and stock of every D2C redirect link from the brand's own store.
 
@@ -270,6 +271,10 @@ def poll_d2c_prices(
         page_reader: Reads schema.org prices from product pages for stores without a feed (None: such stores fail).
         dry_run: Read and report only; no writes.
         force: Accept price changes larger than 50%.
+        progress: Called with one line per store as soon as that store is done (None: silent).
+
+    Best-price metrics are recomputed after each store, so a run that is cut off part-way
+    (e.g. by a CI time limit) keeps every variant it already saved consistent.
     """
     summary = D2CSummary()
     links = (
@@ -293,73 +298,98 @@ def poll_d2c_prices(
     summary.stores = len(by_host)
 
     now_iso = datetime.now(timezone.utc).isoformat()
-    touched_variants: set[str] = set()
 
-    for host, host_links in by_host.items():
-        matches: list[tuple[dict, dict, StoreVariant]] = []
-        try:
-            store_variants = feed.fetch(host)
-        except (httpx.HTTPError, ValueError) as exc:
-            if page_reader is None:
-                summary.failed_stores.append(f"{host}: {exc}")
-                continue
-            # No Shopify feed: read each product page's schema.org price data instead.
-            if not _match_from_pages(host, host_links, page_reader, summary, matches):
-                summary.failed_stores.append(f"{host}: no product feed, and no product page could be read ({exc})")
-                continue
-        else:
-            for link in host_links:
-                summary.checked += 1
-                ours = link.get("product_variants") or {}
-                found = match_variant(
-                    link["url"], ours.get("sku"), ours.get("variant_name"), store_variants, link.get("external_id")
-                )
-                if found is None:
-                    summary.skipped.append(f"{host}: no match for {ours.get('variant_name') or link['variant_id']} ({link['url']})")
-                else:
-                    matches.append((link, ours, found))
+    for index, (host, host_links) in enumerate(by_host.items(), start=1):
+        started = time.monotonic()
+        checked_before, changed_before = summary.checked, summary.changed
+        failed_before = len(summary.failed_stores)
+        touched = _poll_store(db, feed, host, host_links, summary, now_iso, dry_run, force, page_reader)
+        if touched and not dry_run:
+            summary.variants_recomputed += recompute_best_prices(db, touched)
+        if progress is not None:
+            outcome = "unreachable" if len(summary.failed_stores) > failed_before else (
+                f"{summary.checked - checked_before} link(s) checked, {summary.changed - changed_before} changed"
+            )
+            progress(f"[{index}/{len(by_host)}] {host}: {outcome} ({time.monotonic() - started:.1f}s)")
 
-        # If two of our variants point at the same store listing (e.g. a SKU copied between variants),
-        # at least one of them would get the wrong price - skip all of them. A same-price group is
-        # exempt: every variant in it costs the same, so sharing it can't give a wrong price.
-        claimed_by: dict[tuple, set] = {}
-        for link, _, found in matches:
-            if not found.is_group:
-                claimed_by.setdefault((found.product_handle, found.sku, found.title), set()).add(link["variant_id"])
-
-        for link, ours, found in matches:
-            if not found.is_group and len(claimed_by[(found.product_handle, found.sku, found.title)]) > 1:
-                summary.skipped.append(f"{host}: {ours.get('variant_name')} shares a store listing with another variant ({link['url']})")
-                continue
-
-            previous = link.get("platform_price_inr")
-            previous_f = float(previous) if previous is not None else None
-            if not force and not is_plausible_price(previous_f, found.price_inr):
-                summary.skipped.append(f"{host}: implausible change ₹{previous} → ₹{found.price_inr} for {link['url']} (use --force)")
-                continue
-
-            changed = previous_f is None or abs(previous_f - found.price_inr) > 0.005 or link.get("in_stock") != found.in_stock
-            stock_text = {True: "in stock", False: "out of stock", None: "stock unknown"}[found.in_stock]
-            if changed:
-                summary.changed += 1
-                summary.changes.append(f"{host}: {ours.get('variant_name')} ₹{previous} → ₹{found.price_inr} ({stock_text})")
-
-            # Remember the store's variant ID after a confident match, so later runs match on it directly.
-            extra = {}
-            if found.variant_id and not found.is_group and link.get("external_id") != found.variant_id:
-                extra["external_id"] = found.variant_id
-                summary.ids_saved += 1
-            if dry_run:
-                continue
-
-            # Always stamp "checked just now"; only add history rows when something actually changed.
-            write_price(db, link, "d2c", found.price_inr, found.in_stock, now_iso, extra=extra, record_history=changed)
-            if changed:
-                touched_variants.add(link["variant_id"])
-
-    if not dry_run:
-        summary.variants_recomputed = recompute_best_prices(db, touched_variants)
     return summary
+
+
+def _poll_store(
+    db: Any,
+    feed: StoreFeed,
+    host: str,
+    host_links: list[dict],
+    summary: D2CSummary,
+    now_iso: str,
+    dry_run: bool,
+    force: bool,
+    page_reader: Optional[PageReader],
+) -> set[str]:
+    """Price one store's links and save them. Returns the variant IDs whose price or stock changed."""
+    touched_variants: set[str] = set()
+    matches: list[tuple[dict, dict, StoreVariant]] = []
+    try:
+        store_variants = feed.fetch(host)
+    except (httpx.HTTPError, ValueError) as exc:
+        if page_reader is None:
+            summary.failed_stores.append(f"{host}: {exc}")
+            return touched_variants
+        # No Shopify feed: read each product page's schema.org price data instead.
+        if not _match_from_pages(host, host_links, page_reader, summary, matches):
+            summary.failed_stores.append(f"{host}: no product feed, and no product page could be read ({exc})")
+            return touched_variants
+    else:
+        for link in host_links:
+            summary.checked += 1
+            ours = link.get("product_variants") or {}
+            found = match_variant(
+                link["url"], ours.get("sku"), ours.get("variant_name"), store_variants, link.get("external_id")
+            )
+            if found is None:
+                summary.skipped.append(f"{host}: no match for {ours.get('variant_name') or link['variant_id']} ({link['url']})")
+            else:
+                matches.append((link, ours, found))
+
+    # If two of our variants point at the same store listing (e.g. a SKU copied between variants),
+    # at least one of them would get the wrong price - skip all of them. A same-price group is
+    # exempt: every variant in it costs the same, so sharing it can't give a wrong price.
+    claimed_by: dict[tuple, set] = {}
+    for link, _, found in matches:
+        if not found.is_group:
+            claimed_by.setdefault((found.product_handle, found.sku, found.title), set()).add(link["variant_id"])
+
+    for link, ours, found in matches:
+        if not found.is_group and len(claimed_by[(found.product_handle, found.sku, found.title)]) > 1:
+            summary.skipped.append(f"{host}: {ours.get('variant_name')} shares a store listing with another variant ({link['url']})")
+            continue
+
+        previous = link.get("platform_price_inr")
+        previous_f = float(previous) if previous is not None else None
+        if not force and not is_plausible_price(previous_f, found.price_inr):
+            summary.skipped.append(f"{host}: implausible change ₹{previous} → ₹{found.price_inr} for {link['url']} (use --force)")
+            continue
+
+        changed = previous_f is None or abs(previous_f - found.price_inr) > 0.005 or link.get("in_stock") != found.in_stock
+        stock_text = {True: "in stock", False: "out of stock", None: "stock unknown"}[found.in_stock]
+        if changed:
+            summary.changed += 1
+            summary.changes.append(f"{host}: {ours.get('variant_name')} ₹{previous} → ₹{found.price_inr} ({stock_text})")
+
+        # Remember the store's variant ID after a confident match, so later runs match on it directly.
+        extra = {}
+        if found.variant_id and not found.is_group and link.get("external_id") != found.variant_id:
+            extra["external_id"] = found.variant_id
+            summary.ids_saved += 1
+        if dry_run:
+            continue
+
+        # Always stamp "checked just now"; only add history rows when something actually changed.
+        write_price(db, link, "d2c", found.price_inr, found.in_stock, now_iso, extra=extra, record_history=changed)
+        if changed:
+            touched_variants.add(link["variant_id"])
+
+    return touched_variants
 
 
 def _match_from_pages(

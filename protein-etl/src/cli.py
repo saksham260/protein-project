@@ -320,7 +320,14 @@ def run_poll_d2c_prices(dry_run: bool = False, force: bool = False) -> int:
 
     db = create_client(supabase_url, supabase_key)
     console.print(f"[bold green]Polling brand-store prices[/] | Mode: {'DRY-RUN' if dry_run else 'LIVE'}")
-    summary = poll_d2c_prices(db, HttpStoreFeed(), dry_run=dry_run, force=force, page_reader=HttpPageReader())
+    summary = poll_d2c_prices(
+        db,
+        HttpStoreFeed(),
+        dry_run=dry_run,
+        force=force,
+        page_reader=HttpPageReader(),
+        progress=lambda line: console.print(f"  {line}", markup=False, highlight=False),
+    )
 
     console.print(
         f"{summary.stores} store(s) ({len(summary.failed_stores)} unreachable) | checked {summary.checked} link(s), "

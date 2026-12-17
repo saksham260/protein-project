@@ -4554,3 +4554,56 @@ parth: "i cant see the flipkart minutes link on the website" and "i have done th
 ### Entry 189 — Committed and pushed the Flipkart Minutes row change on nobundles (15 Dec 2026, 19:58 IST)
 
 parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (made through Remote Control on parth's Windows PC) with `protein-web/src/lib/redirect.ts`, `protein-web/src/lib/redirect.test.ts`, `protein-web/src/components/product/RedirectButtons.tsx` and this audit log (Entries 188-189), then a normal (non-force) `git push origin nobundles`. `protein-etl/scratch/bundles/` left out. main is not changed by this step; a merge of nobundles into main is needed to deploy.
+
+### Entry 190 — Diagnosed missing live prices on the Render site (15 Dec 2026, 20:03 IST)
+
+- **Ask (parth):** live prices show on localhost but never on the live Render site (https://know-your-protein.onrender.com), however long you wait.
+- **What was checked:** read-only calls from the cloud workspace (know-your-protein.onrender.com added to that workspace's network allowlist with parth's approval).
+  - `GET /api/catalog` returned 200 with the full catalogue, so the public Supabase URL and anon key are set on Render.
+  - `POST /api/prices/live` with one variant id and no pincode (no Apify call possible: Amazon live lookups are off and quick-commerce checks need a pincode) returned `{"status":"unconfigured"}`.
+- **Code path traced:** `protein-web/src/app/api/prices/live/route.ts` returns `unconfigured` when `createServiceClient()` (`src/lib/supabase/service.ts`, reads `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SERVICE_KEY`) returns null, or when `isApifyConfigured()` (`src/lib/apifyPrices.ts`, reads `APIFY_API_TOKEN`, must be 15+ chars and not a placeholder) is false. On that status `useLocationPrices` sets `liveApiUnconfigured` and stops asking for the rest of the page visit, so the page waits forever with no error.
+- **Cause:** Render's environment is missing `SUPABASE_SERVICE_ROLE_KEY` and/or `APIFY_API_TOKEN` (both exist only in the local `.env.local`). The response cannot tell which of the two is missing.
+- **Fix (parth, in Render dashboard):** add both server-only variables (no `NEXT_PUBLIC_` prefix) under the web service's Environment tab, save and redeploy, then hard-refresh a product page with a pincode set.
+- **No code, database or Apify changes were made. No credit spent.**
+
+### Entry 191 — Render keys added; live prices confirmed working on the live site (15 Dec 2026, 20:11 IST)
+
+- parth added the missing server-only variables from Entry 190 in Render's Environment tab, redeployed, and confirmed live prices now show on https://know-your-protein.onrender.com.
+- No code, database or Apify changes were made by Claude in this step.
+
+### Entry 192 — Diagnosed the failing "Poll brand-store prices" GitHub Action (17 Dec 2026, 11:28 IST)
+
+- **Ask (parth):** GitHub emailed a failure for run #2 of `poll-d2c-prices.yml` (scheduled, on main at fe4abfd, failed in 27 s). parth sent screenshots of the run summary and the failing step's log (Claude has no write access to the repo, so it cannot open Action logs itself).
+- **Error in the log:** `postgrest.exceptions.APIError: new row violates row-level security policy for table "price_history"` (code 42501), raised from `protein-etl/src/pricing/poller.py` `write_price()` (the `price_history` insert) called by `protein-etl/src/pricing/d2c.py` `poll_d2c_prices()` line 356, from `src/cli.py` `run_poll_d2c_prices()`.
+- **Flow traced:** `write_price()` first updates `redirect_links` (price, stock, last checked), then inserts a `price_history` row. `price_history` has RLS on (migration 005) with a public read policy and a service_role policy only. The Supabase service_role key bypasses RLS entirely, so it can never get an RLS violation. An RLS violation therefore means the workflow is connecting with a non-service key (most likely the anon/public key). With such a key the `redirect_links` update is silently filtered to 0 rows (no error), and the insert is the first call that errors.
+- **Cause:** the GitHub Actions secret `SUPABASE_SERVICE_KEY` (read by the workflow and by `src/cli.py`) holds the wrong key, not the service_role key. Consequence: brand-store (d2c) prices have not actually been saved by the scheduled job.
+- **Fix (parth, GitHub repo settings):** Settings → Secrets and variables → Actions → update `SUPABASE_SERVICE_KEY` to the service_role key (same value as `SUPABASE_SERVICE_ROLE_KEY` in `protein-web/.env.local` / Render), then re-run the workflow (Run workflow with dry run unticked) or wait for the next 6-hourly run.
+- The Node.js 20 deprecation warning in the run is unrelated and harmless for now.
+- **No code, database, secret or workflow changes were made by Claude.**
+
+### Entry 193 — Brand-store poller now passes the key check but hits the 20-minute job limit (17 Dec 2026, 12:04 IST)
+
+- parth updated the GitHub secret `SUPABASE_SERVICE_KEY` (Entry 192) and started run #5 of `poll-d2c-prices.yml` by hand (workflow_dispatch, main fe4abfd, dry run off). It sat in GitHub's queue for several minutes, then ran: setup 15 s, `Run python src/cli.py poll-d2c-prices` 19 m 57 s, then GitHub cancelled it at the workflow's `timeout-minutes: 20`. No RLS error this time, so the key fix worked.
+- The step log shows only `Polling brand-store prices | Mode: LIVE` and then the cancel, because `run_poll_d2c_prices()` in `protein-etl/src/cli.py` prints its summary only at the very end. There is no per-store progress output, so the log cannot show which store used the time.
+- **Workload traced** (`protein-etl/src/pricing/d2c.py` `poll_d2c_prices()`): about 950 d2c links across 75 brand-store hosts (count from `protein-web/src/data/seedCatalog.json`). Per host: Shopify `products.json` pages (1 s pause each); hosts with no feed fall back to `_match_from_pages()`, which fetches every product page one by one (1 s pause, 30 s timeout each, `pricing/pages.py`). Per link: one `redirect_links` update plus a `price_history` insert when the price changed (`pricing/poller.py` `write_price()`). This is the first run that can actually write (earlier runs used the wrong key), so most links count as changed.
+- **Side effect found:** `recompute_best_prices()` (refreshes `product_variants.best_price_inr` / `best_cost_per_g_protein`) runs only once at the end of the whole poll. Run #5 was cut off before that, so link prices it saved were written but their variants' best prices were not recomputed. A later run will not see those links as changed, so they would not be recomputed automatically either.
+- Options put to parth (decision card): longer job limit + per-store progress lines + recompute after each store (recommended); also speed-ups; or only raise the limit. **No code, workflow or database changes made yet.**
+
+### Entry 194 — Brand-store poller: 60-minute limit, live per-store progress, best prices saved per store (17 Dec 2026, 12:07 IST)
+
+parth chose "Longer limit + progress log" on the Entry 193 decision card. Changes (uncommitted, branch `nobundles` on the PC):
+
+- **`.github/workflows/poll-d2c-prices.yml`:** `timeout-minutes` 20 → 60 (comment: a full live run checks ~950 links across ~75 stores). Added `PYTHONUNBUFFERED: "1"` to the poll step's env. Without it Python buffers stdout when not attached to a terminal, so progress lines would only appear at the end (and be lost if the job is cancelled). Secrets, schedule, inputs and other steps unchanged. (Edited in place on the PC; the remote file tool refuses to write `.github` files.)
+- **`protein-etl/src/pricing/d2c.py`:**
+  - `poll_d2c_prices()` takes a new optional `progress: Callable[[str], None]` (default None = silent, so existing callers and tests are unaffected). After each store it reports one line: `[i/N] <host>: <k> link(s) checked, <c> changed (<seconds>s)`, or `[i/N] <host>: unreachable (<seconds>s)` when the store failed.
+  - The per-store body (feed fetch, product-page fallback, matching, duplicate-listing check, plausibility check, `write_price()`) moved unchanged into a new private helper `_poll_store()`, which returns the variant IDs whose price or stock changed. Early `continue`s for failed stores became `return` of an empty set. No matching or write logic changed.
+  - `recompute_best_prices()` (updates `product_variants.best_price_inr` / `best_cost_per_g_protein`) now runs after each store for that store's changed variants, instead of once at the very end. A run that is cut off (time limit, crash) therefore no longer leaves saved link prices with stale variant best prices. `summary.variants_recomputed` is now the sum across stores. Dry runs still never recompute.
+- **`protein-etl/src/cli.py`** `run_poll_d2c_prices()`: passes `progress=lambda line: console.print(f"  {line}", markup=False, highlight=False)` so each store's line is printed as it happens (markup off so host names are printed literally). The end summary is unchanged.
+- **`protein-etl/tests/test_d2c.py`:** helper `_add_second_store()` plus 2 tests: `test_poll_reports_progress_once_per_store` (one line per store, unreachable store reported) and `test_best_prices_are_saved_per_store_so_a_cut_off_run_keeps_them` (an exception on store 2 still leaves store 1's variant best price recomputed). Both fail on the old code and pass on the new.
+- **Checks (standing OK; cloud copy of main + these changes, Python 3.13 venv):** `pytest tests/test_d2c.py tests/test_pricing.py` → 46 passed. `py_compile` on cli.py and d2c.py OK. Workflow YAML parses (timeout 60, PYTHONUNBUFFERED set). The ETL has no lint or type-check configured. Files copied to the PC byte-identical with CRLF endings (md5 checked).
+- **Not done (outside this change):** variants whose link prices were saved by the cut-off run #5 (Entry 193) were not recomputed and will not be flagged as changed by later runs; a one-off recompute would fix them (needs parth's OK, it writes to the live database).
+- **Next:** commit + push + merge to main needs parth's go-ahead (scheduled runs use main).
+
+### Entry 195 — Committed and pushed the brand-store poller fix on nobundles (17 Dec 2026, 12:08 IST)
+
+parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (made through Remote Control on parth's Windows PC) with `.github/workflows/poll-d2c-prices.yml`, `protein-etl/src/cli.py`, `protein-etl/src/pricing/d2c.py`, `protein-etl/tests/test_d2c.py` and this audit log (Entries 192-195), then a normal (non-force) `git push origin nobundles`. Untracked `protein-etl/scratch/bundles/` left out. main is not changed by this step; parth merges nobundles into main so the scheduled job (which runs from main) picks it up.
