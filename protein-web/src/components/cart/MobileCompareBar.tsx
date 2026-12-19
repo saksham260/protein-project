@@ -9,7 +9,8 @@ import { compareHref, compareKey, MAX_COMPARE } from "@/lib/compare";
 /**
  * Phones only (below md): once the compare cart holds 2+ comparable items, a bar fixed to the bottom
  * of the screen links straight to the side-by-side compare page, so shoppers don't have to find the
- * small cart icon in the navbar. Hidden on /compare itself and while the cart drawer is open.
+ * small cart icon in the navbar. Hidden on /compare, on product pages (they have their own bar)
+ * and while the cart drawer is open.
  * Uses the same compare keys as the cart drawer's "Compare N items" button.
  */
 export const MobileCompareBar: React.FC = () => {
@@ -20,7 +21,14 @@ export const MobileCompareBar: React.FC = () => {
     .flatMap((item) => (item.variant ? [compareKey(item.product, item.variant)] : []))
     .slice(0, MAX_COMPARE);
 
-  if (compareKeys.length < 2 || isCartOpen || pathname.startsWith("/compare")) return null;
+  // Product pages have their own sticky add-to-compare bar (ProductDetail) with an "Open Cart" button.
+  if (
+    compareKeys.length < 2 ||
+    isCartOpen ||
+    pathname.startsWith("/compare") ||
+    pathname.startsWith("/product/")
+  )
+    return null;
 
   const countLabel =
     compareKeys.length === MAX_COMPARE && itemCount > MAX_COMPARE

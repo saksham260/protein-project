@@ -21,7 +21,13 @@ import { compareHref, compareKey } from "@/lib/compare";
 import { PLATFORM_INFO } from "@/lib/constants";
 import { headlineNutrition, priceLabel } from "@/lib/metrics";
 import { resolveVariantStorePrices } from "@/lib/redirect";
-import { splitProductName, cn, getPreferredDefaultVariantIndex } from "@/lib/utils";
+import {
+  splitProductName,
+  cn,
+  getPreferredDefaultVariantIndex,
+  formatPricePerGram,
+  computePer100g,
+} from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useLocationPrices } from "@/hooks/useLocationPrices";
 
@@ -79,6 +85,33 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
     product.is_vegan || activeVariant?.dietary_tags?.some((t) => t.toLowerCase() === "vegan")
   );
 
+  // Back of the big image (hover flip): label values in the mode picked on the nutrition toggle.
+  const flipIs100g = nutritionMode === "per_100g";
+  const flipNutritionBasis = flipIs100g
+    ? "Per 100g"
+    : activeVariant?.serving_size_g
+      ? `Per serving · ${Number(activeVariant.serving_size_g.toFixed(1))}g`
+      : "Per serving";
+  const flipValue = (value: number | null | undefined, unit: string) => {
+    if (value == null || Number.isNaN(value)) return "—";
+    const shown = flipIs100g ? computePer100g(value, activeVariant?.serving_size_g || 100) : value;
+    return `${Number(shown.toFixed(1))}${unit}`;
+  };
+  const flipNutritionRows = activeVariant
+    ? [
+        { label: "Energy", value: flipValue(activeVariant.calories_kcal, " kcal") },
+        { label: "Protein", value: flipValue(activeVariant.protein_g, "g"), highlight: true },
+        { label: "Carbohydrates", value: flipValue(activeVariant.total_carbs_g, "g") },
+        { label: "Sugars", value: flipValue(activeVariant.total_sugars_g, "g"), sub: true },
+        { label: "Added sugars", value: flipValue(activeVariant.added_sugars_g, "g"), sub: true },
+        { label: "Total fat", value: flipValue(activeVariant.total_fat_g, "g") },
+        { label: "Saturated fat", value: flipValue(activeVariant.saturated_fat_g, "g"), sub: true },
+        { label: "Trans fat", value: flipValue(activeVariant.trans_fat_g, "g"), sub: true },
+        { label: "Dietary fiber", value: flipValue(activeVariant.dietary_fiber_g, "g") },
+        { label: "Sodium", value: flipValue(activeVariant.sodium_mg, "mg") },
+      ]
+    : [];
+
   const noImage = (
     <div className="flex flex-col items-center justify-center text-center p-8 gap-3">
       <span className="text-6xl">{category.icon}</span>
@@ -109,15 +142,14 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
 
   const compareLink = compareHref([compareKey(product, activeVariant)]);
 
-  // Brand, name and pack line. Below lg (single-column layout) it renders above the image so the
-  // name and price are on the first screen; on desktop it renders at the top of the right column.
+  // Brand, name and pack line (section 2a, every layout). Below lg the product image sits beside it.
   const titleBlock = (
     <>
       <span className="text-xs sm:text-sm font-sans uppercase tracking-wider text-[var(--accent-primary)] font-semibold">
         {brand.name}
       </span>
 
-      <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-[var(--text-primary)] tracking-tight leading-tight">
+      <h1 className="font-heading text-xl sm:text-3xl md:text-4xl font-extrabold text-[var(--text-primary)] tracking-tight leading-tight">
         {baseName}
       </h1>
 
@@ -136,13 +168,18 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
 
   return (
     <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-8 font-sans">
-      {/* Split-Screen Studio Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left Side: Studio Framed Product Image */}
-        <div className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-4">
-          <div className="lg:hidden flex flex-col gap-1.5">{titleBlock}</div>
-
-          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 sm:p-5 shadow-[var(--shadow-soft-sm)] flex flex-col gap-3">
+      {/* Three sections:
+          1 = image, red-flag banner, nutrition table
+          2 = name, price strip (2a) + everything else except store prices (2b)
+          3 = store prices
+          xl (1280px+): three columns [1 | 2a/2b | 3], section 3 pinned while scrolling.
+          lg (1024-1279px): two columns [1 | 2a, 3, 2b].
+          Below lg: one column ordered 2a, 3, 1, 2b (name and prices first). */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] xl:grid-rows-[auto_1fr] gap-6 lg:gap-x-10 items-start">
+        {/* Section 1: image + nutrition */}
+        <div className="max-lg:order-3 min-w-0 flex flex-col gap-4 lg:col-start-1 lg:col-span-5 lg:row-start-1 lg:row-span-3 xl:col-span-1 xl:row-span-2">
+          {/* Big image card: lg+ only. Below lg the image is a thumbnail beside the name (section 2a). */}
+          <div className="max-lg:hidden rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 sm:p-5 shadow-[var(--shadow-soft-sm)] flex flex-col gap-3">
             {/* Top Badges Row (Classification pill omitted automatically if Unknown) */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -161,23 +198,77 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
               )}
             </div>
 
-            {/* Neutral Studio Image Frame */}
-            <div className="relative w-full aspect-[4/3] max-h-[260px] sm:aspect-square sm:max-h-[380px] rounded-xl bg-[var(--bg-surface-subtle)] p-4 sm:p-8 flex items-center justify-center overflow-hidden">
-              {imageUrl ? (
-                <div className="relative w-full h-full">
-                  <ImageWithFallback
-                    src={imageUrl}
-                    alt={product.name}
-                    fill
-                    priority
-                    className="object-contain object-center transition-transform duration-300 hover:scale-105"
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    fallback={noImage}
-                  />
+            {/* Neutral studio image frame. On devices with a mouse, hovering it flips the frame over
+                to the nutrition facts (same Per serving / Per 100g choice as the table below). The
+                hover target is this outer box, which doesn't move, so the flip can't flicker. */}
+            <div className="group/flip relative w-full aspect-[4/3] max-h-[260px] sm:aspect-square sm:max-h-[380px] perspective-[1400px]">
+              <div className="absolute inset-0 transform-3d transition-transform duration-[700ms] ease-[cubic-bezier(0.45,0.05,0.25,1)] motion-reduce:transition-none group-hover/flip:rotate-y-180">
+                {/* Front: packaging photo */}
+                <div className="absolute inset-0 rounded-xl bg-[var(--bg-surface-subtle)] p-4 sm:p-8 flex items-center justify-center overflow-hidden backface-hidden">
+                  {imageUrl ? (
+                    <div className="relative w-full h-full">
+                      <ImageWithFallback
+                        src={imageUrl}
+                        alt={product.name}
+                        fill
+                        priority
+                        className="object-contain object-center"
+                        sizes="(max-width: 1024px) 100vw, 40vw"
+                        fallback={noImage}
+                      />
+                    </div>
+                  ) : (
+                    noImage
+                  )}
                 </div>
-              ) : (
-                noImage
-              )}
+
+                {/* Back: nutrition facts */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 flex flex-col overflow-hidden rounded-xl border border-[var(--accent-border)] bg-[var(--bg-surface)] p-4 sm:p-5 font-sans backface-hidden rotate-y-180"
+                >
+                  <div className="flex items-baseline justify-between gap-2 border-b-2 border-[var(--text-primary)] pb-2">
+                    <span className="text-sm font-bold tracking-tight text-[var(--text-primary)]">
+                      Nutrition Facts
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)] truncate">
+                      {flipNutritionBasis}
+                    </span>
+                  </div>
+                  <dl className="flex-1 flex flex-col justify-between pt-1.5 text-[13px]">
+                    {flipNutritionRows.map((row) => (
+                      <div
+                        key={row.label}
+                        className={cn(
+                          "flex items-baseline justify-between gap-3 border-b border-[var(--border-hairline)] last:border-b-0 py-0.5",
+                          row.sub && "pl-3"
+                        )}
+                      >
+                        <dt
+                          className={
+                            row.highlight
+                              ? "font-semibold text-[var(--accent-primary)]"
+                              : row.sub
+                                ? "text-[var(--text-muted)]"
+                                : "font-medium text-[var(--text-secondary)]"
+                          }
+                        >
+                          {row.label}
+                        </dt>
+                        <dd
+                          className={
+                            row.highlight
+                              ? "font-mono tabular-nums font-bold text-[var(--accent-primary)]"
+                              : "font-mono tabular-nums font-medium text-[var(--text-primary)]"
+                          }
+                        >
+                          {row.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
             </div>
 
             {/* Clean Footer Specs */}
@@ -197,24 +288,93 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             </div>
           </div>
 
-          <div className="hidden lg:block">{redFlagBanner}</div>
+          {redFlagBanner}
+
+          {/* Nutrition Breakdown (macros), under the image */}
+          <div className="flex flex-col gap-4 pt-2">
+            <div className="flex flex-col gap-3">
+              <div>
+                <h2 className="font-heading text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight">
+                  Nutritional Breakdown
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  From the product label, as listed by the brand. Always verify on the pack.
+                </p>
+              </div>
+
+              <NutritionToggle
+                mode={nutritionMode}
+                onChange={setNutritionMode}
+                servingSizeG={activeVariant?.serving_size_g}
+              />
+            </div>
+
+            <NutritionPanel variant={activeVariant} mode={nutritionMode} />
+          </div>
         </div>
 
-        {/* Right Side: Data, Metrics, Actions */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          {/* Brand & Title Header (desktop; phones and tablets show titleBlock above the image) */}
-          <div
-            className={
-              product.description ? "flex flex-col gap-1.5" : "hidden lg:flex flex-col gap-1.5"
-            }
-          >
-            <div className="hidden lg:flex flex-col gap-1.5">{titleBlock}</div>
+        {/* Section 2a: name + price strip */}
+        <div className="max-lg:order-1 min-w-0 flex flex-col gap-6 lg:col-start-6 lg:col-span-7 lg:row-start-1 xl:col-start-2 xl:col-span-1">
+          {/* Below lg: product image thumbnail beside the name, so the image is never below the fold */}
+          <div className="flex items-start gap-3 sm:gap-4 lg:block">
+            <div className="lg:hidden relative shrink-0 w-28 h-28 sm:w-36 sm:h-36 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] p-2 overflow-hidden flex items-center justify-center">
+              {imageUrl ? (
+                <div className="relative w-full h-full">
+                  {/* Same src/sizes/priority as the lg+ image card, so the browser fetches one file for both */}
+                  <ImageWithFallback
+                    src={imageUrl}
+                    alt={product.name}
+                    fill
+                    priority
+                    className="object-contain object-center"
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    fallback={
+                      <span className="text-3xl" aria-hidden="true">
+                        {category.icon}
+                      </span>
+                    }
+                  />
+                </div>
+              ) : (
+                <span className="text-3xl" aria-hidden="true">
+                  {category.icon}
+                </span>
+              )}
+            </div>
 
-            {product.description && (
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed mt-1.5">
-                {product.description}
+            <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+              {titleBlock}
+
+              {/* Below lg the image card (with its badges and specs) is hidden, so the same facts show
+                  here as one plain text line; items are joined by "·" via CSS, so a missing item
+                  (no vegan tag, unknown tier) never leaves a stray separator. */}
+              <div className="lg:hidden flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5 text-xs text-[var(--text-secondary)] [&>*+*]:before:content-['·'] [&>*+*]:before:mr-1.5 [&>*+*]:before:text-[var(--text-muted)]">
+                <span>{category.name}</span>
+                {isVegan && (
+                  <span className="font-semibold text-[var(--accent-primary)]">🌱 Vegan</span>
+                )}
+                {activeVariant?.protein_tier && (
+                  <ProteinTierBadge tier={activeVariant.protein_tier} variant="text" />
+                )}
+              </div>
+              <p className="lg:hidden text-xs text-[var(--text-secondary)]">
+                Net Wt{" "}
+                <strong className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
+                  {activeVariant.net_weight_g}g
+                </strong>
+                {" · "}Serving{" "}
+                <strong className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
+                  {activeVariant.serving_size_g}g
+                </strong>
               </p>
-            )}
+
+              {/* Description: here from lg up; on phones it moves below the store prices (section 2b) */}
+              {product.description && (
+                <p className="max-lg:hidden text-sm text-[var(--text-secondary)] leading-relaxed mt-1.5">
+                  {product.description}
+                </p>
+              )}
+            </div>
           </div>
 
           {/* Core Headline Metrics Strip */}
@@ -271,8 +431,27 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             />
           </div>
 
-          {/* Below lg the red-flag banner follows the price strip instead of the image */}
-          <div className="lg:hidden">{redFlagBanner}</div>
+        </div>
+
+        {/* Section 3: store prices (own pinned column on xl; under the price strip below xl) */}
+        <div className="max-lg:order-2 min-w-0 lg:col-start-6 lg:col-span-7 lg:row-start-2 xl:col-start-3 xl:col-span-1 xl:row-start-1 xl:row-span-2 xl:sticky xl:top-28">
+          <RedirectButtons
+            productId={product.id}
+            redirectLinks={activeVariant?.redirect_links || []}
+            variant={activeVariant}
+            brandName={brand.name}
+            productName={product.name}
+            variantId={activeVariant?.id}
+          />
+        </div>
+
+        {/* Section 2b: everything else except store prices */}
+        <div className="max-lg:order-4 min-w-0 flex flex-col gap-6 lg:col-start-6 lg:col-span-7 lg:row-start-3 xl:col-start-2 xl:col-span-1 xl:row-start-2">
+          {product.description && (
+            <p className="lg:hidden text-sm text-[var(--text-secondary)] leading-relaxed">
+              {product.description}
+            </p>
+          )}
 
           {/* Efficiency & Protein Density */}
           <EfficiencyMeter
@@ -360,42 +539,10 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             product.description?.toLowerCase().includes("medical nutrition") ||
             product.description?.toLowerCase().includes("diabetic care")) && <HealthDisclaimer />}
 
-          {/* Stacked Single-Column Purchase Channels */}
-          <RedirectButtons
-            productId={product.id}
-            redirectLinks={activeVariant?.redirect_links || []}
-            variant={activeVariant}
-            brandName={brand.name}
-            productName={product.name}
-            variantId={activeVariant?.id}
-          />
-
           <GenuineCheckCard
             brandName={brand.name}
             brandStoreUrl={activeVariant.redirect_links?.find((link) => link.platform === "d2c")?.url}
           />
-
-          {/* Nutrition Breakdown */}
-          <div className="flex flex-col gap-4 pt-4 border-t border-[var(--border-hairline)]">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="font-heading text-lg sm:text-xl font-bold text-[var(--text-primary)] tracking-tight">
-                  Nutritional Breakdown
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  From the product label, as listed by the brand. Always verify on the pack.
-                </p>
-              </div>
-
-              <NutritionToggle
-                mode={nutritionMode}
-                onChange={setNutritionMode}
-                servingSizeG={activeVariant?.serving_size_g}
-              />
-            </div>
-
-            <NutritionPanel variant={activeVariant} mode={nutritionMode} />
-          </div>
 
           {/* Label Red-Flag Breakdown Section */}
           <div className="flex flex-col gap-3.5 pt-4 border-t border-[var(--border-hairline)]">
@@ -545,6 +692,73 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Add-to-compare bar for every layout (phones, 2-column laptops, 3-column wide screens).
+          It is sticky (not fixed) as the last item of this page, so it stays at the bottom of the screen
+          while scrolling the product and stops above the footer instead of covering it.
+          MobileCompareBar hides itself on product pages so the two bars never overlap on phones. */}
+      <div className="sticky bottom-3 sm:bottom-4 z-40 rounded-2xl bg-[var(--glass-bg)] backdrop-blur-md border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] select-none">
+        <div className="px-3 sm:px-5 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-4">
+          <div className="max-sm:hidden flex flex-col min-w-0 flex-1">
+            <span className="text-[11px] uppercase tracking-wider font-semibold text-[var(--text-muted)] truncate">
+              {brand.name}
+            </span>
+            <span className="font-heading text-sm font-bold text-[var(--text-primary)] truncate">
+              {baseName}
+              {packInfo && (
+                <span className="font-sans font-medium text-[var(--text-secondary)]"> · {packInfo}</span>
+              )}
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-3 shrink-0 max-sm:mr-auto">
+            <span className="font-mono tabular-nums text-base sm:text-lg font-extrabold text-[var(--text-primary)] leading-tight">
+              {price != null ? `₹${price.toLocaleString("en-IN")}` : "—"}
+            </span>
+            {priceSummary.effectiveCostPerGram != null && (
+              <span className="font-mono tabular-nums text-[11px] sm:text-xs font-bold text-[var(--accent-primary)]">
+                {formatPricePerGram(priceSummary.effectiveCostPerGram)}
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCartClick}
+            aria-label={isAdded ? "Remove from compare cart" : "Add to compare cart"}
+            className={cn(
+              "shrink-0 inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-xl font-sans font-semibold text-sm cursor-pointer touch-manipulation transition-colors",
+              isAdded
+                ? "bg-[var(--accent-tint)] text-[var(--accent-primary)] border border-[var(--accent-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] hover:border-[var(--danger-border)]"
+                : "bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-on-primary)]"
+            )}
+          >
+            {isAdded ? (
+              <>
+                <span className="sm:hidden">✓ In Compare</span>
+                <span className="max-sm:hidden">✓ In Compare Cart</span>
+              </>
+            ) : (
+              <>
+                <span className="sm:hidden">+ Add to Compare</span>
+                <span className="max-sm:hidden">+ Add to Compare Cart</span>
+              </>
+            )}
+          </button>
+
+          {isAdded && (
+            <button
+              type="button"
+              onClick={openCart}
+              className="shrink-0 inline-flex items-center gap-1.5 h-11 px-3 sm:px-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer touch-manipulation transition-colors"
+            >
+              <span className="sm:hidden">Cart</span>
+              <span className="max-sm:hidden">Open Cart</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

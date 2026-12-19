@@ -271,23 +271,47 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-4 p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)] font-sans">
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
-        <div className="flex items-center gap-2.5">
-          <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
-            Purchase Channels
+    <section
+      aria-labelledby="store-prices-heading"
+      className="flex flex-col gap-4 p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)] ring-4 ring-[var(--accent-tint)] shadow-[var(--shadow-soft-lg)] font-sans"
+    >
+      {/* Highlighted header: this panel is the site's main feature, so it leads with a bold title */}
+      <div className="flex items-start justify-between gap-3 -mx-4 sm:-mx-5 -mt-4 sm:-mt-5 px-4 sm:px-5 pt-4 sm:pt-5 pb-3 rounded-t-[14px] bg-[var(--accent-tint)] border-b border-[var(--accent-border)]">
+        <div className="flex items-start gap-3 min-w-0">
+          <span
+            className="w-9 h-9 shrink-0 rounded-xl bg-[var(--accent-primary)] text-[var(--accent-on-primary)] flex items-center justify-center text-base shadow-[var(--shadow-soft-sm)]"
+            aria-hidden="true"
+          >
+            ⚡
           </span>
-          {isRefreshing && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-primary)]">
-              <span
-                className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] animate-pulse"
-                aria-hidden="true"
-              />
-              <span>Checking live prices…</span>
+          <div className="flex flex-col min-w-0">
+            <h2
+              id="store-prices-heading"
+              className="font-heading text-base sm:text-lg font-extrabold tracking-tight text-[var(--text-primary)] leading-tight"
+            >
+              Compare store prices
+            </h2>
+            <span className="text-xs text-[var(--text-secondary)] mt-0.5 truncate">
+              {variant?.variant_name ? (
+                <>
+                  Prices for <span className="font-semibold">{variant.variant_name}</span>
+                </>
+              ) : (
+                "Brand store, Amazon & quick-commerce apps"
+              )}
             </span>
-          )}
+            {isRefreshing && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-primary)] mt-1">
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] animate-pulse"
+                  aria-hidden="true"
+                />
+                <span>Checking live prices…</span>
+              </span>
+            )}
+          </div>
         </div>
-        <span className="text-xs text-[var(--text-muted)]">Opens store&apos;s site</span>
+        <span className="shrink-0 text-[11px] text-[var(--text-muted)] mt-1">Opens store&apos;s site</span>
       </div>
 
       <PincodeInput />
@@ -453,6 +477,6 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
         change, so check the store before buying. We may earn a commission on some links.{" "}
         {AMAZON_DISCLOSURE}
       </p>
-    </div>
+    </section>
   );
 };

@@ -13,6 +13,10 @@ import { PRIMARY_CATEGORY_TABS, SECONDARY_CATEGORIES } from "@/components/layout
 import { CATEGORIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
+// Shared by the real category tabs and the hidden measuring copy, so measured widths match.
+const TAB_CLASS =
+  "relative flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs lg:text-[13px] font-sans whitespace-nowrap cursor-pointer border-b-2 transition-colors";
+
 export const Navbar: React.FC = () => {
   const router = useRouter();
   const pathname = usePathname();
@@ -50,20 +54,24 @@ export const Navbar: React.FC = () => {
     }
   }, [pathname, isHome, activeCategory]);
 
-  // Mobile categories dropdown state
-  const [isMobileCategoriesOpen, setIsMobileCategoriesOpen] = useState(false);
-  const categoriesDropdownRef = useRef<HTMLDivElement>(null);
+  // Category tab strip ("priority+" navigation): Home, then as many primary category tabs as fit
+  // the current width, then a "More" menu holding the tabs that did not fit plus the secondary
+  // categories. Narrowing the window moves tabs into the menu one at a time; widening brings them back.
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  // null until measured in the browser. Until then CSS reproduces the old layout (all tabs from md up,
+  // Home + Categories below md), so the server-rendered page looks right before hydration.
+  const [visibleCount, setVisibleCount] = useState<number | null>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent | TouchEvent) => {
-      if (
-        categoriesDropdownRef.current &&
-        !categoriesDropdownRef.current.contains(e.target as Node)
-      ) {
-        setIsMobileCategoriesOpen(false);
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setIsMoreOpen(false);
       }
     };
-    if (isMobileCategoriesOpen) {
+    if (isMoreOpen) {
       document.addEventListener("mousedown", handleClickOutside);
       document.addEventListener("touchstart", handleClickOutside);
     }
@@ -71,42 +79,73 @@ export const Navbar: React.FC = () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
     };
-  }, [isMobileCategoriesOpen]);
+  }, [isMoreOpen]);
 
-  // Desktop More Categories dropdown state
-  const [isDesktopMoreOpen, setIsDesktopMoreOpen] = useState(false);
-  const desktopMoreRef = useRef<HTMLDivElement>(null);
+  const homeTab = PRIMARY_CATEGORY_TABS[0];
+  const categoryTabs = PRIMARY_CATEGORY_TABS.slice(1);
 
+  const currentCategorySlug = pathname.startsWith("/category/")
+    ? pathname.replace("/category/", "").split("/")[0]
+    : null;
+  const currentCategory = CATEGORIES.find((c) => c.slug === currentCategorySlug);
+
+  // Measure the hidden copy of the strip (Home, every category tab, the widest More label) and
+  // count how many category tabs fit next to Home and More. ResizeObserver fires once on observe
+  // and again on every width change; fonts.ready re-measures once web fonts have loaded.
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
-      if (
-        desktopMoreRef.current &&
-        !desktopMoreRef.current.contains(e.target as Node)
-      ) {
-        setIsDesktopMoreOpen(false);
+    const nav = navRef.current;
+    const measure = measureRef.current;
+    if (!nav || !measure) return;
+    const compute = () => {
+      const items = Array.from(measure.children) as HTMLElement[];
+      const homeEl = items.find((el) => el.dataset.measure === "home");
+      const moreEls = items.filter((el) => el.dataset.measure === "more");
+      const tabEls = items.filter((el) => el.dataset.measure === "tab");
+      if (!homeEl || moreEls.length === 0) return;
+      const gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
+      const available = nav.clientWidth;
+      const moreWidth = Math.max(...moreEls.map((el) => el.getBoundingClientRect().width));
+      let used = homeEl.getBoundingClientRect().width + gap + moreWidth;
+      let count = 0;
+      for (const el of tabEls) {
+        const width = el.getBoundingClientRect().width;
+        if (used + gap + width > available) break;
+        used += gap + width;
+        count += 1;
       }
+      setVisibleCount(count);
     };
-    if (isDesktopMoreOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("touchstart", handleClickOutside);
-    }
+    const observer = new ResizeObserver(compute);
+    observer.observe(nav);
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) compute();
+    });
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
+      cancelled = true;
+      observer.disconnect();
     };
-  }, [isDesktopMoreOpen]);
+  }, [currentCategorySlug]);
+
+  const visibleTabs = visibleCount === null ? categoryTabs : categoryTabs.slice(0, visibleCount);
+  const overflowTabs = visibleCount === null ? categoryTabs : categoryTabs.slice(visibleCount);
+  const menuCategories = [
+    ...overflowTabs.flatMap((tab) => CATEGORIES.filter((c) => c.slug === tab.id)),
+    ...SECONDARY_CATEGORIES,
+  ];
+  // The category shown on the More button when the current page's category lives in the menu
+  const activeMenuCategory =
+    visibleCount === null
+      ? SECONDARY_CATEGORIES.find((c) => c.slug === currentCategorySlug)
+      : menuCategories.find((c) => c.slug === currentCategorySlug);
+  const isCompact = visibleCount === 0; // only Home + Categories fit: both stretch to half width
 
   // Close menus on route change
   const [menusPathname, setMenusPathname] = useState(pathname);
   if (menusPathname !== pathname) {
     setMenusPathname(pathname);
-    setIsMobileCategoriesOpen(false);
-    setIsDesktopMoreOpen(false);
+    setIsMoreOpen(false);
   }
-
-  const currentCategorySlug = pathname.startsWith("/category/")
-    ? pathname.replace("/category/", "").split("/")[0]
-    : null;
 
   return (
     <header
@@ -170,20 +209,85 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Row 2: Docked Seamless Horizontal Category Tab Strip */}
+      {/* Row 2: one category tab strip for every width (tabs that don't fit go into the More menu) */}
       <div className="w-full border-t border-[var(--border-hairline)]/80 bg-[var(--bg-surface)]/75">
         <div className="container max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 relative z-20">
-          {/* Desktop Horizontal Tab Strip */}
-          <nav
-            aria-label="Product categories"
-            className="hidden md:flex items-center justify-center gap-1 lg:gap-2 -mb-px"
+          {/* Hidden copy used only to measure tab widths; same classes as the real tabs */}
+          <div
+            ref={measureRef}
+            aria-hidden="true"
+            className="absolute left-0 top-0 flex w-max invisible pointer-events-none"
           >
-            {PRIMARY_CATEGORY_TABS.map((tab) => {
-              const isTabActive =
-                tab.id === "all"
-                  ? pathname === "/" && activeCategory === "all"
-                  : currentCategorySlug === tab.id;
+            <span data-measure="home" className={TAB_CLASS}>
+              <span className="text-sm leading-none">{homeTab.icon}</span>
+              <span>{homeTab.name}</span>
+            </span>
+            {categoryTabs.map((tab) => (
+              <span key={tab.id} data-measure="tab" className={TAB_CLASS}>
+                <span className="text-sm leading-none">{tab.icon}</span>
+                <span>{tab.name}</span>
+              </span>
+            ))}
+            <span data-measure="more" className={TAB_CLASS}>
+              <span className="text-sm leading-none">✨</span>
+              <span>More Categories</span>
+              <span className="w-3.5 h-3.5" />
+            </span>
+            {currentCategory && (
+              <span data-measure="more" className={TAB_CLASS}>
+                <span className="text-sm leading-none">{currentCategory.icon}</span>
+                <span>{currentCategory.name}</span>
+                <span className="w-3.5 h-3.5" />
+              </span>
+            )}
+          </div>
 
+          <nav
+            ref={navRef}
+            aria-label="Product categories"
+            className={cn(
+              "flex items-center w-full gap-1 lg:gap-2 -mb-px",
+              isCompact ? "justify-between" : "justify-center"
+            )}
+          >
+            {/* Home */}
+            {(() => {
+              const isHomeActive = pathname === "/" && activeCategory === "all";
+              return (
+                <button
+                  ref={(el) => {
+                    tabRefs.current[homeTab.id] = el;
+                  }}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory("all");
+                    setIsMoreOpen(false);
+                    if (pathname !== "/") {
+                      router.push("/");
+                    } else {
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  }}
+                  className={cn(
+                    TAB_CLASS,
+                    (isCompact || visibleCount === null) && "max-md:flex-1",
+                    isCompact && "flex-1",
+                    isHomeActive
+                      ? "border-[var(--accent-primary)] text-[var(--accent-primary)] font-semibold"
+                      : "border-transparent text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                  )}
+                >
+                  <span className="text-sm leading-none" aria-hidden="true">
+                    {homeTab.icon}
+                  </span>
+                  <span>{homeTab.name}</span>
+                </button>
+              );
+            })()}
+
+            {/* Category tabs that fit */}
+            {visibleTabs.map((tab) => {
+              const isTabActive = currentCategorySlug === tab.id;
               return (
                 <button
                   key={tab.id}
@@ -191,20 +295,11 @@ export const Navbar: React.FC = () => {
                     tabRefs.current[tab.id] = el;
                   }}
                   type="button"
-                  onClick={() => {
-                    if (tab.id === "all") {
-                      setActiveCategory("all");
-                      if (pathname !== "/") {
-                        router.push("/");
-                      } else {
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }
-                    } else {
-                      router.push(`/category/${tab.id}`);
-                    }
-                  }}
+                  onClick={() => router.push(`/category/${tab.id}`)}
                   className={cn(
-                    "relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs lg:text-[13px] font-sans whitespace-nowrap cursor-pointer border-b-2 transition-colors",
+                    TAB_CLASS,
+                    // Before measuring, match the old layout: category tabs only from md up
+                    visibleCount === null && "max-md:hidden",
                     isTabActive
                       ? "border-[var(--accent-primary)] text-[var(--accent-primary)] font-semibold"
                       : "border-transparent text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
@@ -218,243 +313,127 @@ export const Navbar: React.FC = () => {
               );
             })}
 
-            {/* Desktop More Categories Dropdown */}
-            {(() => {
-              const activeSecondaryCat = SECONDARY_CATEGORIES.find(
-                (c) => c.slug === currentCategorySlug
-              );
-              const isSecondaryActive = Boolean(activeSecondaryCat);
-
-              return (
-                <div className="relative shrink-0" ref={desktopMoreRef}>
-                  <button
-                    type="button"
-                    onClick={() => setIsDesktopMoreOpen((prev) => !prev)}
-                    aria-expanded={isDesktopMoreOpen}
-                    aria-label="Toggle more categories"
-                    className={cn(
-                      "relative flex items-center gap-1.5 px-3.5 py-2.5 text-xs lg:text-[13px] font-sans whitespace-nowrap cursor-pointer border-b-2 transition-colors",
-                      isSecondaryActive || isDesktopMoreOpen
-                        ? "border-[var(--accent-primary)] text-[var(--accent-primary)] font-semibold"
-                        : "border-transparent text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-                    )}
-                  >
-                    <span className="text-sm leading-none" aria-hidden="true">
-                      {activeSecondaryCat ? activeSecondaryCat.icon : "✨"}
-                    </span>
-                    <span>
-                      {activeSecondaryCat ? activeSecondaryCat.name : "More Categories"}
-                    </span>
-                    <svg
-                      className={cn(
-                        "w-3.5 h-3.5 transition-transform duration-200 shrink-0",
-                        isDesktopMoreOpen && "rotate-180"
-                      )}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
-
-                  {isDesktopMoreOpen && (
-                    <div className="absolute top-full right-0 mt-1.5 w-[320px] p-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] z-50 flex flex-col gap-0.5">
-                      <div className="px-3 py-2 border-b border-[var(--border-hairline)] flex items-center justify-between">
-                        <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                          More Categories
-                        </span>
-                        <span className="text-[11px] font-mono font-semibold text-[var(--accent-primary)]">
-                          {SECONDARY_CATEGORIES.length}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-col gap-0.5 pt-1">
-                        {SECONDARY_CATEGORIES.map((cat) => {
-                          const isCatActive = currentCategorySlug === cat.slug;
-                          return (
-                            <button
-                              key={cat.slug}
-                              type="button"
-                              onClick={() => {
-                                setIsDesktopMoreOpen(false);
-                                router.push(`/category/${cat.slug}`);
-                              }}
-                              className={cn(
-                                "flex items-center justify-between p-2.5 rounded-xl text-left transition-colors text-sm font-sans cursor-pointer",
-                                isCatActive
-                                  ? "bg-[var(--accent-tint)] text-[var(--accent-primary)] font-semibold"
-                                  : "text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]"
-                              )}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="text-lg shrink-0" aria-hidden="true">
-                                  {cat.icon}
-                                </span>
-                                <div className="truncate">
-                                  <div className="font-semibold tracking-tight truncate text-xs sm:text-sm">
-                                    {cat.name}
-                                  </div>
-                                  <div className="text-[11px] text-[var(--text-muted)] truncate">
-                                    {cat.description}
-                                  </div>
-                                </div>
-                              </div>
-                              {isCatActive && (
-                                <span className="text-[var(--accent-primary)] text-xs font-bold pl-2">
-                                  ✓
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-          </nav>
-
-          {/* Mobile Docked Tab Bar */}
-          {(() => {
-            const isHomeActive = pathname === "/" && activeCategory === "all";
-            const isCategoryActive = currentCategorySlug !== null;
-            const activeCatObj = CATEGORIES.find((c) => c.slug === currentCategorySlug);
-
-            return (
-              <div className="flex md:hidden items-center justify-between gap-1 w-full relative -mb-px">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveCategory("all");
-                    setIsMobileCategoriesOpen(false);
-                    if (pathname !== "/") {
-                      router.push("/");
-                    } else {
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }
-                  }}
+            {/* More / Categories menu */}
+            <div
+              className={cn(
+                "relative shrink-0",
+                (isCompact || visibleCount === null) && "max-md:flex-1",
+                isCompact && "flex-1"
+              )}
+              ref={moreRef}
+            >
+              <button
+                type="button"
+                onClick={() => setIsMoreOpen((prev) => !prev)}
+                aria-expanded={isMoreOpen}
+                aria-label="Toggle more categories"
+                className={cn(
+                  TAB_CLASS,
+                  "w-full",
+                  activeMenuCategory || isMoreOpen
+                    ? "border-[var(--accent-primary)] text-[var(--accent-primary)] font-semibold"
+                    : "border-transparent text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                )}
+              >
+                <span className="text-sm leading-none" aria-hidden="true">
+                  {activeMenuCategory ? activeMenuCategory.icon : isCompact ? "🏷️" : "✨"}
+                </span>
+                {activeMenuCategory ? (
+                  <span className="truncate">{activeMenuCategory.name}</span>
+                ) : visibleCount === null ? (
+                  <>
+                    <span className="md:hidden">Categories</span>
+                    <span className="max-md:hidden">More Categories</span>
+                  </>
+                ) : (
+                  <span>{isCompact ? "Categories" : "More Categories"}</span>
+                )}
+                <svg
                   className={cn(
-                    "flex-1 flex items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-sans whitespace-nowrap cursor-pointer border-b-2 transition-colors",
-                    isHomeActive
-                      ? "border-[var(--accent-primary)] text-[var(--accent-primary)] font-semibold"
-                      : "border-transparent text-[var(--text-secondary)] font-medium"
+                    "w-3.5 h-3.5 transition-transform duration-200 shrink-0",
+                    isMoreOpen && "rotate-180"
                   )}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  <span className="text-sm" aria-hidden="true">
-                    🏠
-                  </span>
-                  <span>Home</span>
-                </button>
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
 
-                <div className="flex-1 relative" ref={categoriesDropdownRef}>
-                  <button
-                    type="button"
-                    onClick={() => setIsMobileCategoriesOpen((prev) => !prev)}
-                    aria-expanded={isMobileCategoriesOpen}
-                    aria-label="Toggle categories menu"
-                    className={cn(
-                      "w-full flex items-center justify-center gap-1 px-2 py-2.5 text-xs font-sans whitespace-nowrap cursor-pointer border-b-2 transition-colors",
-                      isCategoryActive || isMobileCategoriesOpen
-                        ? "border-[var(--accent-primary)] text-[var(--accent-primary)] font-semibold"
-                        : "border-transparent text-[var(--text-secondary)] font-medium"
-                    )}
-                  >
-                    <span className="text-sm" aria-hidden="true">
-                      {activeCatObj?.icon || "🏷️"}
+              {isMoreOpen && (
+                <div className="absolute top-full right-0 mt-1.5 w-[320px] max-w-[calc(100vw-24px)] max-h-[75vh] overflow-y-auto p-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] z-50 flex flex-col gap-0.5">
+                  <div className="px-3 py-2 border-b border-[var(--border-hairline)] flex items-center justify-between">
+                    <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      {isCompact ? "Categories" : "More Categories"}
                     </span>
-                    <span className="truncate">{activeCatObj?.name || "Categories"}</span>
-                    <svg
-                      className={cn(
-                        "w-3 h-3 transition-transform duration-200 shrink-0",
-                        isMobileCategoriesOpen && "rotate-180"
-                      )}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
+                    <span className="text-[11px] font-mono font-semibold text-[var(--accent-primary)]">
+                      {menuCategories.length}
+                    </span>
+                  </div>
 
-                  {isMobileCategoriesOpen && (
-                    <div className="absolute top-full right-0 w-[280px] max-w-[calc(100vw-24px)] mt-1.5 p-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] z-50 flex flex-col gap-0.5 max-h-[75vh] overflow-y-auto">
-                      <div className="px-3 py-1.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
-                        <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                          Categories
-                        </span>
-                        <span className="text-[11px] font-mono font-semibold text-[var(--accent-primary)]">
-                          {CATEGORIES.length}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-col gap-0.5 pt-1">
-                        {CATEGORIES.map((cat) => {
-                          const isCatActive = currentCategorySlug === cat.slug;
-                          return (
-                            <button
-                              key={cat.slug}
-                              type="button"
-                              onClick={() => {
-                                setIsMobileCategoriesOpen(false);
-                                router.push(`/category/${cat.slug}`);
-                              }}
-                              className={cn(
-                                "flex items-center justify-between p-2.5 rounded-xl text-left transition-colors text-xs font-sans cursor-pointer",
-                                isCatActive
-                                  ? "bg-[var(--accent-tint)] text-[var(--accent-primary)] font-semibold"
-                                  : "text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]"
-                              )}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="text-base shrink-0" aria-hidden="true">
-                                  {cat.icon}
-                                </span>
-                                <div className="flex flex-col min-w-0">
-                                  <span className="font-semibold leading-tight truncate">
-                                    {cat.name}
-                                  </span>
-                                  <span className="text-[10px] text-[var(--text-muted)] line-clamp-1 leading-tight mt-0.5">
-                                    {cat.description}
-                                  </span>
-                                </div>
+                  <div className="flex flex-col gap-0.5 pt-1">
+                    {menuCategories.map((cat) => {
+                      const isCatActive = currentCategorySlug === cat.slug;
+                      return (
+                        <button
+                          key={cat.slug}
+                          type="button"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            router.push(`/category/${cat.slug}`);
+                          }}
+                          className={cn(
+                            "flex items-center justify-between p-2.5 rounded-xl text-left transition-colors text-sm font-sans cursor-pointer",
+                            isCatActive
+                              ? "bg-[var(--accent-tint)] text-[var(--accent-primary)] font-semibold"
+                              : "text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]"
+                          )}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="text-lg shrink-0" aria-hidden="true">
+                              {cat.icon}
+                            </span>
+                            <div className="truncate">
+                              <div className="font-semibold tracking-tight truncate text-xs sm:text-sm">
+                                {cat.name}
                               </div>
-                              <span className="text-xs ml-2 shrink-0 text-[var(--text-muted)]">
-                                →
-                              </span>
-                            </button>
-                          );
-                        })}
-
-                        <div className="pt-1 mt-1 border-t border-[var(--border-hairline)]">
-                          <Link
-                            href="/explore"
-                            onClick={() => setIsMobileCategoriesOpen(false)}
-                            className="flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-surface-subtle)] transition-colors"
-                          >
-                            <div className="flex items-center gap-2">
-                              <span aria-hidden="true">⚡</span>
-                              <span>Explore All Products</span>
+                              <div className="text-[11px] text-[var(--text-muted)] truncate">
+                                {cat.description}
+                              </div>
                             </div>
-                            <span>→</span>
-                          </Link>
+                          </div>
+                          {isCatActive && (
+                            <span className="text-[var(--accent-primary)] text-xs font-bold pl-2">
+                              ✓
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+
+                    <div className="pt-1 mt-1 border-t border-[var(--border-hairline)]">
+                      <Link
+                        href="/explore"
+                        onClick={() => setIsMoreOpen(false)}
+                        className="flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-surface-subtle)] transition-colors"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span aria-hidden="true">⚡</span>
+                          <span>Explore All Products</span>
                         </div>
-                      </div>
+                        <span>→</span>
+                      </Link>
                     </div>
-                  )}
+                  </div>
                 </div>
-              </div>
-            );
-          })()}
+              )}
+            </div>
+          </nav>
         </div>
       </div>
     </header>
