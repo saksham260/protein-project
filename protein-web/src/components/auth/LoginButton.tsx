@@ -65,7 +65,7 @@ export const LoginButton: React.FC<LoginButtonProps> = ({
         aria-expanded={user ? menuOpen : undefined}
         disabled={!isReady}
         className={cn(
-          "group relative flex items-center justify-center gap-1 md:gap-1.5 h-8 md:h-9 rounded-lg md:rounded-xl text-[11px] md:text-sm font-sans font-semibold tracking-tight whitespace-nowrap cursor-pointer shrink-0 border select-none touch-manipulation transition-[width,padding,background-color,border-color,color] duration-300 ease-out after:content-[''] after:absolute after:-inset-0.5 md:after:hidden",
+          "group relative flex items-center justify-center gap-1 md:gap-1.5 h-8 md:h-9 rounded-lg md:rounded-xl text-[11px] md:text-sm font-sans font-semibold tracking-tight whitespace-nowrap cursor-pointer shrink-0 border select-none touch-manipulation transition-[width,padding,background-color,border-color,color] duration-300 ease-out after:content-[''] after:absolute after:-inset-1 md:after:hidden",
           hideTextOnMobile
             ? "w-8 px-0 md:w-auto md:px-3.5"
             : "px-1.5 max-[355px]:w-8 max-[355px]:px-0 md:w-auto md:px-3.5",

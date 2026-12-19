@@ -119,7 +119,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   );
 
   return (
-    <article className="group flex flex-col h-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 sm:p-3.5 shadow-[var(--shadow-soft-sm)] transition-all duration-200 md:hover:-translate-y-0.5 md:hover:border-[var(--border-strong)] md:hover:shadow-[var(--shadow-soft-lg)] select-none">
+    <article className="group flex flex-col h-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5 sm:p-3.5 shadow-[var(--shadow-soft-sm)] transition-all duration-200 md:hover:-translate-y-0.5 md:hover:border-[var(--border-strong)] md:hover:shadow-[var(--shadow-soft-lg)] select-none">
       {/* Studio Image Frame — Neutral padded backdrop keeps packaging 100% unobstructed */}
       <Link
         href={productHref}
@@ -147,12 +147,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {showTopBadges && (
           <div className="absolute left-2 top-2 z-10 flex items-center gap-1 flex-wrap max-w-[62%] pointer-events-none">
             {category && (
-              <span className="rounded-md bg-[var(--bg-surface)]/92 px-2 py-0.5 text-[10px] sm:text-[11px] font-sans font-medium text-[var(--text-secondary)] border border-[var(--border-hairline)] backdrop-blur-sm truncate max-w-[115px] sm:max-w-[140px]">
+              <span className="max-sm:hidden rounded-md bg-[var(--bg-surface)]/92 px-2 py-0.5 text-[10px] sm:text-[11px] font-sans font-medium text-[var(--text-secondary)] border border-[var(--border-hairline)] backdrop-blur-sm truncate max-w-[115px] sm:max-w-[140px]">
                 {category.name}
               </span>
             )}
             {isVegan && (
-              <span className="rounded-md bg-[var(--accent-tint)] px-1.5 py-0.5 text-[10px] font-sans font-semibold text-[var(--accent-primary)] border border-[var(--accent-border)] backdrop-blur-sm">
+              <span className="rounded-md bg-[var(--bg-surface)] bg-[image:linear-gradient(var(--accent-tint),var(--accent-tint))] px-1.5 py-0.5 text-[10px] font-sans font-semibold text-[var(--accent-primary)] border border-[var(--accent-border)] backdrop-blur-sm">
                 Vegan
               </span>
             )}
@@ -226,7 +226,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 title={option.variant.variant_name}
                 onClick={() => setPickedVariantId(option.variant.id)}
                 className={cn(
-                  "rounded-md border px-1.5 py-1 text-[10px] font-sans font-semibold leading-none transition-colors cursor-pointer touch-manipulation",
+                  "relative rounded-md border px-2 py-1.5 text-[10px] font-sans font-semibold leading-none transition-colors cursor-pointer touch-manipulation after:content-[''] after:absolute after:-inset-y-1 after:inset-x-0",
                   isSelected
                     ? "border-[var(--accent-primary)] bg-[var(--accent-tint)] text-[var(--accent-primary)]"
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
@@ -241,11 +241,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
       {/* Clean 3-Column Stat Strip */}
       <div className="mt-3 grid grid-cols-3 divide-x divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)]/65 py-2 text-center">
-        <div className="px-1 min-w-0">
+        <div className="px-0.5 sm:px-1 min-w-0">
           <span className="block text-[9px] sm:text-[10px] font-sans font-medium uppercase tracking-wide text-[var(--text-muted)] truncate">
             {priceHeaderLabel}
           </span>
-          <span className="block font-mono tabular-nums text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate">
+          <span className="block font-mono tabular-nums text-xs sm:text-sm max-sm:tracking-tighter font-bold text-[var(--text-primary)] truncate">
             ₹{priceDisplay}
           </span>
           {hasDiscount && variant && (
@@ -255,11 +255,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        <div className="px-1 min-w-0">
+        <div className="px-0.5 sm:px-1 min-w-0">
+          {/* Phones: "Protein" (the "per 32g" line below gives the basis); wider screens keep "Per Serving" etc. */}
           <span className="block text-[9px] sm:text-[10px] font-sans font-medium uppercase tracking-wide text-[var(--text-muted)] truncate">
-            {headline.unitLabel}
+            <span className="sm:hidden">Protein</span>
+            <span className="max-sm:hidden">{headline.unitLabel}</span>
           </span>
-          <span className="block font-mono tabular-nums text-xs sm:text-sm font-bold text-[var(--accent-primary)] truncate">
+          <span className="block font-mono tabular-nums text-xs sm:text-sm max-sm:tracking-tighter font-bold text-[var(--accent-primary)] truncate">
             {headline.proteinText}
           </span>
           {servingDisplay && (
@@ -269,11 +271,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        <div className="px-1 min-w-0">
+        <div className="px-0.5 sm:px-1 min-w-0">
           <span className="block text-[9px] sm:text-[10px] font-sans font-medium uppercase tracking-wide text-[var(--text-muted)] truncate">
             Pack
           </span>
-          <span className="block font-mono tabular-nums text-xs sm:text-sm font-semibold text-[var(--text-secondary)] truncate">
+          <span className="block font-mono tabular-nums text-xs sm:text-sm max-sm:tracking-tighter font-semibold text-[var(--text-secondary)] truncate">
             {netWeightDisplay}
           </span>
         </div>
@@ -295,7 +297,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             : "border border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-on-primary)]"
         )}
       >
-        {isAdded ? "✓ In Compare Cart" : "+ Add to Compare Cart"}
+        {isAdded ? (
+          <>
+            <span className="sm:hidden">✓ In Compare</span>
+            <span className="max-sm:hidden">✓ In Compare Cart</span>
+          </>
+        ) : (
+          <>
+            <span className="sm:hidden">+ Compare</span>
+            <span className="max-sm:hidden">+ Add to Compare Cart</span>
+          </>
+        )}
       </button>
     </article>
   );

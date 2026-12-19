@@ -25,7 +25,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
       }
       title={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
       className={cn(
-        "relative inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] hover:border-[var(--border-strong)] transition-colors cursor-pointer shrink-0 touch-manipulation after:content-[''] after:absolute after:-inset-0.5 md:after:hidden",
+        "relative inline-flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] hover:border-[var(--border-strong)] transition-colors cursor-pointer shrink-0 touch-manipulation after:content-[''] after:absolute after:-inset-1 md:after:hidden",
         className
       )}
     >

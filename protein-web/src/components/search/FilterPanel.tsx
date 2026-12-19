@@ -83,6 +83,8 @@ export interface FilterPanelProps {
   onSetMetricRange: (key: MetricKey, value: number | undefined) => void;
   onSetNearMe: (val: boolean) => void;
   onClearFilters: () => void;
+  /** Inside the phone filter sheet: no card styling and no "Filters" label (the sheet has its own title). */
+  inSheet?: boolean;
   hideCategoryFilter?: boolean;
   className?: string;
 }
@@ -97,6 +99,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   onSetMetricRange,
   onSetNearMe,
   onClearFilters,
+  inSheet = false,
   hideCategoryFilter = false,
   className,
 }) => {
@@ -127,16 +130,26 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   return (
     <div
       className={cn(
-        "flex flex-col gap-5 p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)] select-none font-sans",
+        "flex flex-col gap-5 select-none font-sans",
+        !inSheet &&
+          "p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)]",
         className
       )}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3.5 border-b border-[var(--border-hairline)]">
+      {/* Header (in the sheet only shown when there is something to reset) */}
+      <div
+        className={
+          inSheet && !hasActiveFilters
+            ? "hidden"
+            : "flex items-center justify-between pb-3.5 border-b border-[var(--border-hairline)]"
+        }
+      >
         <div className="flex items-center gap-2">
-          <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
-            Filters
-          </span>
+          {!inSheet && (
+            <span className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+              Filters
+            </span>
+          )}
           {hasActiveFilters && (
             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-primary)]">
               Active

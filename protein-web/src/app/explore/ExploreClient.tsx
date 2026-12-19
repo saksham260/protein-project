@@ -90,15 +90,12 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <div className="hidden sm:block">
-              <SortDropdown currentSort={filters.sortBy} onSortChange={setSortBy} />
-            </div>
-
+          {/* Filters (below lg) and Sort share one row on every screen size */}
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-primary)] select-none shadow-[var(--shadow-soft-sm)] cursor-pointer"
+              className="lg:hidden shrink-0 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-semibold text-[var(--text-primary)] select-none shadow-[var(--shadow-soft-sm)] cursor-pointer"
             >
               <span>⚙️ Filters</span>
               {activeFiltersCount > 0 && (
@@ -107,11 +104,9 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
                 </span>
               )}
             </button>
-          </div>
-        </div>
 
-        <div className="sm:hidden pt-1">
-          <SortDropdown currentSort={filters.sortBy} onSortChange={setSortBy} />
+            <SortDropdown currentSort={filters.sortBy} onSortChange={setSortBy} />
+          </div>
         </div>
       </div>
 
@@ -335,10 +330,11 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
               onSetMetricRange={setMetricRange}
               onSetNearMe={setNearMe}
               onClearFilters={clearFilters}
-              className="border-0 p-0 bg-transparent shadow-none"
+              inSheet
             />
 
-            <div className="sticky bottom-0 pt-3 bg-[var(--bg-surface)] border-t border-[var(--border-hairline)]">
+            {/* -bottom-5/-mx-5/-mb-5 cancel the sheet's p-5 so nothing scrolls visibly underneath the button */}
+            <div className="sticky -bottom-5 -mx-5 -mb-5 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] bg-[var(--bg-surface)] border-t border-[var(--border-hairline)]">
               <button
                 type="button"
                 className="w-full py-3 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-on-primary)] font-semibold text-sm transition-colors cursor-pointer"

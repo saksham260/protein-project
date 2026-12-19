@@ -110,11 +110,9 @@ function renderAvailabilityStatus(
 
     let statusNode: React.ReactNode;
     if (!pincode) {
-      statusNode = fallbackNode ? (
-        <span>Enter pincode above for your local price</span>
-      ) : (
-        <span>Enter pincode above for local dark-store price</span>
-      );
+      // The pincode box right above the list already says local prices need a pincode,
+      // so rows no longer repeat it (it used to show on every quick-commerce row).
+      statusNode = null;
     } else if (!summary && fallbackNode) {
       statusNode = null;
     } else if (!summary) {
@@ -150,6 +148,8 @@ function renderAvailabilityStatus(
         );
       }
     }
+
+    if (!offer.deliveryEta && !fallbackNode && !statusNode) return null;
 
     return (
       <span className="inline-flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">

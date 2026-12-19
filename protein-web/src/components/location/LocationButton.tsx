@@ -68,7 +68,7 @@ export const LocationButton: React.FC<LocationButtonProps> = ({
         aria-controls={panelId}
         aria-label={pincode ? `Delivery pincode ${pincode}. Click to view or change` : "Set delivery pincode"}
         className={cn(
-          "group relative flex items-center justify-center md:gap-1.5 w-8 h-8 md:w-auto md:h-9 px-0 md:px-3 rounded-lg md:rounded-xl text-xs md:text-sm font-sans font-semibold tracking-tight whitespace-nowrap cursor-pointer shrink-0 border select-none touch-manipulation transition-colors after:content-[''] after:absolute after:-inset-0.5 md:after:hidden",
+          "group relative flex items-center justify-center md:gap-1.5 w-8 h-8 md:w-auto md:h-9 px-0 md:px-3 rounded-lg md:rounded-xl text-xs md:text-sm font-sans font-semibold tracking-tight whitespace-nowrap cursor-pointer shrink-0 border select-none touch-manipulation transition-colors after:content-[''] after:absolute after:-inset-1 md:after:hidden",
           pincode
             ? "bg-[var(--accent-tint)] text-[var(--text-primary)] border-[var(--accent-border)] hover:border-[var(--accent-primary)]"
             : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)] hover:border-[var(--border-strong)]",

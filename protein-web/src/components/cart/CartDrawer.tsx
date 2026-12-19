@@ -226,10 +226,11 @@ export const CartDrawer: React.FC = () => {
                               onClick={closeCart}
                               className="block font-heading font-bold text-[var(--text-primary)] text-sm hover:text-[var(--accent-primary)] transition-colors leading-snug"
                             >
-                              <span className="line-clamp-1">{baseName}</span>
-                              {packInfo && (
-                                <span className="block text-xs font-sans font-medium text-[var(--text-secondary)] mt-0.5">
-                                  {packInfo}
+                              <span className="line-clamp-2">{baseName}</span>
+                              {/* Flavour + size (e.g. "Chocolate 1kg Jar") so similar items in the cart can be told apart */}
+                              {(variant?.variant_name || packInfo) && (
+                                <span className="block text-xs font-sans font-medium text-[var(--text-secondary)] mt-0.5 line-clamp-1">
+                                  {variant?.variant_name || packInfo}
                                 </span>
                               )}
                             </Link>

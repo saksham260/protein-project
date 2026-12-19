@@ -109,12 +109,39 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
 
   const compareLink = compareHref([compareKey(product, activeVariant)]);
 
+  // Brand, name and pack line. Below lg (single-column layout) it renders above the image so the
+  // name and price are on the first screen; on desktop it renders at the top of the right column.
+  const titleBlock = (
+    <>
+      <span className="text-xs sm:text-sm font-sans uppercase tracking-wider text-[var(--accent-primary)] font-semibold">
+        {brand.name}
+      </span>
+
+      <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-[var(--text-primary)] tracking-tight leading-tight">
+        {baseName}
+      </h1>
+
+      {packInfo && (
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] text-xs sm:text-sm font-sans font-semibold text-[var(--text-secondary)] w-fit mt-0.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0" />
+          <span>{packInfo}</span>
+        </div>
+      )}
+    </>
+  );
+
+  const redFlagBanner = (
+    <RedFlagWarning flags={redFlags} mode="banner" hasIngredientData={hasIngredientData} />
+  );
+
   return (
     <div className="container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-8 font-sans">
       {/* Split-Screen Studio Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Left Side: Studio Framed Product Image */}
         <div className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-4">
+          <div className="lg:hidden flex flex-col gap-1.5">{titleBlock}</div>
+
           <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-4 sm:p-5 shadow-[var(--shadow-soft-sm)] flex flex-col gap-3">
             {/* Top Badges Row (Classification pill omitted automatically if Unknown) */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -135,7 +162,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             </div>
 
             {/* Neutral Studio Image Frame */}
-            <div className="relative w-full aspect-square max-h-[380px] rounded-xl bg-[var(--bg-surface-subtle)] p-6 sm:p-8 flex items-center justify-center overflow-hidden">
+            <div className="relative w-full aspect-[4/3] max-h-[260px] sm:aspect-square sm:max-h-[380px] rounded-xl bg-[var(--bg-surface-subtle)] p-4 sm:p-8 flex items-center justify-center overflow-hidden">
               {imageUrl ? (
                 <div className="relative w-full h-full">
                   <ImageWithFallback
@@ -170,27 +197,18 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             </div>
           </div>
 
-          <RedFlagWarning flags={redFlags} mode="banner" hasIngredientData={hasIngredientData} />
+          <div className="hidden lg:block">{redFlagBanner}</div>
         </div>
 
         {/* Right Side: Data, Metrics, Actions */}
         <div className="lg:col-span-7 flex flex-col gap-6">
-          {/* Brand & Title Header */}
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs sm:text-sm font-sans uppercase tracking-wider text-[var(--accent-primary)] font-semibold">
-              {brand.name}
-            </span>
-
-            <h1 className="font-heading text-2xl sm:text-3xl md:text-4xl font-extrabold text-[var(--text-primary)] tracking-tight leading-tight">
-              {baseName}
-            </h1>
-
-            {packInfo && (
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] text-xs sm:text-sm font-sans font-semibold text-[var(--text-secondary)] w-fit mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0" />
-                <span>{packInfo}</span>
-              </div>
-            )}
+          {/* Brand & Title Header (desktop; phones and tablets show titleBlock above the image) */}
+          <div
+            className={
+              product.description ? "flex flex-col gap-1.5" : "hidden lg:flex flex-col gap-1.5"
+            }
+          >
+            <div className="hidden lg:flex flex-col gap-1.5">{titleBlock}</div>
 
             {product.description && (
               <p className="text-sm text-[var(--text-secondary)] leading-relaxed mt-1.5">
@@ -238,7 +256,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             />
 
             <OversizedMetric
-              label={`Protein (${headline.unitLabel})`}
+              label={
+                <>
+                  Protein
+                  <span className="hidden sm:inline"> ({headline.unitLabel})</span>
+                </>
+              }
               value={headline.proteinG || "—"}
               unit={headline.proteinG ? "g" : undefined}
               size="lg"
@@ -247,6 +270,9 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
               align="center"
             />
           </div>
+
+          {/* Below lg the red-flag banner follows the price strip instead of the image */}
+          <div className="lg:hidden">{redFlagBanner}</div>
 
           {/* Efficiency & Protein Density */}
           <EfficiencyMeter
@@ -262,13 +288,14 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
           />
 
           {/* Constrained Inline Primary CTA + Companion Compare Control */}
-          <div className="flex flex-wrap items-center gap-3">
+          {/* Phones: full-width add button, then Compare + Open Cart sharing one row. sm+ keeps the inline row. */}
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             <button
               type="button"
               onClick={handleCartClick}
               aria-label={isAdded ? "Remove from compare cart" : "Add to compare cart"}
               className={cn(
-                "inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-sans font-semibold text-sm cursor-pointer select-none transition-colors shadow-[var(--shadow-soft-sm)]",
+                "col-span-2 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-sans font-semibold text-sm cursor-pointer select-none transition-colors shadow-[var(--shadow-soft-sm)]",
                 isAdded
                   ? "bg-[var(--accent-tint)] text-[var(--accent-primary)] border border-[var(--accent-border)] hover:bg-[var(--danger-bg)] hover:text-[var(--danger-text)] hover:border-[var(--danger-border)]"
                   : "bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-on-primary)]"
@@ -301,10 +328,15 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
 
             <Link
               href={compareLink}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] font-sans text-sm font-semibold transition-colors shadow-[var(--shadow-soft-sm)]"
+              className={cn(
+                "inline-flex items-center justify-center gap-2 px-3 sm:px-5 py-3 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] font-sans text-sm font-semibold transition-colors shadow-[var(--shadow-soft-sm)]",
+                !isAdded && "col-span-2"
+              )}
             >
               <span aria-hidden="true">⚖️</span>
-              <span>Compare Side-by-Side</span>
+              <span>
+                Compare<span className="max-sm:hidden"> Side-by-Side</span>
+              </span>
             </Link>
 
             {isAdded && (

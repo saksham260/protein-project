@@ -7,6 +7,7 @@ import { CartProvider } from "@/context/CartContext";
 import { CategoryProvider } from "@/context/CategoryContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { MobileCompareBar } from "@/components/cart/MobileCompareBar";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -84,6 +85,7 @@ export default function RootLayout({
                   <Navbar />
                   <main className="flex-1 w-full">{children}</main>
                   <Footer />
+                  <MobileCompareBar />
                 </div>
                 <CartDrawer />
               </CategoryProvider>
