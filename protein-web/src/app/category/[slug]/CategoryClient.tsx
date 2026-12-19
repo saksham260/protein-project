@@ -199,10 +199,11 @@ export function CategoryClient({ category, initialProducts }: CategoryClientProp
               onSetMetricRange={setMetricRange}
               onSetNearMe={setNearMe}
               onClearFilters={clearFilters}
-              className="border-0 p-0 bg-transparent shadow-none"
+              inSheet
             />
 
-            <div className="sticky bottom-0 pt-3 bg-[var(--bg-surface)] border-t border-[var(--border-hairline)]">
+            {/* -bottom-5/-mx-5/-mb-5 cancel the sheet's p-5 so nothing scrolls visibly underneath the button */}
+            <div className="sticky -bottom-5 -mx-5 -mb-5 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] bg-[var(--bg-surface)] border-t border-[var(--border-hairline)]">
               <button
                 type="button"
                 className="w-full py-3 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-on-primary)] font-semibold text-sm transition-colors cursor-pointer"

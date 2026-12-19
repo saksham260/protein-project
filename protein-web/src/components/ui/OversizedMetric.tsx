@@ -2,7 +2,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 export interface OversizedMetricProps {
-  label: string;
+  label: React.ReactNode;
   value: string | number;
   unit?: string;
   prefix?: string;
@@ -77,7 +77,7 @@ export const OversizedMetric: React.FC<OversizedMetricProps> = ({
     >
       <span
         className={cn(
-          "uppercase font-sans tracking-wider font-semibold mb-1 truncate",
+          "uppercase font-sans tracking-wider font-semibold mb-1 truncate max-w-full",
           labelClassName || "text-[var(--text-muted)]",
           conf.label
         )}

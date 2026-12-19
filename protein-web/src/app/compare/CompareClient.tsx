@@ -156,6 +156,12 @@ export function CompareClient() {
         </div>
       )}
 
+      {items.length > 2 && (
+        <p className="md:hidden -mb-3 text-[11px] font-medium text-[var(--text-muted)]">
+          Swipe the table sideways to see all {items.length} products →
+        </p>
+      )}
+
       {items.length > 0 && (
         <div
           tabIndex={0}
@@ -163,12 +169,12 @@ export function CompareClient() {
           aria-label="Product comparison table"
           className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--shadow-soft-sm)]"
         >
-          <table className="w-full min-w-[640px] border-collapse text-xs">
+          <table className="w-full md:min-w-[640px] border-collapse text-xs">
             <thead>
               <tr className="border-b border-[var(--border-hairline)] align-top bg-[var(--bg-surface-subtle)]/50">
                 <th
                   scope="col"
-                  className="sticky left-0 z-10 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] p-3.5 text-left text-[var(--text-muted)] font-semibold w-40"
+                  className="hidden md:table-cell sticky left-0 z-10 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] p-3.5 text-left text-[var(--text-muted)] font-semibold w-40"
                 >
                   <span className="sr-only">Detail</span>
                 </th>
@@ -179,7 +185,7 @@ export function CompareClient() {
                   );
                   const image = variant.image_url || product.image_url;
                   return (
-                    <th key={key} scope="col" className="p-3.5 text-left font-normal min-w-[190px]">
+                    <th key={key} scope="col" className="p-2.5 md:p-3.5 text-left font-normal min-w-[150px] md:min-w-[190px]">
                       <div className="flex flex-col gap-2">
                         <div className="relative w-16 h-16 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] overflow-hidden flex items-center justify-center p-1.5">
                           {image && (
@@ -226,10 +232,20 @@ export function CompareClient() {
 
                 return (
                   <React.Fragment key={row.label}>
+                    {/* Phones: the row label sits on its own line above the values, so two products fit side by side */}
+                    <tr className="md:hidden bg-[var(--bg-surface-subtle)]/50">
+                      <th
+                        scope="colgroup"
+                        colSpan={items.length}
+                        className="px-2.5 pt-2.5 pb-1 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+                      >
+                        <span className="sticky left-2.5 inline-block">{row.label}</span>
+                      </th>
+                    </tr>
                     <tr className="border-b border-[var(--border-hairline)] last:border-b-0 hover:bg-[var(--bg-surface-subtle)]/35 transition-colors">
                       <th
                         scope="row"
-                        className="sticky left-0 z-10 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] p-3.5 text-left font-medium text-[var(--text-secondary)]"
+                        className="hidden md:table-cell sticky left-0 z-10 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] p-3.5 text-left font-medium text-[var(--text-secondary)]"
                       >
                         {row.label}
                       </th>
@@ -238,7 +254,7 @@ export function CompareClient() {
                           key={item.key}
                           suppressHydrationWarning
                           className={cn(
-                            "p-3.5",
+                            "px-2.5 pt-1 pb-2.5 md:p-3.5",
                             isNumericRow ? "font-mono tabular-nums" : "font-sans",
                             best.has(column)
                               ? "text-[var(--accent-primary)] font-bold"
@@ -256,17 +272,28 @@ export function CompareClient() {
                     </tr>
 
                     {row.label === "Price" && (
+                      <tr className="md:hidden bg-[var(--bg-surface-subtle)]/50">
+                        <th
+                          scope="colgroup"
+                          colSpan={items.length}
+                          className="px-2.5 pt-2.5 pb-1 text-left text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]"
+                        >
+                          <span className="sticky left-2.5 inline-block">Where to buy</span>
+                        </th>
+                      </tr>
+                    )}
+                    {row.label === "Price" && (
                       <tr className="border-b border-[var(--border-hairline)] align-top">
                         <th
                           scope="row"
-                          className="sticky left-0 z-10 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] p-3.5 text-left font-medium text-[var(--text-secondary)]"
+                          className="hidden md:table-cell sticky left-0 z-10 bg-[var(--bg-surface)] border-r border-[var(--border-hairline)] p-3.5 text-left font-medium text-[var(--text-secondary)]"
                         >
                           Where to buy
                         </th>
                         {items.map((item) => {
                           const offers = item.priceSummary?.offers ?? [];
                           return (
-                            <td key={item.key} className="p-3.5">
+                            <td key={item.key} className="px-2.5 pt-1 pb-2.5 md:p-3.5">
                               <div className="flex flex-col gap-1.5">
                                 {offers.map((offer) => {
                                   const isOutOfStock = offer.inStock === false;

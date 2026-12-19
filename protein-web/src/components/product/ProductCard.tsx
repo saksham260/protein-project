@@ -101,6 +101,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const densityDisplay =
     variant?.protein_density_pct != null ? `${Math.round(variant.protein_density_pct)}%` : null;
 
+  // Back of the image frame (PC hover flip): the label's per-serving values, same basis as the
+  // product page's default "Per Serving" view. Missing values show as "—".
+  const nutritionBasis = variant?.serving_size_g
+    ? `per ${Number(variant.serving_size_g.toFixed(1))}g serving`
+    : variant?.serving_size_label
+      ? `per ${variant.serving_size_label}`
+      : "per serving";
+  const fmtNutrient = (value: number | null | undefined, unit: string) =>
+    value == null || Number.isNaN(value) ? "—" : `${Number(value.toFixed(1))}${unit}`;
+  const nutritionRows = variant
+    ? [
+        { label: "Energy", value: fmtNutrient(variant.calories_kcal, " kcal"), highlight: false, wide: true },
+        { label: "Protein", value: fmtNutrient(variant.protein_g, "g"), highlight: true },
+        { label: "Carbs", value: fmtNutrient(variant.total_carbs_g, "g"), highlight: false },
+        { label: "Sugars", value: fmtNutrient(variant.total_sugars_g, "g"), highlight: false },
+        { label: "Fat", value: fmtNutrient(variant.total_fat_g, "g"), highlight: false },
+        { label: "Fiber", value: fmtNutrient(variant.dietary_fiber_g, "g"), highlight: false },
+        { label: "Sodium", value: fmtNutrient(variant.sodium_mg, "mg"), highlight: false },
+      ]
+    : [];
+
   const handleCartClick = () => {
     if (isAdded) {
       removeItem(product.id, variant?.id);
@@ -119,60 +140,113 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   );
 
   return (
-    <article className="group flex flex-col h-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 sm:p-3.5 shadow-[var(--shadow-soft-sm)] transition-all duration-200 md:hover:-translate-y-0.5 md:hover:border-[var(--border-strong)] md:hover:shadow-[var(--shadow-soft-lg)] select-none">
-      {/* Studio Image Frame — Neutral padded backdrop keeps packaging 100% unobstructed */}
+    <article className="group flex flex-col h-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5 sm:p-3.5 shadow-[var(--shadow-soft-sm)] transition-all duration-200 md:hover:-translate-y-0.5 md:hover:border-[var(--border-strong)] md:hover:shadow-[var(--shadow-soft-lg)] select-none">
+      {/* Studio image frame. On PC (md and up, on devices with a real mouse) hovering it flips the
+          frame over to a nutrition summary. Phones and touch screens never flip, and the back face
+          is not shown below md. The hover target is the Link, which doesn't move, so the flip
+          can't flicker while it turns. */}
       <Link
         href={productHref}
         tabIndex={-1}
         aria-hidden="true"
-        className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-[var(--bg-surface-subtle)] p-3.5 sm:p-4 cursor-pointer"
+        className="group/flip relative block aspect-[4/3] w-full cursor-pointer perspective-[1200px]"
       >
-        <div className="relative h-full w-full flex items-center justify-center">
-          {imageUrl ? (
-            <ImageWithFallback
-              src={imageUrl}
-              alt=""
-              fill
-              loader={cardImageLoader}
-              className="object-contain transition-transform duration-300 md:group-hover:scale-105"
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              fallback={noImage}
-            />
-          ) : (
-            noImage
-          )}
-        </div>
+        <div className="relative h-full w-full transform-3d transition-transform duration-[650ms] ease-[cubic-bezier(0.45,0.05,0.25,1)] motion-reduce:transition-none md:group-hover/flip:rotate-y-180">
+          {/* Front: packaging photo and badges */}
+          <div className="absolute inset-0 overflow-hidden rounded-xl bg-[var(--bg-surface-subtle)] p-3.5 sm:p-4 backface-hidden">
+            <div className="relative h-full w-full flex items-center justify-center">
+              {imageUrl ? (
+                <ImageWithFallback
+                  src={imageUrl}
+                  alt=""
+                  fill
+                  loader={cardImageLoader}
+                  className="object-contain transition-transform duration-300 md:group-hover:scale-105"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  fallback={noImage}
+                />
+              ) : (
+                noImage
+              )}
+            </div>
 
-        {/* Top-Left Category & Status Badges */}
-        {showTopBadges && (
-          <div className="absolute left-2 top-2 z-10 flex items-center gap-1 flex-wrap max-w-[62%] pointer-events-none">
-            {category && (
-              <span className="rounded-md bg-[var(--bg-surface)]/92 px-2 py-0.5 text-[10px] sm:text-[11px] font-sans font-medium text-[var(--text-secondary)] border border-[var(--border-hairline)] backdrop-blur-sm truncate max-w-[115px] sm:max-w-[140px]">
-                {category.name}
-              </span>
+            {/* Top-Left Category & Status Badges */}
+            {showTopBadges && (
+              <div className="absolute left-2 top-2 z-10 flex items-center gap-1 flex-wrap max-w-[62%] pointer-events-none">
+                {category && (
+                  <span className="max-sm:hidden rounded-md bg-[var(--bg-surface)]/92 px-2 py-0.5 text-[10px] sm:text-[11px] font-sans font-medium text-[var(--text-secondary)] border border-[var(--border-hairline)] backdrop-blur-sm truncate max-w-[115px] sm:max-w-[140px]">
+                    {category.name}
+                  </span>
+                )}
+                {isVegan && (
+                  <span className="rounded-md bg-[var(--bg-surface)] bg-[image:linear-gradient(var(--accent-tint),var(--accent-tint))] px-1.5 py-0.5 text-[10px] font-sans font-semibold text-[var(--accent-primary)] border border-[var(--accent-border)] backdrop-blur-sm">
+                    Vegan
+                  </span>
+                )}
+                {variant?.is_available === false && (
+                  <span className="rounded-md bg-[var(--danger-bg)] px-1.5 py-0.5 text-[10px] font-sans font-semibold text-[var(--danger-text)] border border-[var(--danger-border)] backdrop-blur-sm">
+                    Out of stock
+                  </span>
+                )}
+              </div>
             )}
-            {isVegan && (
-              <span className="rounded-md bg-[var(--accent-tint)] px-1.5 py-0.5 text-[10px] font-sans font-semibold text-[var(--accent-primary)] border border-[var(--accent-border)] backdrop-blur-sm">
-                Vegan
-              </span>
-            )}
-            {variant?.is_available === false && (
-              <span className="rounded-md bg-[var(--danger-bg)] px-1.5 py-0.5 text-[10px] font-sans font-semibold text-[var(--danger-text)] border border-[var(--danger-border)] backdrop-blur-sm">
-                Out of stock
+
+            {/* Top-Right Hero Efficiency Badge (₹/g) */}
+            {costDisplay !== "—" && (
+              <span
+                title="True cost per gram of protein"
+                className="absolute right-2 top-2 z-10 rounded-md bg-[var(--bg-surface)]/95 border border-[var(--accent-border)] px-2 py-0.5 font-mono tabular-nums text-[11px] sm:text-xs font-bold text-[var(--accent-primary)] shadow-2xs backdrop-blur-sm pointer-events-none"
+              >
+                {costDisplay}
               </span>
             )}
           </div>
-        )}
 
-        {/* Top-Right Hero Efficiency Badge (₹/g) */}
-        {costDisplay !== "—" && (
-          <span
-            title="True cost per gram of protein"
-            className="absolute right-2 top-2 z-10 rounded-md bg-[var(--bg-surface)]/95 border border-[var(--accent-border)] px-2 py-0.5 font-mono tabular-nums text-[11px] sm:text-xs font-bold text-[var(--accent-primary)] shadow-2xs backdrop-blur-sm pointer-events-none"
-          >
-            {costDisplay}
-          </span>
-        )}
+          {/* Back: nutrition per serving (md and up only) */}
+          {variant && (
+            <div className="max-md:hidden absolute inset-0 flex flex-col overflow-hidden rounded-xl border border-[var(--accent-border)] bg-[var(--bg-surface)] p-3 backface-hidden rotate-y-180">
+              <div className="flex items-baseline justify-between gap-2 border-b border-[var(--border-hairline)] pb-1.5">
+                <span className="text-[11px] font-sans font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                  Nutrition
+                </span>
+                <span className="text-[10px] font-sans text-[var(--text-muted)] truncate">
+                  {nutritionBasis}
+                </span>
+              </div>
+              <dl className="flex-1 grid grid-cols-2 content-center gap-x-3 gap-y-1.5 pt-1.5 text-[11px] font-sans">
+                {nutritionRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className={
+                      row.wide
+                        ? "col-span-2 flex items-baseline justify-between gap-1 min-w-0"
+                        : "flex items-baseline justify-between gap-1 min-w-0"
+                    }
+                  >
+                    <dt
+                      className={
+                        row.highlight
+                          ? "font-semibold text-[var(--accent-primary)] truncate"
+                          : "text-[var(--text-secondary)] truncate"
+                      }
+                    >
+                      {row.label}
+                    </dt>
+                    <dd
+                      className={
+                        row.highlight
+                          ? "font-mono tabular-nums font-bold text-[var(--accent-primary)] whitespace-nowrap"
+                          : "font-mono tabular-nums font-medium text-[var(--text-primary)] whitespace-nowrap"
+                      }
+                    >
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
       </Link>
 
       {/* Brand, Title & Variant Subtitle */}
@@ -226,7 +300,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 title={option.variant.variant_name}
                 onClick={() => setPickedVariantId(option.variant.id)}
                 className={cn(
-                  "rounded-md border px-1.5 py-1 text-[10px] font-sans font-semibold leading-none transition-colors cursor-pointer touch-manipulation",
+                  "relative rounded-md border px-2 py-1.5 text-[10px] font-sans font-semibold leading-none transition-colors cursor-pointer touch-manipulation after:content-[''] after:absolute after:-inset-y-1 after:inset-x-0",
                   isSelected
                     ? "border-[var(--accent-primary)] bg-[var(--accent-tint)] text-[var(--accent-primary)]"
                     : "border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
@@ -241,11 +315,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
       {/* Clean 3-Column Stat Strip */}
       <div className="mt-3 grid grid-cols-3 divide-x divide-[var(--border-hairline)] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)]/65 py-2 text-center">
-        <div className="px-1 min-w-0">
+        <div className="px-0.5 sm:px-1 min-w-0">
           <span className="block text-[9px] sm:text-[10px] font-sans font-medium uppercase tracking-wide text-[var(--text-muted)] truncate">
             {priceHeaderLabel}
           </span>
-          <span className="block font-mono tabular-nums text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate">
+          <span className="block font-mono tabular-nums text-xs sm:text-sm max-sm:tracking-tighter font-bold text-[var(--text-primary)] truncate">
             ₹{priceDisplay}
           </span>
           {hasDiscount && variant && (
@@ -255,11 +329,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        <div className="px-1 min-w-0">
+        <div className="px-0.5 sm:px-1 min-w-0">
+          {/* Phones: "Protein" (the "per 32g" line below gives the basis); wider screens keep "Per Serving" etc. */}
           <span className="block text-[9px] sm:text-[10px] font-sans font-medium uppercase tracking-wide text-[var(--text-muted)] truncate">
-            {headline.unitLabel}
+            <span className="sm:hidden">Protein</span>
+            <span className="max-sm:hidden">{headline.unitLabel}</span>
           </span>
-          <span className="block font-mono tabular-nums text-xs sm:text-sm font-bold text-[var(--accent-primary)] truncate">
+          <span className="block font-mono tabular-nums text-xs sm:text-sm max-sm:tracking-tighter font-bold text-[var(--accent-primary)] truncate">
             {headline.proteinText}
           </span>
           {servingDisplay && (
@@ -269,11 +345,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        <div className="px-1 min-w-0">
+        <div className="px-0.5 sm:px-1 min-w-0">
           <span className="block text-[9px] sm:text-[10px] font-sans font-medium uppercase tracking-wide text-[var(--text-muted)] truncate">
             Pack
           </span>
-          <span className="block font-mono tabular-nums text-xs sm:text-sm font-semibold text-[var(--text-secondary)] truncate">
+          <span className="block font-mono tabular-nums text-xs sm:text-sm max-sm:tracking-tighter font-semibold text-[var(--text-secondary)] truncate">
             {netWeightDisplay}
           </span>
         </div>
@@ -295,7 +371,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             : "border border-[var(--border-hairline)] bg-[var(--bg-surface-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-on-primary)]"
         )}
       >
-        {isAdded ? "✓ In Compare Cart" : "+ Add to Compare Cart"}
+        {isAdded ? (
+          <>
+            <span className="sm:hidden">✓ In Compare</span>
+            <span className="max-sm:hidden">✓ In Compare Cart</span>
+          </>
+        ) : (
+          <>
+            <span className="sm:hidden">+ Compare</span>
+            <span className="max-sm:hidden">+ Add to Compare Cart</span>
+          </>
+        )}
       </button>
     </article>
   );

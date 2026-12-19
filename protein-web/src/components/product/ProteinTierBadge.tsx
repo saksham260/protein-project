@@ -6,12 +6,15 @@ import { cn } from "@/lib/utils";
 export interface ProteinTierBadgeProps {
   tier: ProteinTier | string | null | undefined;
   size?: "sm" | "md";
+  /** "text": plain label with no pill/border/dot, for inline meta lines (product page on phones). */
+  variant?: "pill" | "text";
   className?: string;
 }
 
 export const ProteinTierBadge: React.FC<ProteinTierBadgeProps> = ({
   tier,
   size = "sm",
+  variant = "pill",
   className,
 }) => {
   if (!tier || /unknown|unclassified|unrated/i.test(tier)) {
@@ -33,6 +36,20 @@ export const ProteinTierBadge: React.FC<ProteinTierBadgeProps> = ({
   }
 
   const isTier1 = tierKey === "Tier 1";
+
+  if (variant === "text") {
+    return (
+      <span
+        className={cn(
+          isTier1 ? "text-[var(--accent-primary)] font-semibold" : "text-[var(--text-secondary)]",
+          className
+        )}
+        title={config?.description}
+      >
+        {config ? config.badgeLabel : tier}
+      </span>
+    );
+  }
 
   return (
     <div

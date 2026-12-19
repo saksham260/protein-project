@@ -30,19 +30,21 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({
   }, []);
 
   return (
-    <div className="relative inline-block text-left font-sans" ref={dropdownRef}>
+    <div className="relative inline-block min-w-0 max-w-full text-left font-sans" ref={dropdownRef}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3.5 py-2 text-xs rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-primary)] transition-colors select-none shadow-[var(--shadow-soft-sm)] cursor-pointer"
+        className="flex items-center gap-2 max-w-full px-3.5 py-2 text-xs rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[var(--text-primary)] transition-colors select-none shadow-[var(--shadow-soft-sm)] cursor-pointer"
       >
-        <span className="text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-semibold">
+        <span className="shrink-0 text-[var(--text-muted)] uppercase tracking-wider text-[10px] font-semibold">
           Sort:
         </span>
-        <span className="font-semibold text-[var(--text-primary)]">{selectedOption.label}</span>
+        <span className="min-w-0 truncate font-semibold text-[var(--text-primary)]">
+          {selectedOption.label}
+        </span>
         <svg
           className={cn(
-            "w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-200",
+            "shrink-0 w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-200",
             isOpen && "rotate-180"
           )}
           fill="none"
@@ -55,7 +57,7 @@ export const SortDropdown: React.FC<SortDropdownProps> = ({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-1.5 w-72 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] py-1.5 animate-fade-in overflow-hidden">
+        <div className="absolute right-0 z-50 mt-1.5 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-xl)] py-1.5 animate-fade-in overflow-hidden">
           {SORT_OPTIONS.map((opt) => {
             const isSelected = opt.value === currentSort;
             return (

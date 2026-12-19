@@ -111,7 +111,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full pl-5 sm:pl-6 pr-14 sm:pr-16 py-3.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-xs sm:text-sm font-sans placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] shadow-[var(--shadow-soft-md)] transition-colors"
+          className="w-full pl-5 sm:pl-6 pr-14 sm:pr-16 py-3.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)] text-base md:text-sm placeholder:text-xs sm:placeholder:text-sm font-sans placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] shadow-[var(--shadow-soft-md)] transition-colors"
         />
         <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
           {query && (
