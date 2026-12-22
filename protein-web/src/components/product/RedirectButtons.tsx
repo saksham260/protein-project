@@ -32,6 +32,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { logActivity, logOutboundClick } from "@/lib/activity";
 import { PincodeInput } from "@/components/location/PincodeInput";
+import { PriceCheckedLabel } from "@/components/product/PriceCheckedLabel";
 
 export interface RedirectButtonsProps {
   redirectLinks: RedirectLink[];
@@ -51,15 +52,25 @@ function renderAvailabilityStatus(
 ): React.ReactNode {
   if (offer.inStock === false) {
     return (
-      <span className="text-[var(--danger-text)] font-medium">
-        Out of stock
+      <span className="inline-flex flex-wrap items-center gap-x-2">
+        <span className="text-[var(--danger-text)] font-medium">
+          Out of stock
+          {offer.price !== null && (
+            <>
+              {" · "}
+              <s className="font-mono tabular-nums text-[var(--text-muted)]">
+                {formatPrice(offer.price)}
+              </s>
+            </>
+          )}
+        </span>
+        {/* A quick-commerce store can say "out of stock" without a price, and then the last known
+            price is kept: only the stock was checked. Brand stores always give both. */}
         {offer.price !== null && (
-          <>
-            {" · "}
-            <s className="font-mono tabular-nums text-[var(--text-muted)]">
-              {formatPrice(offer.price)}
-            </s>
-          </>
+          <PriceCheckedLabel
+            checkedAt={offer.priceLastChecked}
+            subject={isQuickCommercePlatform(offer.platform) ? "stock" : "price"}
+          />
         )}
       </span>
     );
@@ -76,7 +87,7 @@ function renderAvailabilityStatus(
 
   if (offer.price !== null) {
     return (
-      <span className="inline-flex flex-wrap items-center gap-2">
+      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <span className="font-mono tabular-nums font-bold text-[var(--text-primary)]">
           {formatPrice(offer.price)}
         </span>
@@ -86,6 +97,7 @@ function renderAvailabilityStatus(
             <span className="font-mono tabular-nums">{offer.deliveryEta}</span>
           </span>
         )}
+        <PriceCheckedLabel checkedAt={offer.priceLastChecked} />
       </span>
     );
   }
@@ -99,12 +111,18 @@ function renderAvailabilityStatus(
         : null;
     const fallbackNode =
       fallbackPrice !== null ? (
-        <span>
-          Last seen{" "}
-          <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
-            {formatPrice(fallbackPrice)}
-          </span>{" "}
-          near <span className="font-mono tabular-nums">{otherAreaPrice!.pincode}</span>
+        <span className="inline-flex flex-wrap items-center gap-x-2">
+          <span>
+            Last seen{" "}
+            <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
+              {formatPrice(fallbackPrice)}
+            </span>{" "}
+            near <span className="font-mono tabular-nums">{otherAreaPrice!.pincode}</span>
+          </span>
+          <PriceCheckedLabel
+            checkedAt={otherAreaPrice!.price_last_checked}
+            subject={otherAreaPrice!.in_stock === false ? "stock" : "price"}
+          />
         </span>
       ) : null;
 

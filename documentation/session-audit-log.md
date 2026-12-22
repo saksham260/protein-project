@@ -5085,3 +5085,80 @@ parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (
 - **Check**: `verify_demo_catalog.py --only 165,228`, run in a temporary copy: 0 errors, 0 warnings.
 - **Site cache refresh**: one request at 19:05 IST, answered 200 (revalidated), after the 429 in Entry 227. The live pages of Muscle Nectar, Titan Whey (shown as out of stock) and Anveshan were then opened once each and show the new prices. The other 11 corrected packs were not opened.
 - **Commit**: this entry is part of the second commit of the day, 6 files. No merge to `main`, pull request, test run or store request.
+
+### Entry 232 — "Checked ... ago" beside store prices on the product page (22 Dec 2026)
+
+- **Approval (parth, 22 Dec 2026 19:07 IST)**: card answer "Price age plus a top-50 refresh". Covers Entries 232-234, built locally and uncommitted. Not approved: Apify runs, a schedule, tests, lint, build, commit, push, live writes, store requests.
+- **Flow traced**
+  - Brand store: `redirect_links.price_last_checked`, written by the d2c poller's `write_price` on every successful read, changed or not. A failed, skipped or held-back read does not touch it. An upload writes null unless the source gives a read time.
+  - Blinkit, Zepto, Instamart, Flipkart Minutes: `location_prices.price_last_checked`, one row per pack, store and pincode, written by `/api/prices/live` when the store lists the pack. "Not sold" and "error" results change only `match_status`; the refresh lock copies the old time.
+  - One exception: a store can say "out of stock" without a price. The last price is then kept and the time moves, so the time is true for the stock, not the price.
+  - Amazon: no saved prices.
+  - `resolveVariantStorePrices` already passed the time to the page as `priceLastChecked`; nothing showed it.
+- **Live data (copy of 19:04 IST)**: of 961 active brand-store prices, 707 have a time and 254 have none. Every time comes from a poller run or from a dated page read of 22 Dec. All 38 quick-commerce prices have one.
+- **Caching**: product pages are cached for 1 hour, with price and time saved together. The page can show an older pair than the database for a while, never a newer time beside an old price.
+- **Change**
+  - New `protein-web/src/lib/priceAge.ts` (wording), `src/hooks/useCurrentMinute.ts` (visitor's clock, one shared timer, empty on the server and during hydration), `src/components/product/PriceCheckedLabel.tsx`.
+  - `RedirectButtons.tsx`: label after the price, after "Out of stock" with a price, and after "Last seen ... near".
+- **States**: "Checked just now / 5 minutes ago / 3 hours ago / 9 days ago"; "Stock checked 2 hours ago" for an out-of-stock quick-commerce price; "Not checked yet" for a price without a time; blank until the page runs in the browser, and when the time is over 5 minutes ahead of the visitor's clock. No label on rows without a price.
+- **Not changed, for parth to decide**
+  - Compare table, cart, cards, best lists and the page's own "Best Price" show prices without an age.
+  - Wording that says "live" for prices that can be hours or days old: `HomeClient.tsx:136`, `CompareClient.tsx:99`, `ExploreClient.tsx:89`, `CartDrawer.tsx:111` and `:154`, `PincodeInput.tsx:205` (also leaves out Flipkart Minutes). The "Checking live ..." lines are accurate.
+  - Ten old scripts, `protein-etl/scratch/sync_batch*` and `sync_wave_*`, stamp the current time without reading a price. Running one again would create false ages.
+- **Tests written, NOT run**: `src/lib/priceAge.test.ts`. No type check, lint, build or browser check was done.
+
+### Entry 233 — Daily top-product refresh, built and switched off (22 Dec 2026)
+
+- **What it does**: new command `refresh-top-prices` (`protein-etl/src/pricing/top_refresh.py`, `src/cli.py`). For each due product it sends the live site the same request a product page sends, `POST /api/prices/live`. The site's matching, saving, row locks and $0.025 per-run Apify charge cap are reused; no web code changed. The job starts no Apify run and writes no database row itself. No migration needed.
+- **Choosing**: list order, one pack per product. Never-checked first, then the oldest attempt. It orders by `updated_at`, which moves on every attempt, because `price_last_checked` would pick never-found products again every day. Anything looked up at that pincode in the last 20 hours, by a visitor or the job, is skipped and counts towards the 8.
+- **Stops**
+  - 8 products a day, not raisable by option; counted from the database, so a second run the same day adds nothing.
+  - Usage is read from Apify before each product. It stops when the account's total use, plus $0.04 for the next product, would pass $2.50. Apify does not show which runs were the job's, so visitor use comes out of the job's half.
+  - No run if the plan is not Free or any figure is missing or odd.
+  - Stops if no new run appears in the watched Apify account after a check (the site may use another account).
+  - Any refusal, error or odd answer ends the run. No retry.
+  - The workflow allows one run at a time, 30 minutes at most.
+- **Off by default**: it only reads unless `--live` is given and `TOP_REFRESH_ENABLED` is `true`. In the new `.github/workflows/refresh-top-prices.yml` the schedule is commented out and the manual run defaults to read-only.
+- **Pincode**: only from the secret `TOP_REFRESH_PINCODE`. Never in output, errors or database addresses.
+- **Cost**: at $0.0104 a product, 8 a day is $0.083 a day and $2.58 in 31 days; 50 products take about 6 days. This cycle's visitor use is $0.61 in 16 days. At that rate both together reach $2.50 after about 21 days, and the job then waits for the next cycle.
+- **Zepto and Instamart**: an average search cost $0.00097 and $0.00034, against $0.00495 for Blinkit, because errors and empty results are free. Leaving both out would save about 19% of search cost, and the site has no option for it. Kept.
+- **Beyond $5**: the account reads as Free, credit $5, limit $5, not paying. Apify's pricing page says the Free plan needs no credit card, and, as quoted in search results, that access is blocked until the next cycle once the credit is used. Its help page could not be opened. Whether a card is on file is not shown.
+- **Checked**: one read-only dry run on real data. $0.61 used, stop line $2.50, 50 listed, 8 planned, pincode in neither output nor addresses, only GET requests. `--live` without the switch did nothing.
+- **Not checked**: a live run, the workflow, and whether the site accepts requests from GitHub. The site answered automated requests with 429 twice today (Entries 220 and 227); if that happens the job stops.
+- **Files**: also `protein-etl/.env.example` (3 new names) and `in_` in the fake database of `tests/test_pricing.py`. **Tests written, NOT run**: `tests/test_top_refresh.py`.
+
+### Entry 234 — Proposed top-50 list, Gurgaon (22 Dec 2026)
+
+- **Area (parth, relayed by the project's assistant)**: Gurgaon, Haryana.
+- **Files**: `protein-etl/data/top_refresh_products.txt` (the list the job reads, one pack per line) and `documentation/data-quality/2026-12-22-top-50-refresh-list.csv` (reasons).
+- **Content**: 50 products, 23 brands, 9 categories, each at the pack its page opens on. 22 are backed by data: 15 found in Gurgaon by a past check, 7 opened or clicked on the site. 28 are judgement. The usage data is 69 events from 2 accounts, so it shows little about real demand.
+- **Left out on purpose**: Amul lassi (10 events) and buttermilk, listed only as cartons of 30; mass gainers and cookies.
+- **Saved Gurgaon checks**: the most-used pincode has 30 products looked up and 13 with a price, across all 4 stores. A second one has 4 and 3.
+- **Privacy**: `location_prices` can be read by anyone and the product page shows "Last seen ... near <pincode>", so the job's pincode becomes visible on the site even though the setting is secret. The most-used Gurgaon pincode is also already in this log and in two web test files, in the public repository. Not changed.
+
+### Entry 235 — Tests, type check and local preview of Entries 232-234; label layout fixes (22 Dec 2026)
+
+- **Approval (parth, 22 Dec 2026 19:31 IST)**: "Yes, run checks and preview", with paid lookups off and nothing live. A second card answer, "The one checked most so far", chose the job's pincode: the most-used Gurgaon one. It is not written here or in any setting yet; parth adds it as a secret when the job is switched on.
+- **Tests**: Python 91 passed (`test_top_refresh.py` with one test added, `test_pricing.py`, `test_cli.py`, `test_d2c.py`); web 69 passed (`priceAge`, `utils`, `redirect`, `otherAreaPrices`, `livePriceRules`). The full suites, lint and a build were not run.
+- **Type check** of `protein-web`: no errors, before and after the fixes.
+- **Preview safety**: dev server on 127.0.0.1:3100 with `APIFY_API_TOKEN`, the service key names and `REVALIDATE_SECRET` blank in that process only; `.env` files untouched. `/api/prices/live` answered "unconfigured" before any page was opened. The browser was a throwaway, signed-out headless Edge that let through only this server and Supabase reads; it attempted no other writes. Brand image addresses were blocked, so some pictures show the placeholder. The server was stopped afterwards.
+- **Checked**: 9 cases at 375 px and 1280 px, light (IST clock) and dark (UTC clock): read minutes, 13 hours and 1 day ago, "Not checked yet", out of stock at a brand store and at a quick-commerce store, "Last seen near" with and without a pincode, and all four quick-commerce stores priced. Every age matches the stored time in both time zones, to the minute: the page's clock moves once a minute, so an age can be up to a minute behind. No hydration warning, console error or sideways scrolling.
+- **Fixed** in `RedirectButtons.tsx` and `PriceCheckedLabel.tsx`
+  - A "·" was left hanging at the end of "Last seen ... near" when the label moved to the next line. The dot is gone; the label is spaced like the other rows.
+  - The longest label ("Stock checked 59 minutes ago") could run past its column towards the button on phones. It now wraps, in even lines.
+  - Too much space above a wrapped label on priced rows.
+- **Added** to `test_top_refresh.py`: the workflow has the overlap lock, the manual run defaults to read-only and the schedule is commented out.
+- **Seen, not changed**
+  - Where the label needs its own line, that row grows by about 15 px when the label appears after loading (measured on brand-store rows).
+  - The row title cuts off long brand names ("Max Protein Official St...").
+  - Next.js warns in development that the image loader ignores width for pictures in Supabase Storage.
+  - The installed Next.js is 16.3.5, while `package.json` asks for 16.4.3, so the checks ran on the older one.
+- **Dry run repeated**: same 8 products, $0.61 used, only GET requests to Supabase and Apify, pincode not shown.
+- **Not checked**: a production build, a real phone, Safari or Firefox, and a live run of the job.
+
+### Entry 236 — Commit and push of Entries 232-235 to `nobundles` (22 Dec 2026)
+
+- **Approval (parth, 22 Dec 2026 19:46 IST)**: "okay this is fine, commit and push to github", after seeing the check results and the order in which the 50 products are refreshed. With this, parth accepted the top-50 list of Entry 234 as it is. The pincode choice (the most-checked Gurgaon one) is recorded in Entry 235.
+- **Included**: the price-age label and its test, the refresh job with its command, workflow, list and tests, `.env.example`, the top-50 CSV and this log.
+- **Left out**: `protein-etl/scratch/bundles/`, which is not part of this work.
+- **Not done**: no merge to `main`, no secret or variable added, schedule still commented out, no Apify run. The live site does not change.

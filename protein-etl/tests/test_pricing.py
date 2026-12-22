@@ -197,12 +197,17 @@ class FakeQuery:
     def __init__(self, db, table):
         self.db, self.table, self.filters, self.op, self.payload = db, table, {}, "select", None
         self.after, self.order_by, self.max_rows = {}, None, db.max_rows
+        self.any_of = {}
 
     def select(self, *_):
         return self
 
     def eq(self, column, value):
         self.filters[column] = value
+        return self
+
+    def in_(self, column, values):
+        self.any_of[column] = values
         return self
 
     def gt(self, column, value):
@@ -238,6 +243,7 @@ class FakeQuery:
             self.db.rows[self.table].append(dict(self.payload))
         elif self.op == "select":
             rows = [r for r in rows if all(r[k] > v for k, v in self.after.items())]
+            rows = [r for r in rows if all(r.get(k) in v for k, v in self.any_of.items())]
             if self.order_by:
                 rows.sort(key=lambda r: r[self.order_by])
             rows = rows[: self.max_rows]  # like Supabase: extra rows are dropped without an error

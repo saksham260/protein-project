@@ -1,0 +1,51 @@
+name: Refresh top product prices
+
+# SWITCHED OFF. To run it for real, all three are needed:
+#   1. the repository variable TOP_REFRESH_ENABLED set to: true
+#   2. the secrets APIFY_API_TOKEN and TOP_REFRESH_PINCODE (the others are already used by the price pollers)
+#   3. the schedule below uncommented, on the default branch (main)
+# To switch it off again, delete the variable or set it to anything else.
+#
+# This repository and its Action logs are public. The pincode and keys must only ever be secrets, never
+# variables or inputs. The job prints product names, prices and the month's Apify use, not the pincode.
+on:
+  # schedule:
+  #   - cron: "30 1 * * *" # once a day, 07:00 IST
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Really check prices (uses Apify credit). Unticked: only show what would be checked"
+        type: boolean
+        default: false
+
+# Never two runs at once: a second one waits, then finds today's products already checked.
+concurrency:
+  group: refresh-top-prices
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # 8 products, at most about 2.5 minutes each
+    defaults:
+      run:
+        working-directory: protein-etl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      # A scheduled run asks for a live check, which still does nothing unless TOP_REFRESH_ENABLED is true.
+      - run: python src/cli.py refresh-top-prices ${{ (github.event_name == 'schedule' || inputs.live) && '--live' || '' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          TOP_REFRESH_ENABLED: ${{ vars.TOP_REFRESH_ENABLED }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          REVALIDATE_URL: ${{ secrets.REVALIDATE_URL }} # only the site's address is used, not the refresh call
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }} # only used to read the account's usage
+          TOP_REFRESH_PINCODE: ${{ secrets.TOP_REFRESH_PINCODE }}
