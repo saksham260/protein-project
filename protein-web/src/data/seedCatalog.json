@@ -32565,7 +32565,7 @@
         "slug": "dutch-chocolate-1kg",
         "sku": "ISOLATE_DUTCH_CHOCOLATE_500G",
         "barcode_ean": null,
-        "mrp_inr": 3199.0,
+        "mrp_inr": 6398.0,
         "net_weight_g": 1000.0,
         "serving_size_g": 33.0,
         "servings_per_pack": 30,
@@ -32622,7 +32622,7 @@
           {
             "platform": "d2c",
             "url": "https://musclenectar.com/products/muscle-nectar-whey-isolate-27g-protein-enzymes",
-            "platform_price_inr": 2799.0,
+            "platform_price_inr": 5499.0,
             "price_checked_at": null
           },
           {
@@ -32651,9 +32651,9 @@
           }
         ],
         "computed_metrics": {
-          "cost_per_g_protein": 3.91,
-          "best_price_inr": 2799.0,
-          "best_cost_per_g_protein": 3.42,
+          "cost_per_g_protein": 7.82,
+          "best_price_inr": 5499.0,
+          "best_cost_per_g_protein": 6.72,
           "protein_density_pct": 87.1,
           "true_net_carbs_g": 1.8
         },
@@ -41507,7 +41507,7 @@
         "slug": "rich-chocolate-1kg",
         "sku": "BMN1148",
         "barcode_ean": null,
-        "mrp_inr": 2999.0,
+        "mrp_inr": 3599.0,
         "net_weight_g": 1000.0,
         "serving_size_g": 39.0,
         "servings_per_pack": 26,
@@ -41574,7 +41574,7 @@
           {
             "platform": "d2c",
             "url": "https://bigmusclesnutrition.com/products/titan-whey",
-            "platform_price_inr": 2999.0,
+            "platform_price_inr": 3599.0,
             "price_checked_at": null
           },
           {
@@ -41603,9 +41603,9 @@
           }
         ],
         "computed_metrics": {
-          "cost_per_g_protein": 4.68,
-          "best_price_inr": 2999.0,
-          "best_cost_per_g_protein": 4.68,
+          "cost_per_g_protein": 5.61,
+          "best_price_inr": 3599.0,
+          "best_cost_per_g_protein": 5.61,
           "protein_density_pct": 70.87,
           "true_net_carbs_g": 6.0
         },

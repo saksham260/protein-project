@@ -5060,3 +5060,28 @@ parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (
 - **In the commit (17 files)**: the 3 Amul products (Entries 215-220), the reviews and data-quality files (221, 222, 224, 225), the paged link loading and its test (223), the 12 price and link corrections with their script (225-228), and this log. The commit hash is in `git log`.
 - **Left out**: `protein-etl/scratch/bundles/` (not made in this work) and the git-ignored backups.
 - **Not done**: no merge to `main`, pull request, test run or build. The poller runs from `main`, so the paged link loading is not in use until it is merged.
+
+### Entry 230 — The 2 on-hold prices prepared from parth's screenshots; dry run only (22 Dec 2026)
+
+- **Push result for Entry 229**: commit `f993771`, 17 files, `9bca077..f993771` on `nobundles`; `origin/nobundles` confirmed equal to the local commit.
+- **Evidence**: parth sent two screenshots of the store pages from their own browser at 19:01 IST. No request was made to either store.
+  - Muscle Nectar Isolate, Dutch Chocolate, 1 kg selected: Rs 5,499, struck-through Rs 6,398. The buy button is not visible, so stock stays unknown. The 10% code in the banner was ignored.
+  - Bigmuscles Titan Whey, Rich Chocolate, 1 kg selected: Rs 3,599, no struck-through price, sold out. MRP is set to the selling price, as for Anveshan.
+- **Proposed**: Muscle Nectar price 2,799 -> 5,499, MRP 3,199 -> 6,398. Titan Whey price 1,699 -> 3,599, MRP 2,999 -> 3,599, out of stock, store pack ID saved.
+- **Files**: new `protein-etl/data/price_fixes/2026-12-22-held-prices.json`; the 2 rows in `2026-12-22-proposed-price-link-fixes.csv`. They have their own list because the first list also holds the 12 applied packs, whose old values no longer match, so the script would refuse it.
+- **Dry run**: both live rows are as expected; 2 packs would change, 0 on hold. Nothing written.
+- **Open**: the source step would edit readings 165 and 228, which the exception in Entry 226 does not cover. The live Muscle Nectar row also carries the 500 g pack's SKU; the live step does not change it, the source step does.
+- **Not done**: live write, reading or seed file change, commit of this entry.
+
+### Entry 231 — Muscle Nectar and Titan Whey prices applied live and in the source files (22 Dec 2026, 19:04 IST)
+
+- **Approval (parth, 22 Dec 2026 19:02 IST)**: chose "Yes, update both" on the card "Put the two prices from your screenshots live?", which also covers committing and pushing this change to `nobundles`.
+- **Live, applied once, read back**:
+  - Muscle Nectar Isolate Dutch Chocolate 1 kg: price 2,799 -> 5,499, MRP 3,199 -> 6,398, best price per g protein 3.42 -> 6.72. Stock unknown.
+  - Bigmuscles Titan Whey Rich Chocolate 1 kg: price 1,699 -> 3,599, MRP 2,999 -> 3,599, out of stock, so its best price (1,699) is now empty.
+  - Outside these 2 packs and their 2 new `price_history` rows nothing changed. The 12 packs of Entry 227 were not written again. Active products 567.
+- **Backup**: `protein-etl/data/dry_run_exports/2026-12-22-held-prices/` (git-ignored): the 2 old rows, before and after copies of 7 tables, and the source files. `restore.py` from Entry 227 works with this backup too.
+- **Source files**: price and MRP in readings 165 and 228, then a rebuild. The pack-index change first planned for reading 165 was dropped, because the approval covers price, MRP and stock only. So Muscle Nectar keeps the 500 g pack's SKU, live and in the files. 566 cards, same order; only these 2 packs differ. The rebuild put the old link back on the 3 ISO Gold packs, as expected from Entry 228, and they were set again.
+- **Check**: `verify_demo_catalog.py --only 165,228`, run in a temporary copy: 0 errors, 0 warnings.
+- **Site cache refresh**: one request at 19:05 IST, answered 200 (revalidated), after the 429 in Entry 227. The live pages of Muscle Nectar, Titan Whey (shown as out of stock) and Anveshan were then opened once each and show the new prices. The other 11 corrected packs were not opened.
+- **Commit**: this entry is part of the second commit of the day, 6 files. No merge to `main`, pull request, test run or store request.

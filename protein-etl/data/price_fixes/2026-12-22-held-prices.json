@@ -1,0 +1,42 @@
+[
+  {
+    "variant_slug": "muscle-nectar-whey-isolate-27g-protein-dutch-chocolate-1kg",
+    "read_at": "2026-12-22T13:31:15+00:00",
+    "expect": {
+      "url": "https://musclenectar.com/products/muscle-nectar-whey-isolate-27g-protein-enzymes",
+      "price": 2799.0,
+      "mrp": 3199.0
+    },
+    "set": {
+      "url": "https://musclenectar.com/products/muscle-nectar-whey-isolate-27g-protein-enzymes",
+      "price": 5499.0,
+      "mrp": 6398.0,
+      "in_stock": null,
+      "external_id": null
+    },
+    "source": {
+      "reading": 165
+    }
+  },
+  {
+    "variant_slug": "bigmuscles-nutrition-titan-whey-rich-chocolate-1kg",
+    "read_at": "2026-12-22T13:31:15+00:00",
+    "expect": {
+      "url": "https://bigmusclesnutrition.com/products/titan-whey",
+      "price": 1699.0,
+      "mrp": 2999.0
+    },
+    "set": {
+      "url": "https://bigmusclesnutrition.com/products/titan-whey",
+      "price": 3599.0,
+      "mrp": 3599.0,
+      "in_stock": false,
+      "external_id": "67688346845283"
+    },
+    "source": {
+      "reading": 228,
+      "expect_price": 2999.0,
+      "expect_mrp": 2999.0
+    }
+  }
+]
