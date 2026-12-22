@@ -3,6 +3,7 @@
 import httpx
 from src.pricing.d2c import (
     StoreVariant,
+    load_d2c_links,
     match_page_offer,
     match_variant,
     parse_products_json,
@@ -238,6 +239,17 @@ def test_page_without_price_data_is_skipped_not_failed():
     pages = FakePages({"https://brand.in/products/whey": []})
     summary = poll_d2c_prices(db, FakeFeed({"brand.in": httpx.ConnectError("404")}), page_reader=pages)
     assert "no price data" in summary.skipped[0] and summary.failed_stores == []
+
+
+# ---- loading links ----
+
+def test_load_d2c_links_reads_past_the_database_row_limit():
+    ids = [f"l{n:04d}" for n in range(2041)]
+    rows = [{"id": i, "platform": "d2c", "url": "https://brand.in/products/whey"} for i in reversed(ids)]
+    rows.insert(5, {"id": "l0003a", "platform": "amazon", "url": "https://www.amazon.in/s?k=whey"})
+    for max_rows in (1000, 300):  # 300: a server limit below our page size must not end the read early
+        loaded = [link["id"] for link in load_d2c_links(FakeDb({"redirect_links": rows}, max_rows=max_rows))]
+        assert loaded == ids  # every D2C link, once each
 
 
 # ---- polling ----

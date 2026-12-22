@@ -1100,3 +1100,6 @@ manual|single-yoga-bar-10g-protein-wafer-bars-strawberry-pop-single-bar-40g|cook
 manual|single-yoga-bar-26g-protein-shake-cold-coffee-pack-of-6-single-bottle-250ml|rtd-drinks|Yoga Bar
 manual|single-yoga-bar-26g-protein-shake-double-chocolate-single-bottle-250ml|rtd-drinks|Yoga Bar
 manual|single-yoga-bar-power-up-20g-protein-bar-choco-peanut-butter-single-bar-70g|protein-bars|Yoga Bar
+manual|amul-high-protein-cubes-190g-pack-of-5|dairy|Amul
+manual|amul-high-protein-dark-chocolate-peanut-spread-250g-pack-of-2|protein-spreads|Amul
+manual|amul-high-protein-wheat-flour-65g-pack-of-30-sachets|staples|Amul

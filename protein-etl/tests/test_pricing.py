@@ -196,12 +196,25 @@ def test_trigger_revalidate():
 class FakeQuery:
     def __init__(self, db, table):
         self.db, self.table, self.filters, self.op, self.payload = db, table, {}, "select", None
+        self.after, self.order_by, self.max_rows = {}, None, db.max_rows
 
     def select(self, *_):
         return self
 
     def eq(self, column, value):
         self.filters[column] = value
+        return self
+
+    def gt(self, column, value):
+        self.after[column] = value
+        return self
+
+    def order(self, column):
+        self.order_by = column
+        return self
+
+    def limit(self, count):
+        self.max_rows = min(count, self.db.max_rows)
         return self
 
     def single(self):
@@ -223,12 +236,17 @@ class FakeQuery:
                 r.update(self.payload)
         elif self.op == "insert":
             self.db.rows[self.table].append(dict(self.payload))
+        elif self.op == "select":
+            rows = [r for r in rows if all(r[k] > v for k, v in self.after.items())]
+            if self.order_by:
+                rows.sort(key=lambda r: r[self.order_by])
+            rows = rows[: self.max_rows]  # like Supabase: extra rows are dropped without an error
         return SimpleNamespace(data=rows[0] if self.op == "single" else rows)
 
 
 class FakeDb:
-    def __init__(self, rows):
-        self.rows = rows
+    def __init__(self, rows, max_rows=1000):
+        self.rows, self.max_rows = rows, max_rows
 
     def table(self, name):
         return FakeQuery(self, name)

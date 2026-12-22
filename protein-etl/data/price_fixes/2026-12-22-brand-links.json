@@ -1,0 +1,276 @@
+[
+  {
+    "variant_slug": "anveshan-khapli-multigrain-stone-ground-atta-2kg-pouch",
+    "read_at": "2026-12-22T12:59:30+00:00",
+    "expect": {
+      "url": "https://www.anveshan.farm/products/khapli-multigrain-atta",
+      "price": 198.0,
+      "mrp": 240.0
+    },
+    "set": {
+      "url": "https://www.anveshan.farm/products/khapli-multigrain-atta",
+      "price": 360.0,
+      "mrp": 360.0,
+      "in_stock": true,
+      "external_id": "48130399207616"
+    },
+    "source": {
+      "manual_handle": "anveshan-khapli-multigrain-stone-ground-atta"
+    }
+  },
+  {
+    "variant_slug": "one-science-nutrition-100-plant-pea-protein-isolate-rich-chocolate-1kg",
+    "read_at": "2026-12-22T12:59:30+00:00",
+    "expect": {
+      "url": "https://onesciencenutrition.com/products/one-science-nutrition-plant-protein-pea-protein-isolate-1kg",
+      "price": 2499.0,
+      "mrp": 3199.0
+    },
+    "set": {
+      "url": "https://onesciencenutrition.in/products/one-science-nutrition-plant-protein-pea-protein-isolate-1kg",
+      "price": 1899.0,
+      "mrp": 2999.0,
+      "in_stock": true,
+      "external_id": "52704931152192"
+    },
+    "source": {
+      "reading": 282
+    }
+  },
+  {
+    "variant_slug": "one-science-nutrition-high-protein-muesli-dark-choco-crunchy-dark-choco-crunchy-400g",
+    "read_at": "2026-12-22T12:59:35+00:00",
+    "expect": {
+      "url": "https://onesciencenutrition.com/products/one-science-nutrition-high-protein-muesli-dark-choco-crunchy",
+      "price": 499.0,
+      "mrp": 649.0
+    },
+    "set": {
+      "url": "https://onesciencenutrition.in/products/one-science-nutrition-high-protein-muesli-dark-choco-crunchy",
+      "price": 350.0,
+      "mrp": 399.0,
+      "in_stock": true,
+      "external_id": "52099161227584"
+    },
+    "source": {
+      "reading": 284
+    }
+  },
+  {
+    "variant_slug": "one-science-nutrition-high-protein-oats-dark-chocolate-dark-chocolate-400g",
+    "read_at": "2026-12-22T12:59:40+00:00",
+    "expect": {
+      "url": "https://onesciencenutrition.com/products/one-science-nutrition-high-protein-oats-dark-chocolate",
+      "price": 449.0,
+      "mrp": 599.0
+    },
+    "set": {
+      "url": "https://onesciencenutrition.in/products/one-science-nutrition-high-protein-oats-dark-chocolate",
+      "price": 350.0,
+      "mrp": 399.0,
+      "in_stock": true,
+      "external_id": "52091487322432"
+    },
+    "source": {
+      "reading": 283
+    }
+  },
+  {
+    "variant_slug": "one-science-nutrition-iso-gold-100-whey-isolate-chocolate-charge-907g",
+    "read_at": "2026-12-22T12:59:44+00:00",
+    "expect": {
+      "url": "https://onesciencenutrition.com/products/iso-gold-protein-5lbs",
+      "price": 3899.0,
+      "mrp": 4699.0
+    },
+    "set": {
+      "url": "https://onesciencenutrition.in/products/iso-gold-protein",
+      "price": 4999.0,
+      "mrp": 6499.0,
+      "in_stock": true,
+      "external_id": "68098281537856"
+    },
+    "source": {
+      "reading": 272,
+      "shared_link": "ISO Gold Vanilla 2.27kg uses the same record and is not part of this fix"
+    }
+  },
+  {
+    "variant_slug": "one-science-nutrition-iso-gold-100-whey-isolate-chocolate-charge-227kg",
+    "read_at": "2026-12-22T12:59:44+00:00",
+    "expect": {
+      "url": "https://onesciencenutrition.com/products/iso-gold-protein-5lbs",
+      "price": 7999.0,
+      "mrp": 9999.0
+    },
+    "set": {
+      "url": "https://onesciencenutrition.in/products/iso-gold-protein",
+      "price": 8499.0,
+      "mrp": 11499.0,
+      "in_stock": true,
+      "external_id": "51142700826944"
+    },
+    "source": {
+      "reading": 273,
+      "shared_link": "ISO Gold Vanilla 2.27kg uses the same record and is not part of this fix"
+    }
+  },
+  {
+    "variant_slug": "one-science-nutrition-iso-gold-100-whey-isolate-cafe-mocha-227kg",
+    "read_at": "2026-12-22T12:59:44+00:00",
+    "expect": {
+      "url": "https://onesciencenutrition.com/products/iso-gold-protein-5lbs",
+      "price": 7999.0,
+      "mrp": 9999.0
+    },
+    "set": {
+      "url": "https://onesciencenutrition.in/products/iso-gold-protein",
+      "price": 8499.0,
+      "mrp": 11499.0,
+      "in_stock": true,
+      "external_id": "51142700794176"
+    },
+    "source": {
+      "reading": 275,
+      "shared_link": "ISO Gold Vanilla 2.27kg uses the same record and is not part of this fix"
+    }
+  },
+  {
+    "variant_slug": "one-science-nutrition-ripped-professional-whey-protein-chocolate-181kg",
+    "read_at": "2026-12-22T12:59:54+00:00",
+    "expect": {
+      "url": "https://onesciencenutrition.com/products/ripped-professional-whey-4lbs",
+      "price": 5299.0,
+      "mrp": 6499.0
+    },
+    "set": {
+      "url": "https://onesciencenutrition.in/products/ripped-professional-whey-4lbs",
+      "price": 5999.0,
+      "mrp": 8999.0,
+      "in_stock": true,
+      "external_id": "51142698860864"
+    },
+    "source": {
+      "reading": 280
+    }
+  },
+  {
+    "variant_slug": "one-science-nutrition-ripped-professional-whey-protein-vanilla-181kg",
+    "read_at": "2026-12-22T12:59:54+00:00",
+    "expect": {
+      "url": "https://onesciencenutrition.com/products/ripped-professional-whey-4lbs",
+      "price": 5299.0,
+      "mrp": 6499.0
+    },
+    "set": {
+      "url": "https://onesciencenutrition.in/products/ripped-professional-whey-4lbs",
+      "price": 5999.0,
+      "mrp": 8999.0,
+      "in_stock": true,
+      "external_id": "51142701449536"
+    },
+    "source": {
+      "reading": 281
+    }
+  },
+  {
+    "variant_slug": "max-protein-7-grain-protein-cookie-choco-chips-55g-cookie",
+    "read_at": "2026-12-22T13:01:38+00:00",
+    "expect": {
+      "url": "https://ritebite.com/products/max-protein-7-grain-cookie-choco-chips",
+      "price": 50.0,
+      "mrp": 50.0
+    },
+    "set": {
+      "url": "https://maxprotein.in/products/max-protein-choco-chips-cookie",
+      "price": 50.0,
+      "mrp": 50.0,
+      "in_stock": false,
+      "external_id": "44024750735582"
+    },
+    "source": {
+      "manual_handle": "max-protein-7-grain-protein-cookie-choco-chips"
+    }
+  },
+  {
+    "variant_slug": "max-protein-7-grain-protein-cookie-nuts-seeds-55g-cookie",
+    "read_at": "2026-12-22T13:01:38+00:00",
+    "expect": {
+      "url": "https://ritebite.com/products/max-protein-7-grain-cookie-nuts-seeds",
+      "price": 50.0,
+      "mrp": 50.0
+    },
+    "set": {
+      "url": "https://maxprotein.in/products/max-protein-nuts-seeds-cookie",
+      "price": 50.0,
+      "mrp": 50.0,
+      "in_stock": true,
+      "external_id": "44024787173598"
+    },
+    "source": {
+      "manual_handle": "max-protein-7-grain-protein-cookie-nuts-seeds"
+    }
+  },
+  {
+    "variant_slug": "max-protein-7-grain-protein-cookie-oats-raisins-55g-cookie",
+    "read_at": "2026-12-22T13:01:38+00:00",
+    "expect": {
+      "url": "https://ritebite.com/products/max-protein-7-grain-cookie-oats-raisins",
+      "price": 50.0,
+      "mrp": 50.0
+    },
+    "set": {
+      "url": "https://maxprotein.in/products/max-protein-oats-raisins-cookie",
+      "price": 50.0,
+      "mrp": 50.0,
+      "in_stock": true,
+      "external_id": "44024771281118"
+    },
+    "source": {
+      "manual_handle": "max-protein-7-grain-protein-cookie-oats-raisins"
+    }
+  },
+  {
+    "variant_slug": "muscle-nectar-whey-isolate-27g-protein-dutch-chocolate-1kg",
+    "read_at": "2026-12-17T06:52:57+00:00",
+    "expect": {
+      "url": "https://musclenectar.com/products/muscle-nectar-whey-isolate-27g-protein-enzymes",
+      "price": 2799.0,
+      "mrp": 3199.0
+    },
+    "set": {
+      "url": "https://musclenectar.com/products/muscle-nectar-whey-isolate-27g-protein-enzymes",
+      "price": 5499.0,
+      "mrp": 6398.0,
+      "in_stock": null,
+      "external_id": null
+    },
+    "source": {
+      "reading": 165,
+      "variant_index": 1
+    },
+    "hold": "price last read by the checker on 17 Dec; the store refused this PC on 22 Dec, so stock and MRP are not re-checked"
+  },
+  {
+    "variant_slug": "bigmuscles-nutrition-titan-whey-rich-chocolate-1kg",
+    "read_at": "2026-12-17T06:52:57+00:00",
+    "expect": {
+      "url": "https://bigmusclesnutrition.com/products/titan-whey",
+      "price": 1699.0,
+      "mrp": 2999.0
+    },
+    "set": {
+      "url": "https://bigmusclesnutrition.com/products/titan-whey",
+      "price": 3599.0,
+      "mrp": 3599.0,
+      "in_stock": null,
+      "external_id": null
+    },
+    "source": {
+      "reading": 228,
+      "expect_price": 2999.0,
+      "expect_mrp": 2999.0
+    },
+    "hold": "price last read by the checker on 17 Dec; the store refused this PC on 22 Dec, so stock and MRP are not re-checked"
+  }
+]
