@@ -25,6 +25,7 @@ except (ImportError, ModuleNotFoundError):
 
 REQUEST_INTERVAL_S = 1.0
 PAGE_LIMIT = 250
+LINK_PAGE_SIZE = 1000  # database rows per request
 MAX_PAGES = 6  # 1,500 products per store is far more than any brand here
 MAX_FAILED_STORE_SHARE = 0.3  # the run is reported as failed when more stores than this are unreachable
 USER_AGENT = "ProteinDiscoveryEngine/0.1 (price check; contact via site)"
@@ -255,6 +256,31 @@ def _is_live_variant(link: dict) -> bool:
     return variant.get("is_active", True) is not False and product.get("is_active", True) is not False
 
 
+def load_d2c_links(db: Any) -> list[dict]:
+    """Every D2C redirect link, read in pages.
+
+    Supabase returns at most 1,000 rows per request and drops the rest without an error. Each page asks
+    for the rows after the last ID seen, so no link is skipped or repeated, and it stops on an empty
+    page, so it also works if the server's row limit is ever lower than LINK_PAGE_SIZE.
+    """
+    links: list[dict] = []
+    while True:
+        query = (
+            db.table("redirect_links")
+            .select(
+                "id, variant_id, url, external_id, platform_price_inr, in_stock, "
+                "product_variants(sku, variant_name, is_active, products(is_active))"
+            )
+            .eq("platform", "d2c")
+        )
+        if links:
+            query = query.gt("id", links[-1]["id"])
+        page = query.order("id").limit(LINK_PAGE_SIZE).execute().data
+        if not page:
+            return links
+        links.extend(page)
+
+
 def poll_d2c_prices(
     db: Any,
     feed: StoreFeed,
@@ -277,18 +303,8 @@ def poll_d2c_prices(
     (e.g. by a CI time limit) keeps every variant it already saved consistent.
     """
     summary = D2CSummary()
-    links = (
-        db.table("redirect_links")
-        .select(
-            "id, variant_id, url, external_id, platform_price_inr, in_stock, "
-            "product_variants(sku, variant_name, is_active, products(is_active))"
-        )
-        .eq("platform", "d2c")
-        .execute()
-        .data
-    )
     # Retired products and variants keep their links (decision Q13) but are not polled.
-    links = [link for link in links if _is_live_variant(link)]
+    links = [link for link in load_d2c_links(db) if _is_live_variant(link)]
 
     by_host: dict[str, list[dict]] = {}
     for link in links:

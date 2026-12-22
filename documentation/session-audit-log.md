@@ -4807,3 +4807,358 @@ parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (
   - `computePer100g` added to the `@/lib/utils` import.
   - Badges row above the image and the Net Wt / Serving footer unchanged.
 - Checks: `tsc --noEmit` exit 0; `eslint src/components/product/ProductDetail.tsx` exit 0. No tests run, not committed, not pushed. Visual check on PC via `npm run dev` pending. Old file backed up outside the repo.
+
+### Entry 214 — Tests run, Entries 206-213 committed and pushed to `nobundles` (19 Dec 2026, 19:52 IST)
+
+- parth: "okay run tests if any and then commit and push to github".
+- Checked first: branch `nobundles`, HEAD `699a91c`, working tree had exactly the 7 modified files from Entries 206-213 plus the untracked `protein-etl/scratch/bundles/` folder.
+- Tests: `npm test` (vitest run) in `protein-web`: 21 test files, 228 tests, all passed (2.01s). No test failures, no code changes made.
+- Staged only these 7 files (the untracked `protein-etl/scratch/bundles/` files were left alone, not staged):
+  `documentation/session-audit-log.md`, `protein-web/src/components/cart/MobileCompareBar.tsx`, `protein-web/src/components/layout/Navbar.tsx`, `protein-web/src/components/product/ProductCard.tsx`, `protein-web/src/components/product/ProductDetail.tsx`, `protein-web/src/components/product/ProteinTierBadge.tsx`, `protein-web/src/components/product/RedirectButtons.tsx`.
+- Staged stat: 7 files, +810 / −410. `Navbar.tsx` showed 531 changed lines, so I checked it was not a line-ending rewrite: `git diff --cached --stat --ignore-cr-at-eol` gave the identical count (255+/276−), and the file went from 434 to 416 lines, which matches the Entry 211 restructure (two bars merged into one strip, re-indented). Git printed only LF→CRLF working-copy warnings (`core.autocrlf=true`); the index stores LF as before.
+- Commit `9bca077` on `nobundles`: "feat(web): product page layout, sticky compare bar, flip-to-nutrition, adaptive navbar (audit Entries 206-213)", message written to a temp file outside the repo and passed with `git commit -F`.
+- Push: `git push origin nobundles`, normal fast-forward (`2325f70..9bca077`), no force. This put 3 commits on `origin/nobundles`: `5150bb5`, `699a91c`, `9bca077`. No other branch touched, nothing merged, no PR opened.
+- After push: `git log --oneline origin/nobundles -4` = `9bca077`, `699a91c`, `5150bb5`, `2325f70`; `git status --short` showed only `?? protein-etl/scratch/bundles/`.
+- This entry itself was written after the push, so `documentation/session-audit-log.md` is modified again and not committed.
+
+### Entry 215 — New product wave (83 approved): 1 card added locally, 12 dropped or merged, 70 blocked by HTTP 429 (22 Dec 2026, 16:38 IST)
+
+- **Approval**: parth chose "Add all 83" on the card "Choose which of the new products to add to the catalogue" (22 Dec 2026). The card said to drop anything that can't be verified and to show parth the result before anything goes live. Done through Remote Control on parth's Windows PC. Local files only.
+- **State before**: branch `nobundles`, HEAD `9bca077`; uncommitted `documentation/session-audit-log.md` (Entry 214) and untracked `protein-etl/scratch/bundles/`, both left alone. `picks.txt` 1,102 lines (last: Yoga Bar Choco Peanut Butter single bar), 1,002 readings, 563 cards.
+- **Duplicate check**: searched `seedCatalog.json`, `picks.txt` and `data/retirements/*.json` by brand and product name. None of the 83 is a duplicate by name. Not settled: Lo! Foods Madras Mixture against the existing "Keto South Indian Mixture (Low Carb)", because its label could not be read. The live database was not queried.
+- **Blocked, 70 products**: `shop.brbchips.com` (BRB, 2), `www.healthybinge.co.in` (The Healthy Binge, 2), `prolicious.com` (34), `fitfeast.in` (13), `www.nuvie.co.in` (5), `rizebar.in` (3), `goatlife.co.in` (7) and `proteinchef.fit` (Lo! Foods, 4) each answered HTTP 429 to the first request. One request per store, 1 s apart, to `/products/<handle>.js` (the repo's own script uses `/products/<handle>.json`). The response headers were not saved, so any Retry-After value is unknown.
+  - `agent-guide-product-scraping.md` line 13: "If a store returns 403/429, stop for that store." It says nothing about a later retry, so none was made and no other route was tried.
+  - No python, node or curl process was running on the PC when checked afterwards (16:31 IST), and no scheduled task mentions python, node or this project. Entry 159 already noted that Shopify limits unsigned bots strictly.
+- **Added, 1 card**: Amul High Protein Cubes, `amul-high-protein-cubes`, picks line 1103, category `dairy`.
+  - Source: `shop.amul.com/en/product/amul-high-protein-cubes-190-g-or-pack-of-5`, opened in the built-in browser. Rs 400, no discount, "Sold Out" that day, so `available` is false.
+  - The plan listed 5 flavour cards (Peri Peri, Korean Kimchi, Tandoori, Cheese & Herbs, Tomato). The box shows one product, cheese flavour, 5 packs x 38 g = 190 g, plus 5 free 10 g seasoning sachets. So it is one pack card, and the other 4 planned cards don't exist as products.
+  - Label read from `07-ni-table` and confirmed on the back-of-box photo `03-bop`, per 38 g: 150 kcal, protein 25.0 g, carbs 4.0 g, fat 3.8 g, saturated 2.8 g, trans 0.0 g, cholesterol 12 mg, total and added sugars 0.0 g, sodium 215 mg. Fibre is not printed (null in the reading; the build's model shows it as 0.0, as for every other product). Ingredients from `06-ingredients`.
+  - The seasoning sachets have their own label (16 kcal, 1.6 g added sugar, 135 mg sodium each). They are not in the numbers; the card description says so, and the card has no "No Added Sugar" tag.
+  - Only the Amul store link, per the Amul rule. Image: Amul's own front-of-pack photo on `shop.amul.com`, no Storage upload needed.
+  - Category to confirm: the box prints "Indian Snacks & Savouries (18.2.4)", but the other Amul protein foods (paneer, lassi, buttermilk) are in `dairy`.
+- **Dropped, 8 Akshayakalpa products** (High Protein Milk Plain, Elaichi, Vanilla, Strawberry, Kesar Elaichi, Coffee, Cinnamon 250 ml; High Protein Probiotic Dahi 400 g): the products are real, but no readable nutrition table or ingredient list was found on akshayakalpa.org.
+  - Checked the high-protein-milk and curd pages, all product photos, 4 blog posts and their images, and the sitemap. The photos show the front and a marketing side panel. The one photo showing the nutrition side of a carton is too small to read.
+  - Printed on pack fronts or page text only: milk 25 g protein, 162 kcal (page text: 111.3 mg sodium for plain); dahi 28 g protein, 243 kcal. Carbs and exact fat are not given, so nothing was entered.
+  - The first two requests to this site were about 1 s apart; after its robots.txt (Crawl-Delay: 20) was read, requests were 20 s apart.
+- **Checks**:
+  - Baseline rebuild before any change reproduced `seedCatalog.json` and `seed_products.json` exactly.
+  - `build_demo_catalog.py`: exit 0, 564 cards. 16 PROBLEM lines, all existing "IMAGE DROPPED" lines for HealthKart and Flipkart images; none for the new card. Slug diff: 1 added (`amul-high-protein-cubes`), 0 gone, 0 changed.
+  - `verify_demo_catalog.py --only 1103 --sample 1`: 0 errors, 1 warning (protein density 66% is above the usual 3-35% for dairy; it matches the label, 25 g in 38 g). Report `documentation/data-quality/2026-12-22.md`.
+  - `seed.py --dry-run --slugs-file data/waves/wave6_slugs.json`: exit 0, 1 product, Rs 3.20 per g protein, Tier 2, 0 red flags.
+  - Image audit: ran only the script's own `image_problem` and `fetch_problem` functions on the new image URL, which passed. The full `audit_image_urls.py` was not run, because it would send hundreds of requests to Shopify's image servers while Shopify stores are refusing this PC.
+- **Files changed**: `protein-etl/data/demo_catalog/picks.txt`, `readings.jsonl` and `manual_entries.jsonl` (+1 line each), `protein-etl/data/seed_products.json`, `protein-web/src/data/seedCatalog.json`, new `protein-etl/data/waves/wave6_slugs.json`, new `documentation/data-quality/2026-12-22.md`, and this log.
+- **Not done**: no live seed, retirement, Storage upload, commit, push, Apify run, unit tests, lint or web build.
+
+### Entry 216 — One approved retry of the blocked stores: Prolicious refused again, all 70 products still blocked (22 Dec 2026, 17:47 IST)
+
+- **Approval**: parth chose "Retry slowly, once" on the card "Approve a slow retry of the eight stores that refused your PC?" (22 Dec 2026, 17:46 IST). The card said: one request to Prolicious at least an hour after the first refusal; if it works, go store by store and stop at any new refusal.
+- **Request sent**: one GET at 17:47 IST, about 80 minutes after the first refusal, to `https://prolicious.com/products/protein-aloo-bhujia.json` (the public product feed that `find_label_photos.py` uses).
+- **Answer**: HTTP 429, body `local_rate_limited`. Main headers: `retry-after: 60`; `accept-signature: sig1=("@authority" "signature-agent";key="sig1");created;expires;tag="web-bot-auth"`; `server: cloudflare`; `x-dc: gcp-asia-southeast1`.
+  - The `accept-signature` header with the `web-bot-auth` tag asks automated clients to sign their requests. That fits the Entry 159 finding that Shopify gives unsigned bots its strictest limits, so waiting longer may not help. This is a reading of the header, not something Shopify confirmed.
+- **Stopped there**: no second request to Prolicious despite the 60-second Retry-After, because the approval was for one try. No request to the other 7 stores. No other route was tried.
+- **Result**: the 70 products at BRB, The Healthy Binge, Prolicious, FitFeast, Nuvie, Rize, GOAT Life and Lo! Foods are not added and not judged; no label was seen. The catalogue is unchanged since Entry 215 (564 cards, `wave6_slugs.json` holds only `amul-high-protein-cubes`), so the build and checks were not run again. The Amul cubes stay in `dairy` for now.
+- **Files changed**: this log only. No commit, push, live seed, Storage upload or Apify run.
+
+### Entry 217 — Shopify access plan: read-only trace, and one test request under our real bot name (refused) (22 Dec 2026, 17:53 IST)
+
+- **Approvals (parth, decision cards, 22 Dec 2026)**: "Apply for Shopify access" (17:49 IST): the card said parth gets a plan for signing our requests and registering with Shopify. "Yes, run one test" (17:52 IST): one request to Prolicious from this PC under our real bot name, stop if refused, no project code changes.
+- **Trace (read-only, no brand store contacted, no code changed)**:
+  - Store requests are made in several places with no shared fetch helper: the poller (`protein-etl/src/pricing/d2c.py:94-113` product feeds, `pages.py:85-100` product pages), discovery (`src/discovery/pipeline.py`, `images.py`, `src/parsers/shopify.py`), the link check (`src/cli.py:262`, `src/links.py:26`) and catalogue scripts (`scripts/find_label_photos.py`, `verify_demo_catalog.py --live`, `audit_image_urls.py`), plus dozens of older one-off scripts. None reads Retry-After.
+  - The poller sends `ProteinDiscoveryEngine/0.1 (price check; contact via site)`; most of the hand-run scripts send a Chrome User-Agent.
+  - Existing problem, not changed: after a 429 on a store's feed, the poller goes on to request that store's product pages one by one (`d2c.py:334-341`).
+  - Local catalogue: 75 brand-store hosts, 951 links. 53 hosts (768 links) have Shopify-hosted images on record; the repo has no "is Shopify" field.
+  - `protein-web` server routes never contact brand stores. Visitors' browsers load `cdn.shopify.com` images directly.
+  - `/.well-known/` can be served by Next.js; nothing is set up. The live privacy page shows no contact address (`NEXT_PUBLIC_CONTACT_EMAIL` appears to be unset), although the poller's name says "contact via site".
+  - `cryptography` is installed on this PC but is not declared in `protein-etl/pyproject.toml`.
+  - Public GitHub Actions run list: `poll-d2c-prices.yml` runs #7 to #21 (scheduled, 17 to 22 Dec) all succeeded in about 9 to 12 minutes. A refusal across all Shopify stores would have failed the job (limit: 30% of stores unreachable). Refusals at a few stores can't be ruled out without the logs.
+- **Test**: one GET at 17:52:42 IST to `https://prolicious.com/products/protein-aloo-bhujia.js` with httpx, the poller's exact User-Agent, otherwise default httpx headers, redirects and retries off.
+  - Answer: HTTP 429, body `local_rate_limited` (18 bytes, plain text, no product JSON). `retry-after: 60`, `accept-signature: sig1=("@authority" "signature-agent";key="sig1");created;expires;tag="web-bot-auth"`, `server: cloudflare`, `x-request-id: 465d31ce-6d57-4b80-9b13-501f4897208a-1797942162`.
+  - Meaning: the refusal does not depend on the Chrome name alone, because our own bot name is refused too. Prolicious is not one of the poller's stores, so this test does not show whether the poller's stores would accept or refuse this PC.
+  - Nothing else was requested. Status, headers and body are saved outside the repo.
+- **Requests to Prolicious today**: 3 (16:27, 17:47 and 17:52 IST), all 429.
+- **Files changed**: this log only. No commit, push, live seed, Storage upload or Apify run.
+
+### Entry 218 — Checked whether another source than the Shopify stores can supply the 70 blocked products (read-only) (22 Dec 2026, 18:01 IST)
+
+- **Ask (parth)**: "cant we use another platform rather than shopify?"
+- **Open Food Facts** (free public database, already used by `protein-etl/src/discovery/open_food_facts.py`): searched its public API by brand, 7 s apart, then one slower retry for lookups that answered HTTP 503.
+  - Found: Prolicious 2, FitFeast 2, Nuvie 1, BRB 8, The Healthy Binge 1, GOAT Life 0. Rize and Lo! Foods not settled (still 503 on the retry; the "rize-bar" spelling gave 0).
+  - None of the 14 entries came back with a label photo or an ingredient list, so none meets the rule that numbers are read from the pack label. Nothing was taken from it.
+- **Amul's own store** (not Shopify, readable, page opened earlier today for Entry 215) lists protein items that are not in the catalogue: Kool Protein Milkshake 180 ml in Vanilla, Chocolate, Arabica Coffee and Kesar; High Protein Dark Chocolate Peanut Spread 250 g; High Protein Wheat Flour sachets (sold out). Offered to parth, not added.
+- **Files changed**: this log only. No brand store was contacted for this check. No commit or push.
+
+### Entry 219 — Wave 6: two more Amul products prepared locally; the 70 Shopify-store products left out (22 Dec 2026, 18:08 IST)
+
+- **Decisions (parth, decision cards, 22 Dec 2026)**: "Leave the 70 out for now" and "Prepare the 6 more Amul items first" (labels read, unverifiable ones dropped, then one question about putting these and the cubes live together). parth also said they have no Shopify account. The coordinator's note: stop all Shopify access work (signing, registration) and send those stores no more requests. None were sent.
+- **Checked first**: none of the 6 is in `picks.txt`, the readings or a retirement list. The four Amul shakes retired in Wave 1 (Rose, Cafe Latte, Kesar, Chocolate, 200 ml) are different products.
+- **Added (2)**, one pack size each, which is all Amul's store sells:
+  - `amul-high-protein-dark-chocolate-peanut-spread` (picks line 1104, protein-spreads): 2 x 250 g, Rs 500, in stock, 200 g protein per pack, Rs 2.50/g. The label prints per 100 g (579 kcal, protein 40, carbs 14.8, fat 40, saturated 7.4, trans 0, cholesterol 8 mg, sugars 6, added 0, sodium 85 mg); stored per printed 25 g serving. Fibre is not printed, so the reading has null.
+  - `amul-high-protein-wheat-flour` (picks line 1105, staples): 30 x 65 g, Rs 1200, sold out that day, 600 g protein per pack, Rs 2.00/g. Values are the printed per-65 g column.
+  - Sources: the nutrition, ingredient and back-of-pack images on shop.amul.com. The store's label image and the pack photo agree.
+- **Dropped (4)**: Amul Kool Protein Milkshake Vanilla, Chocolate, Arabica Coffee and Kesar. The Wave 3 reason (Entries 121-123) still holds. The labels are readable, but print 133 kcal while the printed macros give about 163-164 kcal, over the allowed gap of 26.6. The likely cause is the maltitol sweetener (965), and no label image prints its amount.
+- **Checks**:
+  - `build_demo_catalog.py`: exit 0; 16 PROBLEM lines, the same known HealthKart/Flipkart image drops, none for Amul.
+  - Before/after: 564 to 566 cards in both `seed_products.json` and `seedCatalog.json`; 2 added, 0 gone, 0 changed.
+  - `verify_demo_catalog.py --only 1103,1104,1105 --sample 3`: 0 errors, 1 warning (total for the three; the cubes' known protein density warning, Entry 215).
+  - `seed.py --dry-run --slugs-file data/waves/wave6_slugs.json`: exit 0, 3 products, 0 red flags.
+  - The 3 pack images: HTTP 200, image/png. Only these were checked.
+- **For the live step (read-only)**: `shop.amul.com` is already an allowed image host in `protein-web/next.config.ts`, and active live Amul cards already use images from it, so no Storage upload is needed. A read-only query of the live products table found none of the 3 slugs.
+- **Known display point**: the build turns an unprinted fibre value into 0 (existing behaviour), so the spread and cubes cards carry fibre 0 although their labels print none. Not changed.
+- **Files changed**: `picks.txt` (+2), `manual_entries.jsonl` (+2), `readings.jsonl` (+2), `seed_products.json`, `seedCatalog.json`, `protein-etl/data/waves/wave6_slugs.json` (now 3 slugs), `documentation/data-quality/2026-12-22.md`, this log.
+- **Not done**: live seed, Storage upload, commit, push, project unit tests.
+- **Stock status check**: the built cards carry `is_available` false for the cubes and the flour and true for the spread; `ProductCard.tsx` shows "Out of stock" from it. The seed does not write a stock flag on the store link itself, so by code reading the buy button will not say "Out of stock" until a price check sets it. Existing behaviour, not changed.
+
+### Entry 220 — Wave 6 seeded live: 3 Amul products; live pages not checked because of a Cloudflare bot check (22 Dec 2026, 18:13 IST)
+
+- **Approval (parth, decision card, 22 Dec 2026)**: "Yes, put all 3 live" (cubes, peanut spread, wheat flour; no commit or push).
+- **Before writing**: `wave6_slugs.json` held exactly the 3 slugs; none on a retirement list; none in the live database; the Amul brand and the 3 categories already existed. Live: 636 products (564 active), 1,099 variants (1,011 active), 5,305 links.
+- **Seed**: `python scripts/seed.py --slugs-file data/waves/wave6_slugs.json` from `protein-etl`, once, at 18:12 IST, exit 0, mode LIVE.
+- **After (read-only comparison of every row in products, variants, links, brands and categories)**: 639 products (567 active), 1,102 variants (1,014 active), 5,308 links. Exactly 3 products, 3 variants and 3 links added; 0 removed; 0 existing rows changed.
+  - `amul-high-protein-cubes`: dairy, Rs 400, 25 g protein per 38 g, Rs 3.20/g, Tier 2, `is_available` false.
+  - `amul-high-protein-dark-chocolate-peanut-spread`: protein-spreads, Rs 500, 10 g per 25 g, Rs 2.50/g, Tier 3, `is_available` true.
+  - `amul-high-protein-wheat-flour`: staples, Rs 1200, 20 g per 65 g, Rs 2.00/g, Tier 2, `is_available` false.
+  - All three have the Amul pack image and the shop.amul.com link. The links have `in_stock` null, as expected (Entry 219).
+- **Cache refresh**: the project's `trigger_revalidate` was called once against the live endpoint and returned False. It does not report the status code. Not retried.
+- **Live pages NOT verified**: each of the 3 product pages, opened once in the built-in browser on this PC, answered HTTP 429 with Cloudflare's "Performing security verification / Verify you are human" page. The check was not completed or worked around. The failed refresh is probably the same block, but that is not confirmed. Whether other visitors see it is unknown.
+- **Expected without the refresh** (from the code): product, category, explore pages and `/api/catalog` renew within 1 hour of a visit; the home and best pages within 24 hours.
+- **To undo**: set `is_active` to false for the 3 products and their variants (a live write, needs parth's approval).
+- **Files changed**: this log only. No commit, push, Storage upload, other live write or tests.
+
+### Entry 221 — Catalogue review: how many more products are needed for launch (read-only) (22 Dec 2026, 18:17 IST)
+
+- **Ask (parth)**: "take a look at our catalog and tell me how much more products are needed for this project to be deployed and users can use it as intended."
+- **Method**: read-only. Used the live database copy taken after the Entry 220 seed, plus read-only queries of `location_prices` and `variant_red_flags`, and row counts of `price_history` and `availability_reports`. No fixed launch number exists in the documents; `catalog-expansion-plan-2026-12-13.md` set a growth goal of about 625-645 cards, counted before powder and gainer flavours were grouped onto shared cards.
+- **Catalogue**: 567 active products, 1,014 active variants, 69 brands, 11 categories. Powders 149, bars 82, savory snacks 55, spreads 47, staples 44, RTD drinks 43, cereals 34, adult nutrition 34, dairy 32 (3 brands, 19 Epigamia), cookies 26, mass gainers 21. All have an image and a brand-store link. 21 have no ingredient list; 74 have an unknown protein tier.
+- **Best lists** (10 places each; my re-count of the page rules): isolate 23, concentrate 49, vegan powder 47, bars without maltitol 46, bars under 5 g sugar 15, no-added-sugar spreads 17. All can be filled.
+- **Prices**:
+  - Quick commerce (Blinkit, Zepto, Instamart, Flipkart Minutes): only 28 products have ever been checked, at 3 pincodes; 15 of them got at least one price.
+  - Amazon: 0 prices and 0 direct product links (live Amazon lookups are off, Entry 176).
+  - Brand store: 173 products have never had their price confirmed by the poller; they show the price read when they were added. Entry 196 listed 29 dead links on 17 Dec; not re-checked.
+  - Apify free credit covers about 2,500 store checks a month (Entry 176), so about 600 product checks across 4 stores.
+- **Conclusion reported**: 0 more products are needed to launch. About 25 well-known items would be a useful top-up (a judgement, not a measured threshold). The gaps that matter are live price coverage, old or unconfirmed brand prices, the Cloudflare check seen in Entry 220, and the missing public contact email.
+- **Files changed**: this log only. No live write, commit, push, Apify run or tests.
+
+### Entry 222 — Unconfirmed brand prices, dead links, and what a daily free price refresh could cover (read-only) (22 Dec 2026)
+
+- **Ask (parth)**: "yes, also can you use the 20 free checks everyday for each product so that the users have a live price to look at?" The "yes" was to listing the 173 products with unconfirmed prices and the dead links, with proposed fixes.
+- **Method**: read-only. Live database reads, the 17 Dec poller log, one replay of the poller's own query, the Apify account's plan, limits, usage and past runs, and the actor's public docs. No Apify run started.
+
+**Unconfirmed prices**
+- 268 active links have no confirmed price; 255 of them cover the 173 products with none confirmed on any pack.
+- By cause (links / products): page gone 29/16; never checked 33/33; no readable price data 55/21; page read but pack not matched 34/16; not found in store feed 50/49; two packs share a listing 25/13; store refuses (HTTP 403) 24/23; held back as a >50% change 12/11; store domain gone 3/2; added 22 Dec and not polled 3/3.
+- **Bug found, not fixed**: `protein-etl/src/pricing/d2c.py:280-289` reads all d2c links in one request, and the database returned rows 0-999 of 1,041 (HTTP 206). 33 active links were not in the reply, and none of them has ever been confirmed. The fix is to read in pages.
+- 12 prices may be wrong (store price more than 50% different on 17 Dec). Not checked by hand.
+- **Dead links re-checked**: 3 requests, 3 s apart, with the poller's user agent. One Science Premium Whey now opens on onesciencenutrition.in (200); The Whole Truth Double Cocoa is still 404; www.epigamiastore.com answered 429, so all checks stopped. The other 13 pages are as of 17 Dec.
+
+**Daily free refresh**
+- Apify: Free plan, $5 a month, account limit $5, not a paying account. This cycle (7 Dec to 6 Jan) had used $0.60. Whether a payment method is on file is not shown by the API.
+- Cost per product at one pincode, 4 stores: $0.0104 measured average for searches (216 runs, 14-22 Dec), $0.0198 at most, $0.0080 when all 4 store item IDs are saved. So about 480 checks a month, not the "about 600" in Entry 221, which holds only when all 4 IDs are saved.
+- In those runs, 63 of 69 Instamart searches and 41 of 51 Zepto searches returned no products, mostly store errors (not charged).
+- At the measured cost, days between refreshes with all credit / half credit: 567 products 35/71; 100 products 6/12; 50 products 3/6.
+- A saved price shows as a store price only at the same pincode, with no age shown; elsewhere it shows as "Last seen Rs X near <pincode>", also without age.
+- The app has a per-run charge limit ($0.025) and a 30-minute pause on HTTP 402/403, but no daily or monthly cap of its own.
+- Popularity data is thin: `user_activity` has 69 events (68 returned) on 27 products; `outbound_clicks` does not exist in the live database.
+- **Files changed**: this log; new `documentation/data-quality/2026-12-22-unconfirmed-brand-prices.csv` and `.md`. No code, catalogue or live data change, commit, push or tests.
+
+### Entry 223 — Price checker now loads every brand-store link (22 Dec 2026)
+
+- **Approval (parth, 22 Dec 2026 18:27 IST)**: "Yes, prepare the main fixes", local preparation only. Covers Entries 223-225.
+- **Problem**: the d2c poller read all links in one request. The database returns at most 1,000 rows per request without an error, so 41 of 1,041 links were left out, 33 of them active.
+- **Flow traced**: `poll-d2c-prices.yml` (every 6 hours, from `main`) -> `poll-d2c-prices` command -> `poll_d2c_prices` -> links grouped per store -> store feed or page -> match -> price, stock and history written -> best price recomputed per store. Everything after the load uses the list it is given, so only the load changed.
+- **Change**: `protein-etl/src/pricing/d2c.py`: new `LINK_PAGE_SIZE` and `load_d2c_links(db)`. It orders by `id`, asks for rows after the last ID seen, and stops on an empty page. `poll_d2c_prices` calls it in place of the single query. The 50% guard is unchanged.
+- **Tests written, NOT run**: `test_load_d2c_links_reads_past_the_database_row_limit` in `tests/test_d2c.py`; the fake database in `tests/test_pricing.py` gained `gt`, `order`, `limit` and a row cap.
+- **Read-only proof on the live database**: database count 1,041; new loader 1,041 rows, 1,041 unique IDs, 961 active, 75 stores; old query 1,000 rows, 928 active. The 33 added: epigamia.com 14, humpyfarms 7, bigmuscles 4, nakpro 3, getphab 2, lofoods 2, asitis 1.
+- **Other queries with the same limit, NOT changed**: `src/pricing/poller.py:78-84` (Amazon poller, 1,082 links, already over, not in use); `scratch/cross_check_live_nutrition.py:12` (1,102 variants, already over); `protein-web/src/hooks/useLocationPrices.ts:65-69`; `protein-web/src/lib/data.ts:256-259` (639 products); `protein-web/src/lib/availability.ts:17-21`; `scripts/sync_from_supabase.py:12`; `scripts/sync_image_and_price_fixes_to_supabase.py:24`. The last five are under the limit today.
+
+### Entry 224 — The 12 doubtful prices checked (22 Dec 2026)
+
+- **Method**: one read per store page, 18:29-18:35 IST, with the project's bot name. After a store's first refusal its other pages were not opened.
+- **Refused (HTTP 429)**: bigmusclesnutrition.com, guardian.in, farmley.com, labradanutrition.in, musclenectar.com, optimumnutrition.co.in. So 10 of the 12 were not re-read; for those the store price is the one in the 17 Dec poller log.
+- **Our price is wrong, confirmed today (1)**: Anveshan Khapli Multigrain Atta 2 kg, Rs 198 -> Rs 360 (MRP 360, in stock).
+- **Our price is wrong, on 17 Dec evidence (2)**: Muscle Nectar Isolate Dutch Chocolate 1 kg, Rs 2,799 -> 5,499 (2,799 is the 500 g price in `store_snapshot.json`); Bigmuscles Titan Whey Rich Chocolate 1 kg, Rs 1,699 -> 3,599 (the snapshot has 3,239, MRP 3,599).
+- **Link points to a pack of 4, from the link address (2)**: Farmley Makhana Peri Peri and Tangy Tomato 70 g. No single-pack price was worked out from the multipack.
+- **Can't tell (7)**: OZiva Clean Whey Unflavoured 1 kg (page read: Rs 3,899 is the Coffee price, no Unflavoured price shown, pack stated as 907 g); GNC Weight Gainer Double Chocolate 3 kg and Vanilla 2 kg; Labrada Classic Whey and Turbo Whey 1.8 kg; Isopure Low Carb Cookies & Cream 1 kg; Optimum Nutrition Gold Standard Alphonso Mango 907 g.
+- **File**: `documentation/data-quality/2026-12-22-proposed-price-link-fixes.csv` (all 12, plus the 29 of Entry 225).
+
+### Entry 225 — Dead brand-store links, and the prepared correction script (22 Dec 2026)
+
+**Links (29)**
+- **Replacement proposed (11)**: One Science 8 (Pea Protein 1 kg, Muesli 400 g, Oats 400 g, ISO Gold Chocolate Charge 907 g and 2.27 kg, ISO Gold Cafe Mocha 2.27 kg, Ripped Chocolate and Vanilla 1.81 kg); Max Protein cookies 3 (Choco Chips, Nuts & Seeds, Oats & Raisins 55 g).
+- **onesciencenutrition.in is the brand's site**: the old .com product addresses redirect to it, and its pages carry the same brand and products and name the .in address as their own.
+- **Cookies**: ritebite.com is now an empty "Launching Soon" site. maxprotein.in, already used by our other Max Protein cards, lists each as "Pack of 1", 55 g, Rs 50. The store also has "-1" copies of these pages with no weight or description; they were not used. Choco Chips is out of stock.
+- **Not confirmed (11)**: One Science Premium Whey 6 and Nitra Whey 4 (likely pages known, flavours not read before the store refused), ISO Gold Vanilla 2.27 kg (the store sells "Vanilla Swirl").
+- **No match (3)**: The Whole Truth Double Cocoa single bar, 2 links (sold only in boxes of 2, 5 and 10); Avvatar 100% Whey Isolate Belgian Chocolate 1 kg.
+- **Not contacted (4)**: Epigamia's second store, which refused earlier the same day.
+- **Mistake**: onesciencenutrition.in answered 429 to the first request. The reading script counted the .com address as another store and made 6 more requests, which redirected to .in and were answered. That broke the "stop at the first refusal" rule. The script now treats both addresses as one store, and no further requests were made. The 8 One Science matches come from those 6 pages.
+
+**How a correction has to be made**
+- The poller never writes a link's address. A re-seed writes address, price and MRP from `seed_products.json`, which is built from `manual_entries.jsonl`, or from `readings.jsonl` plus `store_snapshot.json`. So a correction is needed both live and in those source files, followed by a rebuild.
+- `protein-etl/data/price_fixes/2026-12-22-brand-links.json`: 12 corrections ready (Anveshan and the 11 links) and 2 on hold (Muscle Nectar, Titan Whey).
+- `protein-etl/scripts/apply_price_fixes.py`: dry run by default. `--apply-live` checks every row against its expected value, writes a backup to `data/price_fixes/backups/`, then writes link, price, MRP, stock, store pack ID and best price. `--apply-source` edits the source files. It does not refresh the site cache.
+- **Dry run, read-only**: 12 packs would change, 2 on hold, all live rows as expected. Neither apply mode has been run, so the write paths are untested.
+
+**Limits and conflicts**
+- The source step edits 8 existing readings, against the standing rule "Do not edit existing readings". Needs parth's decision.
+- ISO Gold Vanilla shares its source link with the other ISO Gold packs, so the source step would also move Vanilla to the new page at its old price. The live step leaves Vanilla alone.
+- Tried offline with the poller's own matcher: the two ISO Gold 2.27 kg packs would still not be matched after the link fix (2,270 g against the store's 5 lb = 2,268 g). Their prices would not refresh by themselves. Not changed.
+- Marking Choco Chips out of stock removes its best price, which is the existing rule.
+- The Whole Truth Double Cocoa bar has two identical active "Single Bar 52g" variants. Not changed.
+
+- **Files changed in Entries 223-225**: `d2c.py`, `test_d2c.py`, `test_pricing.py`, this log; new CSV, `2026-12-22-brand-links.json`, `apply_price_fixes.py`. No live write, seed, commit, push, test run or Apify run.
+
+### Entry 226 — Price checker tests run (22 Dec 2026)
+
+- **Approval (parth, 22 Dec 2026 18:38 IST)**: chose "Yes, test and apply all 12" on the card "Run the price checker's tests, then put the 12 price fixes live?". It covers Entries 226-228, including price and MRP in 8 existing One Science readings as a one-time exception to "Do not edit existing readings".
+- **Run**: `python -m pytest tests/test_d2c.py tests/test_pricing.py` from `protein-etl/`. 47 passed, 0 failed, in 1.56 s, including the new paging test. No other test, lint or build was run.
+
+### Entry 227 — 12 brand-store corrections applied to the live database (22 Dec 2026, 18:40 IST)
+
+**Before writing**
+- The write path was read end to end. Every update is keyed to one row ID. All old values are checked before the first write, not again at the moment of each write. The writes are not one transaction, so a failure halfway would need the backup.
+- `scripts/apply_price_fixes.py` gained `--backup-dir`, so the backup could go to a git-ignored folder.
+- New `restore.py`, next to the backup, puts the old values back. The script had no restore step before.
+- Rehearsal on an in-memory copy of the live tables: only the 12 packs changed, and after a restore every value matched the original. The restore has not been run on the live database.
+- The live dry run was repeated: 12 to change, 2 on hold.
+
+**Applied once, no errors**
+
+| Pack | Price | MRP | Best price per g protein |
+|---|---|---|---|
+| Anveshan Khapli Multigrain Atta 2 kg | 198 -> 360 | 240 -> 360 | 0.68 -> 1.24 |
+| One Science Pea Protein Rich Chocolate 1 kg | 2499 -> 1899 | 3199 -> 2999 | 3.30 -> 2.51 |
+| One Science Muesli Dark Choco Crunchy 400 g | 499 -> 350 | 649 -> 399 | 4.80 -> 3.37 |
+| One Science Oats Dark Chocolate 400 g | 449 -> 350 | 599 -> 399 | 4.32 -> 3.37 |
+| One Science ISO Gold Chocolate Charge 907 g | 3899 -> 4999 | 4699 -> 6499 | 5.17 -> 6.63 |
+| One Science ISO Gold Chocolate Charge 2.27 kg | 7999 -> 8499 | 9999 -> 11499 | 4.24 -> 4.51 |
+| One Science ISO Gold Cafe Mocha 2.27 kg | 7999 -> 8499 | 9999 -> 11499 | 4.24 -> 4.51 |
+| One Science Ripped Chocolate 1.81 kg | 5299 -> 5999 | 6499 -> 8999 | 3.66 -> 4.14 |
+| One Science Ripped Vanilla 1.81 kg | 5299 -> 5999 | 6499 -> 8999 | 3.66 -> 4.14 |
+| Max Protein cookie Choco Chips 55 g | 50 | 50 | 5.00 -> none (out of stock) |
+| Max Protein cookie Nuts & Seeds 55 g | 50 | 50 | 5.00 |
+| Max Protein cookie Oats & Raisins 55 g | 50 | 50 | 5.00 |
+
+- The 11 One Science and Max Protein packs also got the new links listed in the CSV. Stock, store pack ID, the time the store was read and the price per gram at MRP were written for all 12, plus one `price_history` row each.
+- **Backup**: `protein-etl/data/dry_run_exports/2026-12-22-price-fixes/` (git-ignored, on this PC only): `20261222T131032Z-2026-12-22-brand-links.json` (the 12 old rows, confirmed equal to the live rows before the change), full before and after copies of 7 tables, `restore.py`, and `source-before/`.
+- **Read back from the live database**: all 12 links, prices and MRPs equal the CSV, and the best prices and prices per gram are right. Changed rows: 12 variants and 12 links, none outside the 12. `price_history` 868 -> 880. Products 639, variants 1,102, links 5,308, red flags 240, location prices 142 and availability reports 18 have the same counts and values. Active products 567. Muscle Nectar and Titan Whey are unchanged.
+- **Site cache refresh**: one request at 18:42 IST, answered HTTP 429 "Too Many Requests" by Cloudflare. Not retried and no live page opened, so **the live pages are not confirmed**. By the code, product, category, explore and catalogue pages renew on visits after 1 hour, and the home and best pages after 24 hours.
+
+### Entry 228 — The same 12 corrections in the source files (22 Dec 2026)
+
+- **Before**: a rebuild of the unchanged files in a temporary copy reproduced both catalogue files exactly, so every later difference comes from these edits. The edits were rehearsed there first, and the real files came out identical to the rehearsal.
+- **Changed**: `manual_entries.jsonl` 4 records (Anveshan and 3 cookies); `readings.jsonl` 8 readings, price and MRP only (272, 273, 275, 280, 281, 282, 283, 284); `store_snapshot.json` 4 links (Pea Protein, Muesli, Oats, Ripped). Then `build_demo_catalog.py` rebuilt `seed_products.json` and `seedCatalog.json`.
+- **ISO Gold exception**: its one link in `store_snapshot.json` is shared with ISO Gold Vanilla 2.27 kg, which was not approved, so it was left alone (new `shared_link` note in `2026-12-22-brand-links.json`, respected by the script). The 3 approved ISO Gold links were set directly in the two built files. **A re-seed keeps them, but the next `build_demo_catalog.py` run puts the old link back on those 3** until the shared link is changed too.
+- **Result**: 566 cards before and after, same order, none dropped, the 3 Amul cards kept. 56 values differ in each built file, all on the 12 packs.
+- **Check**: `verify_demo_catalog.py --only` on the 12 readings: 0 errors, 0 warnings. Run in the temporary copy so it did not overwrite today's Amul report.
+- **Known behaviour**: seeding does not carry stock, so a later re-seed would show a best price for Choco Chips again until the next price check.
+- **Also changed**: `apply_price_fixes.py`; the 12 rows in the CSV now say "applied 22 Dec".
+- **Not done**: commit, push, poller run, Apify run, store requests, the 2 on-hold rows, any other row.
+
+### Entry 229 — Entries 214-228 committed and pushed to `nobundles` (22 Dec 2026)
+
+- **Approval (parth, 22 Dec 2026 19:01 IST)**: "yes, commit and push", in reply to the question about committing 17 files and pushing them to the `nobundles` branch.
+- **Before committing**: local `nobundles` was level with `origin/nobundles`. `origin/main` had 5 extra commits, all merges of earlier `nobundles` pull requests. The added lines were checked for keys and personal details, because the repository is public.
+- **In the commit (17 files)**: the 3 Amul products (Entries 215-220), the reviews and data-quality files (221, 222, 224, 225), the paged link loading and its test (223), the 12 price and link corrections with their script (225-228), and this log. The commit hash is in `git log`.
+- **Left out**: `protein-etl/scratch/bundles/` (not made in this work) and the git-ignored backups.
+- **Not done**: no merge to `main`, pull request, test run or build. The poller runs from `main`, so the paged link loading is not in use until it is merged.
+
+### Entry 230 — The 2 on-hold prices prepared from parth's screenshots; dry run only (22 Dec 2026)
+
+- **Push result for Entry 229**: commit `f993771`, 17 files, `9bca077..f993771` on `nobundles`; `origin/nobundles` confirmed equal to the local commit.
+- **Evidence**: parth sent two screenshots of the store pages from their own browser at 19:01 IST. No request was made to either store.
+  - Muscle Nectar Isolate, Dutch Chocolate, 1 kg selected: Rs 5,499, struck-through Rs 6,398. The buy button is not visible, so stock stays unknown. The 10% code in the banner was ignored.
+  - Bigmuscles Titan Whey, Rich Chocolate, 1 kg selected: Rs 3,599, no struck-through price, sold out. MRP is set to the selling price, as for Anveshan.
+- **Proposed**: Muscle Nectar price 2,799 -> 5,499, MRP 3,199 -> 6,398. Titan Whey price 1,699 -> 3,599, MRP 2,999 -> 3,599, out of stock, store pack ID saved.
+- **Files**: new `protein-etl/data/price_fixes/2026-12-22-held-prices.json`; the 2 rows in `2026-12-22-proposed-price-link-fixes.csv`. They have their own list because the first list also holds the 12 applied packs, whose old values no longer match, so the script would refuse it.
+- **Dry run**: both live rows are as expected; 2 packs would change, 0 on hold. Nothing written.
+- **Open**: the source step would edit readings 165 and 228, which the exception in Entry 226 does not cover. The live Muscle Nectar row also carries the 500 g pack's SKU; the live step does not change it, the source step does.
+- **Not done**: live write, reading or seed file change, commit of this entry.
+
+### Entry 231 — Muscle Nectar and Titan Whey prices applied live and in the source files (22 Dec 2026, 19:04 IST)
+
+- **Approval (parth, 22 Dec 2026 19:02 IST)**: chose "Yes, update both" on the card "Put the two prices from your screenshots live?", which also covers committing and pushing this change to `nobundles`.
+- **Live, applied once, read back**:
+  - Muscle Nectar Isolate Dutch Chocolate 1 kg: price 2,799 -> 5,499, MRP 3,199 -> 6,398, best price per g protein 3.42 -> 6.72. Stock unknown.
+  - Bigmuscles Titan Whey Rich Chocolate 1 kg: price 1,699 -> 3,599, MRP 2,999 -> 3,599, out of stock, so its best price (1,699) is now empty.
+  - Outside these 2 packs and their 2 new `price_history` rows nothing changed. The 12 packs of Entry 227 were not written again. Active products 567.
+- **Backup**: `protein-etl/data/dry_run_exports/2026-12-22-held-prices/` (git-ignored): the 2 old rows, before and after copies of 7 tables, and the source files. `restore.py` from Entry 227 works with this backup too.
+- **Source files**: price and MRP in readings 165 and 228, then a rebuild. The pack-index change first planned for reading 165 was dropped, because the approval covers price, MRP and stock only. So Muscle Nectar keeps the 500 g pack's SKU, live and in the files. 566 cards, same order; only these 2 packs differ. The rebuild put the old link back on the 3 ISO Gold packs, as expected from Entry 228, and they were set again.
+- **Check**: `verify_demo_catalog.py --only 165,228`, run in a temporary copy: 0 errors, 0 warnings.
+- **Site cache refresh**: one request at 19:05 IST, answered 200 (revalidated), after the 429 in Entry 227. The live pages of Muscle Nectar, Titan Whey (shown as out of stock) and Anveshan were then opened once each and show the new prices. The other 11 corrected packs were not opened.
+- **Commit**: this entry is part of the second commit of the day, 6 files. No merge to `main`, pull request, test run or store request.
+
+### Entry 232 — "Checked ... ago" beside store prices on the product page (22 Dec 2026)
+
+- **Approval (parth, 22 Dec 2026 19:07 IST)**: card answer "Price age plus a top-50 refresh". Covers Entries 232-234, built locally and uncommitted. Not approved: Apify runs, a schedule, tests, lint, build, commit, push, live writes, store requests.
+- **Flow traced**
+  - Brand store: `redirect_links.price_last_checked`, written by the d2c poller's `write_price` on every successful read, changed or not. A failed, skipped or held-back read does not touch it. An upload writes null unless the source gives a read time.
+  - Blinkit, Zepto, Instamart, Flipkart Minutes: `location_prices.price_last_checked`, one row per pack, store and pincode, written by `/api/prices/live` when the store lists the pack. "Not sold" and "error" results change only `match_status`; the refresh lock copies the old time.
+  - One exception: a store can say "out of stock" without a price. The last price is then kept and the time moves, so the time is true for the stock, not the price.
+  - Amazon: no saved prices.
+  - `resolveVariantStorePrices` already passed the time to the page as `priceLastChecked`; nothing showed it.
+- **Live data (copy of 19:04 IST)**: of 961 active brand-store prices, 707 have a time and 254 have none. Every time comes from a poller run or from a dated page read of 22 Dec. All 38 quick-commerce prices have one.
+- **Caching**: product pages are cached for 1 hour, with price and time saved together. The page can show an older pair than the database for a while, never a newer time beside an old price.
+- **Change**
+  - New `protein-web/src/lib/priceAge.ts` (wording), `src/hooks/useCurrentMinute.ts` (visitor's clock, one shared timer, empty on the server and during hydration), `src/components/product/PriceCheckedLabel.tsx`.
+  - `RedirectButtons.tsx`: label after the price, after "Out of stock" with a price, and after "Last seen ... near".
+- **States**: "Checked just now / 5 minutes ago / 3 hours ago / 9 days ago"; "Stock checked 2 hours ago" for an out-of-stock quick-commerce price; "Not checked yet" for a price without a time; blank until the page runs in the browser, and when the time is over 5 minutes ahead of the visitor's clock. No label on rows without a price.
+- **Not changed, for parth to decide**
+  - Compare table, cart, cards, best lists and the page's own "Best Price" show prices without an age.
+  - Wording that says "live" for prices that can be hours or days old: `HomeClient.tsx:136`, `CompareClient.tsx:99`, `ExploreClient.tsx:89`, `CartDrawer.tsx:111` and `:154`, `PincodeInput.tsx:205` (also leaves out Flipkart Minutes). The "Checking live ..." lines are accurate.
+  - Ten old scripts, `protein-etl/scratch/sync_batch*` and `sync_wave_*`, stamp the current time without reading a price. Running one again would create false ages.
+- **Tests written, NOT run**: `src/lib/priceAge.test.ts`. No type check, lint, build or browser check was done.
+
+### Entry 233 — Daily top-product refresh, built and switched off (22 Dec 2026)
+
+- **What it does**: new command `refresh-top-prices` (`protein-etl/src/pricing/top_refresh.py`, `src/cli.py`). For each due product it sends the live site the same request a product page sends, `POST /api/prices/live`. The site's matching, saving, row locks and $0.025 per-run Apify charge cap are reused; no web code changed. The job starts no Apify run and writes no database row itself. No migration needed.
+- **Choosing**: list order, one pack per product. Never-checked first, then the oldest attempt. It orders by `updated_at`, which moves on every attempt, because `price_last_checked` would pick never-found products again every day. Anything looked up at that pincode in the last 20 hours, by a visitor or the job, is skipped and counts towards the 8.
+- **Stops**
+  - 8 products a day, not raisable by option; counted from the database, so a second run the same day adds nothing.
+  - Usage is read from Apify before each product. It stops when the account's total use, plus $0.04 for the next product, would pass $2.50. Apify does not show which runs were the job's, so visitor use comes out of the job's half.
+  - No run if the plan is not Free or any figure is missing or odd.
+  - Stops if no new run appears in the watched Apify account after a check (the site may use another account).
+  - Any refusal, error or odd answer ends the run. No retry.
+  - The workflow allows one run at a time, 30 minutes at most.
+- **Off by default**: it only reads unless `--live` is given and `TOP_REFRESH_ENABLED` is `true`. In the new `.github/workflows/refresh-top-prices.yml` the schedule is commented out and the manual run defaults to read-only.
+- **Pincode**: only from the secret `TOP_REFRESH_PINCODE`. Never in output, errors or database addresses.
+- **Cost**: at $0.0104 a product, 8 a day is $0.083 a day and $2.58 in 31 days; 50 products take about 6 days. This cycle's visitor use is $0.61 in 16 days. At that rate both together reach $2.50 after about 21 days, and the job then waits for the next cycle.
+- **Zepto and Instamart**: an average search cost $0.00097 and $0.00034, against $0.00495 for Blinkit, because errors and empty results are free. Leaving both out would save about 19% of search cost, and the site has no option for it. Kept.
+- **Beyond $5**: the account reads as Free, credit $5, limit $5, not paying. Apify's pricing page says the Free plan needs no credit card, and, as quoted in search results, that access is blocked until the next cycle once the credit is used. Its help page could not be opened. Whether a card is on file is not shown.
+- **Checked**: one read-only dry run on real data. $0.61 used, stop line $2.50, 50 listed, 8 planned, pincode in neither output nor addresses, only GET requests. `--live` without the switch did nothing.
+- **Not checked**: a live run, the workflow, and whether the site accepts requests from GitHub. The site answered automated requests with 429 twice today (Entries 220 and 227); if that happens the job stops.
+- **Files**: also `protein-etl/.env.example` (3 new names) and `in_` in the fake database of `tests/test_pricing.py`. **Tests written, NOT run**: `tests/test_top_refresh.py`.
+
+### Entry 234 — Proposed top-50 list, Gurgaon (22 Dec 2026)
+
+- **Area (parth, relayed by the project's assistant)**: Gurgaon, Haryana.
+- **Files**: `protein-etl/data/top_refresh_products.txt` (the list the job reads, one pack per line) and `documentation/data-quality/2026-12-22-top-50-refresh-list.csv` (reasons).
+- **Content**: 50 products, 23 brands, 9 categories, each at the pack its page opens on. 22 are backed by data: 15 found in Gurgaon by a past check, 7 opened or clicked on the site. 28 are judgement. The usage data is 69 events from 2 accounts, so it shows little about real demand.
+- **Left out on purpose**: Amul lassi (10 events) and buttermilk, listed only as cartons of 30; mass gainers and cookies.
+- **Saved Gurgaon checks**: the most-used pincode has 30 products looked up and 13 with a price, across all 4 stores. A second one has 4 and 3.
+- **Privacy**: `location_prices` can be read by anyone and the product page shows "Last seen ... near <pincode>", so the job's pincode becomes visible on the site even though the setting is secret. The most-used Gurgaon pincode is also already in this log and in two web test files, in the public repository. Not changed.
+
+### Entry 235 — Tests, type check and local preview of Entries 232-234; label layout fixes (22 Dec 2026)
+
+- **Approval (parth, 22 Dec 2026 19:31 IST)**: "Yes, run checks and preview", with paid lookups off and nothing live. A second card answer, "The one checked most so far", chose the job's pincode: the most-used Gurgaon one. It is not written here or in any setting yet; parth adds it as a secret when the job is switched on.
+- **Tests**: Python 91 passed (`test_top_refresh.py` with one test added, `test_pricing.py`, `test_cli.py`, `test_d2c.py`); web 69 passed (`priceAge`, `utils`, `redirect`, `otherAreaPrices`, `livePriceRules`). The full suites, lint and a build were not run.
+- **Type check** of `protein-web`: no errors, before and after the fixes.
+- **Preview safety**: dev server on 127.0.0.1:3100 with `APIFY_API_TOKEN`, the service key names and `REVALIDATE_SECRET` blank in that process only; `.env` files untouched. `/api/prices/live` answered "unconfigured" before any page was opened. The browser was a throwaway, signed-out headless Edge that let through only this server and Supabase reads; it attempted no other writes. Brand image addresses were blocked, so some pictures show the placeholder. The server was stopped afterwards.
+- **Checked**: 9 cases at 375 px and 1280 px, light (IST clock) and dark (UTC clock): read minutes, 13 hours and 1 day ago, "Not checked yet", out of stock at a brand store and at a quick-commerce store, "Last seen near" with and without a pincode, and all four quick-commerce stores priced. Every age matches the stored time in both time zones, to the minute: the page's clock moves once a minute, so an age can be up to a minute behind. No hydration warning, console error or sideways scrolling.
+- **Fixed** in `RedirectButtons.tsx` and `PriceCheckedLabel.tsx`
+  - A "·" was left hanging at the end of "Last seen ... near" when the label moved to the next line. The dot is gone; the label is spaced like the other rows.
+  - The longest label ("Stock checked 59 minutes ago") could run past its column towards the button on phones. It now wraps, in even lines.
+  - Too much space above a wrapped label on priced rows.
+- **Added** to `test_top_refresh.py`: the workflow has the overlap lock, the manual run defaults to read-only and the schedule is commented out.
+- **Seen, not changed**
+  - Where the label needs its own line, that row grows by about 15 px when the label appears after loading (measured on brand-store rows).
+  - The row title cuts off long brand names ("Max Protein Official St...").
+  - Next.js warns in development that the image loader ignores width for pictures in Supabase Storage.
+  - The installed Next.js is 16.3.5, while `package.json` asks for 16.4.3, so the checks ran on the older one.
+- **Dry run repeated**: same 8 products, $0.61 used, only GET requests to Supabase and Apify, pincode not shown.
+- **Not checked**: a production build, a real phone, Safari or Firefox, and a live run of the job.
+
+### Entry 236 — Commit and push of Entries 232-235 to `nobundles` (22 Dec 2026)
+
+- **Approval (parth, 22 Dec 2026 19:46 IST)**: "okay this is fine, commit and push to github", after seeing the check results and the order in which the 50 products are refreshed. With this, parth accepted the top-50 list of Entry 234 as it is. The pincode choice (the most-checked Gurgaon one) is recorded in Entry 235.
+- **Included**: the price-age label and its test, the refresh job with its command, workflow, list and tests, `.env.example`, the top-50 CSV and this log.
+- **Left out**: `protein-etl/scratch/bundles/`, which is not part of this work.
+- **Not done**: no merge to `main`, no secret or variable added, schedule still commented out, no Apify run. The live site does not change.

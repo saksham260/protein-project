@@ -35,6 +35,9 @@ try:
     from src.pricing.d2c import HttpStoreFeed, poll_d2c_prices
     from src.pricing.pages import HttpPageReader
     from src.pricing.poller import poll_amazon_prices, trigger_revalidate
+    from src.pricing.top_refresh import (
+        DAILY_LIMIT, ApifyAccount, LiveSite, RefreshStopped, parse_product_list, refresh_top_products, site_origin,
+    )
 except (ImportError, ModuleNotFoundError):
     from db.supabase_client import SupabaseUploader
     from engine.metrics import compute_all_metrics
@@ -52,6 +55,9 @@ except (ImportError, ModuleNotFoundError):
     from pricing.d2c import HttpStoreFeed, poll_d2c_prices
     from pricing.pages import HttpPageReader
     from pricing.poller import poll_amazon_prices, trigger_revalidate
+    from pricing.top_refresh import (
+        DAILY_LIMIT, ApifyAccount, LiveSite, RefreshStopped, parse_product_list, refresh_top_products, site_origin,
+    )
 
 # Ensure UTF-8 output on Windows consoles
 if sys.platform == "win32":
@@ -356,6 +362,66 @@ def run_poll_d2c_prices(dry_run: bool = False, force: bool = False) -> int:
     return 0
 
 
+def run_refresh_top_prices(list_file: str, live: bool = False, limit: int = DAILY_LIMIT) -> int:
+    """Daily top-product refresh. Reads and reports only, unless `live` is set AND TOP_REFRESH_ENABLED is 'true'.
+
+    Returns a process exit code: 0 for a normal end (also when the daily limit or budget stopped it), 1 when
+    a person should look. Never prints the pincode.
+    """
+    if live and os.getenv("TOP_REFRESH_ENABLED", "").strip().lower() != "true":
+        console.print("[yellow]Top-product refresh is switched off (TOP_REFRESH_ENABLED is not 'true'). Nothing was done.[/]")
+        return 0
+
+    names = ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "REVALIDATE_URL", "APIFY_API_TOKEN", "TOP_REFRESH_PINCODE")
+    settings = {name: os.getenv(name, "").strip() for name in names}
+    missing = [name for name, value in settings.items() if not value]
+    if missing:
+        console.print(f"[red]Missing setting(s): {', '.join(missing)}.[/]")
+        return 1
+
+    try:
+        site = LiveSite(site_origin(settings["REVALIDATE_URL"]))
+    except RefreshStopped as e:
+        console.print(f"[red]{e}[/]")
+        return 1
+
+    from supabase import create_client
+
+    db = create_client(settings["SUPABASE_URL"], settings["SUPABASE_SERVICE_KEY"])
+    slugs = parse_product_list(Path(list_file).read_text(encoding="utf-8"))
+    console.print(f"[bold green]Top-product refresh[/] | Mode: {'LIVE' if live else 'DRY-RUN'}")
+    summary = refresh_top_products(
+        db,
+        ApifyAccount(settings["APIFY_API_TOKEN"]),
+        site,
+        slugs,
+        settings["TOP_REFRESH_PINCODE"],
+        live=live,
+        limit=limit,
+        progress=lambda line: console.print(f"  {line}", markup=False, highlight=False),
+    )
+
+    for note in summary.not_used:
+        console.print(f"  not used: {note}", markup=False, highlight=False)
+    if summary.budget:
+        console.print(
+            f"Apify use this month: ${summary.budget.used_usd:.2f}; this job stops at ${summary.budget.stop_line_usd:.2f}.",
+            highlight=False,
+        )
+    if not live:
+        console.print(f"{summary.listed} listed, {summary.recent} checked recently. Next {len(summary.planned)}:", highlight=False)
+        for label in summary.planned:
+            console.print(f"  {label}", markup=False, highlight=False)
+    else:
+        console.print(f"Checked {len(summary.checked)} product(s).", highlight=False)
+    if summary.stopped:
+        console.print(f"Stopped: {summary.stopped}.", markup=False, highlight=False)
+    if summary.failed:
+        console.print(f"[bold red]Stopped, needs a look:[/] {summary.failed}.", highlight=False)
+        return 1
+    return 0
+
+
 def load_brands(brands_file: str, only_brand: str | None) -> list[dict] | None:
     """Brands from the JSON file, optionally just one. None (after printing why) when the brand is unknown."""
     with open(brands_file, "r", encoding="utf-8") as f:
@@ -548,6 +614,15 @@ def main():
     d2c_parser = subparsers.add_parser("poll-d2c-prices", help="Refresh brand-store (D2C) prices from each brand's public product feed")
     d2c_parser.add_argument("--force", action="store_true", help="Accept price changes larger than 50%%")
 
+    top_parser = subparsers.add_parser(
+        "refresh-top-prices", help="Ask the live site to re-check a few listed products (reads only unless --live)"
+    )
+    top_parser.add_argument("--live", action="store_true", help="Really check; also needs TOP_REFRESH_ENABLED=true. Uses Apify credit")
+    top_parser.add_argument("--limit", type=int, default=DAILY_LIMIT, help=f"Products a day, at most {DAILY_LIMIT}")
+    top_parser.add_argument(
+        "--list", dest="list_file", default=str(Path(_pkg_root) / "data" / "top_refresh_products.txt"), help="Product list file"
+    )
+
     # Discovery subparsers
     discover_parser = subparsers.add_parser("discover", help="Find protein products on brand Shopify stores and draft them")
     discover_parser.add_argument("--brands", default=str(Path(_pkg_root) / "data" / "brands.json"), help="Brands JSON file")
@@ -576,6 +651,8 @@ def main():
         sys.exit(run_poll_prices(dry_run=args.dry_run, force=args.force))
     elif args.command == "poll-d2c-prices":
         sys.exit(run_poll_d2c_prices(dry_run=args.dry_run, force=args.force))
+    elif args.command == "refresh-top-prices":
+        sys.exit(run_refresh_top_prices(args.list_file, live=args.live and not args.dry_run, limit=args.limit))
     elif args.command == "discover":
         sys.exit(run_discover(args.brands, args.brand, args.readers, not args.no_ai, args.refresh, args.limit))
     elif args.command == "compare-readers":

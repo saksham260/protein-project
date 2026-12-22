@@ -1,0 +1,58 @@
+# Products the daily price refresh checks (command: refresh-top-prices).
+# One pack per line, by its variant slug. Text after # is a note. Delete a line to drop a product, add one to add it.
+# One pack per product. The job checks at most 8 a day, oldest check first, so 50 lines take about 6 days.
+# Reasons for each pick: documentation/data-quality/2026-12-22-top-50-refresh-list.csv
+
+# Found in Gurgaon before, or used on the site
+yoga-bar-26-high-protein-oats-fruit-nut-fruit-nut-1kg                         # Yoga Bar: Fruit & Nut 1kg
+nutrela-soya-chunks-1kg                                                       # Nutrela: 1kg
+epigamia-turbo-30g-protein-milkshake-malai-kulfi-250ml-bottle                 # Epigamia: 250ml bottle
+epigamia-turbo-30g-protein-milkshake-coffee-250ml-bottle                      # Epigamia: 250ml bottle
+max-protein-ultimate-bar-choco-almond-1-bar-100g                              # Max Protein: 1 bar (100g)
+yoga-bar-26-high-protein-oats-dark-chocolate-dark-chocolate-1kg               # Yoga Bar: Dark Chocolate 1kg
+taali-foods-protein-puffs-smoky-barbeque-single-pack-60g                      # Taali Foods: Single pack (60g)
+epigamia-artisanal-lactose-free-curd-with-probiotics-400g-tub                 # Epigamia: 400g Tub
+myfitness-classic-zero-peanut-butter-extra-crunchy-510g-jar                   # MyFitness: 510g jar
+yoga-bar-26g-protein-shake-cold-coffee-pack-of-6-single-bottle-250ml          # Yoga Bar: Single bottle (250ml)
+epigamia-turbo-high-protein-milk-lactose-free-250ml-bottle                    # Epigamia: 250ml bottle
+max-protein-korean-protein-chips-gochujang-60g-pack                           # Max Protein: 60g pack
+yoga-bar-26-high-protein-oats-kesar-pista-kulfi-kesar-pista-kulfi-1kg         # Yoga Bar: Kesar Pista Kulfi 1kg
+myfitness-natural-unsweetened-peanut-butter-crunchy-125kg-jar                 # MyFitness: 1.25kg jar
+myfitness-original-peanut-butter-smooth-125kg-jar                             # MyFitness: 1.25kg jar
+gnc-india-protein-crunch-wafer-bar-cookies-cream-cookies-cream-40g            # GNC India: Cookies & Cream 40g
+amul-high-protein-blueberry-milkshake-single-pack-200ml                       # Amul: Single Pack (200ml)
+muscleblaze-100-clean-raw-whey-protein-concentrate-unflavoured-1kg            # MuscleBlaze: Unflavoured 1kg
+yoga-bar-20g-protein-bar-almond-fudge-60g                                     # Yoga Bar: Almond Fudge 60g
+max-protein-ultimate-bar-choco-berry-1-bar-100g                               # Max Protein: 1 bar (100g)
+bigmuscles-nutrition-premium-gold-whey-protein-belgian-chocolate-1kg          # Bigmuscles Nutrition: Belgian Chocolate 1kg
+chase-tomato-blast-20g-protein-puffs-pack-of-8-single-pack-50g                # Chase: Single pack (50g)
+
+# Judgement: well-known brands these stores are likely to sell
+epigamia-turbo-30g-protein-milkshake-chocolate-250ml-bottle                   # Epigamia: 250ml bottle
+yoga-bar-26g-protein-shake-double-chocolate-single-bottle-250ml               # Yoga Bar: Single bottle (250ml)
+phab-18g-protein-milkshake-cold-coffee-single-bottle-200ml                    # Phab: Cold Coffee (Single bottle, 200ml)
+raw-pressery-high-protein-milkshake-cold-coffee-cold-coffee-200ml             # Raw Pressery: Cold Coffee 200ml
+muscleblaze-fuel-one-protein-shake-belgian-chocolate-belgian-chocolate-250ml  # MuscleBlaze: Belgian Chocolate 250ml
+epigamia-high-protein-greek-yogurt-natural-no-added-sugar-natural-90g         # Epigamia: Natural 90g
+epigamia-high-protein-greek-yogurt-strawberry-strawberry-90g                  # Epigamia: Strawberry 90g
+epigamia-turbo-soft-creamy-high-protein-paneer-200g-pack                      # Epigamia: 200g Pack
+the-whole-truth-peanut-cocoa-pro-protein-bar-single-bar-67g                   # The Whole Truth: Single bar (67g)
+the-whole-truth-coffee-cocoa-protein-bar-single-bar-52g                       # The Whole Truth: Single bar (52g)
+superyou-10g-protein-wafer-chocolate-pack-of-10-single-bar-40g                # SuperYou: Single bar (40g)
+superyou-10g-protein-wafer-choco-peanut-butter-pack-of-10-single-bar-40g      # SuperYou: Single bar (40g)
+max-protein-daily-bar-choco-classic-1-bar-50g                                 # Max Protein: 1 bar (50g)
+yoga-bar-10g-protein-wafer-bars-dark-chocolate-pack-of-10-single-bar-40g      # Yoga Bar: Single bar (40g)
+phab-21g-protein-bar-chocolate-brownie-single-bar-65g                         # Phab: Chocolate Brownie (Single bar, 65g)
+pintola-high-protein-dark-chocolate-peanut-butter-creamy-510g                 # Pintola: Creamy 510g
+pintola-high-protein-all-natural-unsweetened-peanut-butter-creamy-510g        # Pintola: Creamy 510g
+alpino-natural-peanut-butter-smooth-smooth-400g                               # Alpino: Smooth 400g
+myfitness-chocolate-peanut-butter-crispy-crispy-510g                          # MyFitness: Crispy 510g
+yoga-bar-high-protein-muesli-fruits-nuts-seeds-fruits-nuts-seeds-350g         # Yoga Bar: Fruits, Nuts & Seeds 350g
+pintola-high-protein-dark-chocolate-oats-dark-chocolate-400g                  # Pintola: Dark Chocolate 400g
+true-elements-high-protein-muesli-fruits-nut-seeds-fruits-nuts-seeds-400g     # True Elements: Fruits, Nuts & Seeds 400g
+protinex-original-hydrolysed-protein-original-400g                            # Protinex: Original 400g
+horlicks-protein-plus-chocolate-chocolate-400g                                # Horlicks: Chocolate 400g
+optimum-nutrition-performance-whey-protein-powder-chocolate-milkshake-1kg     # Optimum Nutrition: Chocolate Milkshake 1kg
+nutrela-soya-mini-chunks-200g                                                 # Nutrela: 200g
+tata-sampann-unpolished-toor-dal-500g-pack                                    # Tata Sampann: 500g Pack
+farmley-high-protein-roasted-pumpkin-seeds-200g-pouch                         # Farmley: 200g Pouch
