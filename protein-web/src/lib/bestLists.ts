@@ -1,6 +1,7 @@
 import type { ProductVariant, ProductWithVariants } from "@/types/product";
 import { computePer100g } from "@/lib/utils";
 import { effectiveCostPerGram } from "@/lib/metrics";
+import { hasExactLabelValue } from "@/lib/labelValues";
 
 const LIST_LENGTH = 10;
 
@@ -69,7 +70,8 @@ export const BEST_LISTS: BestList[] = [
     description: "Protein bars in India with under 5g of sugars per 100g on the label, ranked by cost per gram of protein.",
     rule: "Protein bars with under 5g of total sugars per 100g on the label.",
     categorySlug: "protein-bars",
-    matches: (v) => sugarsPer100g(v) < 5,
+    // A label that leaves sugar out is stored as 0, which must not count as low sugar.
+    matches: (v) => hasExactLabelValue(v, "total_sugars_g") && sugarsPer100g(v) < 5,
   },
   {
     slug: "peanut-butter-no-added-sugar",

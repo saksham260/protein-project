@@ -84,6 +84,13 @@ describe("buildLocationWrite", () => {
     expect(write.fields.delivery_eta).toBeNull();
   });
 
+  it("does not carry an old price over from a different listing", () => {
+    const soldOut = { ...matchedOffer, externalId: "BlinkIt:1", priceInr: null, mrpInr: null, inStock: false };
+    const write = buildLocationWrite(existingRow, soldOut, nowIso);
+    if (write.kind !== "matched") throw new Error("expected matched");
+    expect(write.fields).toMatchObject({ price_inr: null, mrp_inr: null, external_id: "BlinkIt:1", source: "apify-v2" });
+  });
+
   it("a miss only records 'not_sold' and never touches the price", () => {
     const write = buildLocationWrite(existingRow, { ...matchedOffer, matched: false, priceInr: null }, nowIso);
     expect(write).toEqual({ kind: "status_only", fields: { match_status: "not_sold", refresh_locked_until: null } });

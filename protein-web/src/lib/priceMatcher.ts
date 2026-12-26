@@ -1,5 +1,6 @@
 import "server-only";
 import { QuickCommercePlatform } from "@/types/product";
+import { flavourOrTextureConflict, varietyConflict } from "@/lib/varietyRules";
 
 export interface VariantMatchTarget {
   variantId: string;
@@ -9,6 +10,8 @@ export interface VariantMatchTarget {
   netWeightG: number;
   servingsPerPack: number;
   mrpInr: number;
+  /** Protein per serving on our label, used to recognise a listing that states the same figure. */
+  proteinG?: number;
   isCombo?: boolean;
 }
 
@@ -174,64 +177,6 @@ function isLikelyMultiProductBundle(text: string): boolean {
   );
 }
 
-const UNFLAVOURED_GROUP_INDEX = 0;
-
-const FLAVOUR_GROUPS: string[][] = [
-  ["unflavoured", "unflavored", "raw"],
-  ["chocolate", "choco", "cocoa"],
-  ["vanilla"],
-  ["mango"],
-  ["coffee", "mocha", "espresso", "cafe", "cappuccino", "kappi"],
-  ["strawberry"],
-  ["banana"],
-  ["blueberry", "berry", "mixed berry"],
-  ["cookies", "cookies & cream", "cookie"],
-  ["kesar", "saffron"],
-  ["badam", "almond"],
-  ["pista", "pistachio"],
-  ["kulfi"],
-  ["malai"],
-  ["elaichi", "cardamom"],
-  ["hazelnut"],
-  ["caramel", "salted caramel", "butterscotch"],
-  ["coconut"],
-  ["orange"],
-  ["pineapple"],
-  ["rose"],
-  ["thandai"],
-  ["matcha", "green tea"],
-  ["masala", "chatpata", "achari", "pudina", "mint"],
-  ["peri peri", "peri-peri"],
-  ["cheese"],
-  ["cream & onion", "sour cream"],
-  ["tomato", "tangy"],
-  ["fruit", "fruits"],
-  ["gochujang"],
-  ["chilli", "chili"],
-  ["barbeque", "barbecue", "bbq"],
-  ["manchurian"],
-];
-
-const TEXTURE_GROUPS: string[][] = [
-  ["smooth", "creamy"],
-  ["crunchy", "crispy", "chunky"],
-];
-
-function detectGroupIndexes(text: string, groups: string[][]): Set<number> {
-  const lower = ` ${(text || "").toLowerCase().replace(/[^a-z0-9&]+/g, " ")} `;
-  const matched = new Set<number>();
-  groups.forEach((synonyms, idx) => {
-    for (const syn of synonyms) {
-      const normalizedSyn = syn.replace(/[^a-z0-9&]+/g, " ").trim();
-      if (lower.includes(` ${normalizedSyn} `)) {
-        matched.add(idx);
-        break;
-      }
-    }
-  });
-  return matched;
-}
-
 function normalizeWords(text: string): string[] {
   return (text || "")
     .toLowerCase()
@@ -270,7 +215,10 @@ export interface MatchCandidate {
   brand: string;
   packSizeText: string;
   price: number | null;
+  /** The listing's own MRP, when the store gives one. */
+  mrp?: number | null;
   inStock: boolean | null;
+  /** Looked up by a saved item id. The size may then be missing, but the name must still be ours. */
   isDirectUrlFetch: boolean;
 }
 
@@ -284,6 +232,7 @@ export type MatchRejectReason =
   | "multipack"
   | "flavour"
   | "texture"
+  | "variety"
   | "price";
 
 export interface MatchExplanation {
@@ -304,17 +253,19 @@ function stemWord(word: string): string {
 
 /**
  * Scores one store listing against a catalogue variant and says which rule rejected it.
- * Rules, in order: brand, combo, pack size, pack count, flavour/texture, price vs MRP.
+ * Rules, in order: brand, combo, pack size, pack count, flavour/texture, variety, price vs MRP.
+ * A saved item id gets the same checks as a search result: an id saved from a wrong match would
+ * otherwise keep bringing back the wrong product's price.
  */
 export function explainCandidate(target: VariantMatchTarget, candidate: MatchCandidate): MatchExplanation {
   const cleanTitle = stripNutritionClaims(candidate.title);
   const cleanPack = stripNutritionClaims(candidate.packSizeText);
   const fullCandidateText = `${cleanTitle} ${cleanPack}`.trim();
 
-  if (!candidate.isDirectUrlFetch) {
-    if (!brandMatches(target.brandName, candidate.brand, candidate.title)) {
-      return reject("brand");
-    }
+  // An item lookup may leave the brand field empty; a brand that is given must be ours either way.
+  const canCheckBrand = !candidate.isDirectUrlFetch || candidate.brand.trim() !== "";
+  if (canCheckBrand && !brandMatches(target.brandName, candidate.brand, candidate.title)) {
+    return reject("brand");
   }
 
   // Reject multi-product combo bundles (e.g. "1250g + 1250g", "1250g & 510g", "1 Combo") for single variants
@@ -362,38 +313,11 @@ export function explainCandidate(target: VariantMatchTarget, candidate: MatchCan
   }
 
   // Exact flavour & texture verification (Rule #11)
-  if (!candidate.isDirectUrlFetch) {
-    const targetText = `${target.variantName} ${target.productName}`;
-    const targetFlavours = detectGroupIndexes(targetText, FLAVOUR_GROUPS);
-    const candFlavours = detectGroupIndexes(fullCandidateText, FLAVOUR_GROUPS);
+  const flavourConflict = flavourOrTextureConflict(`${target.variantName} ${target.productName}`, fullCandidateText);
+  if (flavourConflict) return reject(flavourConflict);
 
-    if (targetFlavours.size > 0) {
-      for (const fIdx of targetFlavours) {
-        if (!candFlavours.has(fIdx)) return reject("flavour");
-      }
-      for (const cIdx of candFlavours) {
-        if (!targetFlavours.has(cIdx)) return reject("flavour");
-      }
-    } else {
-      // Target has no added flavour (e.g. Original / Classic / Natural / Plain):
-      // reject flavoured store listings such as Chocolate, Mango, Coffee, etc.
-      for (const cIdx of candFlavours) {
-        if (cIdx !== UNFLAVOURED_GROUP_INDEX) return reject("flavour");
-      }
-    }
-
-    // Texture guard (Smooth/Creamy vs Crunchy/Crispy)
-    const targetTextures = detectGroupIndexes(targetText, TEXTURE_GROUPS);
-    const candTextures = detectGroupIndexes(fullCandidateText, TEXTURE_GROUPS);
-    if (targetTextures.size > 0) {
-      for (const tIdx of targetTextures) {
-        if (!candTextures.has(tIdx)) return reject("texture");
-      }
-      for (const cIdx of candTextures) {
-        if (!targetTextures.has(cIdx)) return reject("texture");
-      }
-    }
-  }
+  // Same brand, size and flavour can still be another product: Skyr or Greek, High Protein or Unsweetened.
+  if (varietyConflict(target, { title: candidate.title, mrpInr: candidate.mrp ?? null })) return reject("variety");
 
   if (candidate.price !== null && !isPricePlausibleForVariant(candidate.price, target.mrpInr)) {
     return reject("price");

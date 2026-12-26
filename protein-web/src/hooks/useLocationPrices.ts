@@ -6,6 +6,7 @@ import { PINCODE_PATTERN } from "@/lib/availability";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { usePincode } from "@/hooks/usePincode";
 import { OtherAreaPriceMap, pickOtherAreaPrices } from "@/lib/otherAreaPrices";
+import type { VarietyTarget } from "@/lib/varietyRules";
 
 export type VariantLocationPriceMap = Record<string, LocationPrice[]>;
 export type VariantAmazonLinkMap = Record<string, RedirectLink>;
@@ -364,9 +365,9 @@ async function fetchOtherAreaRows(variantId: string): Promise<void> {
 /**
  * Newest saved Blinkit / Zepto / Instamart price for this variant from pincodes other than the
  * viewer's (all pincodes when none is set). Display-only fallback: never used for cheapest-store
- * or ₹/g calculations.
+ * or ₹/g calculations. `target` (keep it memoized) leaves out prices that may be a lookalike's.
  */
-export function useOtherAreaPrices(variantId?: string | null): OtherAreaPriceMap {
+export function useOtherAreaPrices(variantId?: string | null, target?: VarietyTarget): OtherAreaPriceMap {
   const { pincode } = usePincode();
 
   useEffect(() => {
@@ -380,5 +381,5 @@ export function useOtherAreaPrices(variantId?: string | null): OtherAreaPriceMap
     () => EMPTY_ROWS
   );
 
-  return useMemo(() => pickOtherAreaPrices(rows, pincode), [rows, pincode]);
+  return useMemo(() => pickOtherAreaPrices(rows, pincode, target), [rows, pincode, target]);
 }

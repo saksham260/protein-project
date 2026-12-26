@@ -7,6 +7,8 @@ export interface RedFlagWarningProps {
   mode?: "compact" | "banner" | "clinical-deck";
   /** False when we have no ingredient list, so finding no flags proves nothing. */
   hasIngredientData?: boolean;
+  /** True when taurine is on the label but isn't a flag, so "no added amino acids" would be wrong. */
+  listsTaurine?: boolean;
   className?: string;
 }
 
@@ -14,6 +16,7 @@ export const RedFlagWarning: React.FC<RedFlagWarningProps> = ({
   flags = [],
   mode = "compact",
   hasIngredientData = true,
+  listsTaurine = false,
   className,
 }) => {
   const flagList = flags || [];
@@ -67,7 +70,9 @@ export const RedFlagWarning: React.FC<RedFlagWarningProps> = ({
               {hasIngredientData ? "No Red Flags on the Label" : "Ingredient List Not Available"}
             </span>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">
-              {hasIngredientData
+              {hasIngredientData && listsTaurine
+                ? "No maltitol, hydrogenated or palm fats, or hidden sugars listed. Taurine is listed on the label."
+                : hasIngredientData
                 ? "No maltitol, added amino acids, hydrogenated or palm fats, or hidden sugars listed."
                 : "We have nothing to scan for this product, so check the pack."}
             </p>
@@ -144,7 +149,7 @@ export const RedFlagWarning: React.FC<RedFlagWarningProps> = ({
               <span className="text-[var(--danger-text)] font-semibold">
                 {flag.matched_ingredient}{" "}
                 {flag.ins_number ? (
-                  <span className="font-mono tabular-nums">(INS {flag.ins_number})</span>
+                  <span className="font-mono tabular-nums">(INS {flag.ins_number.replace(/^INS\s*/i, "")})</span>
                 ) : (
                   ""
                 )}

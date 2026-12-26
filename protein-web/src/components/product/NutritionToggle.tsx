@@ -9,12 +9,15 @@ export interface NutritionToggleProps {
   mode: NutritionMode;
   onChange: (mode: NutritionMode) => void;
   servingSizeG?: number;
+  /** "ml" for drinks. */
+  unit?: "g" | "ml";
 }
 
 export const NutritionToggle: React.FC<NutritionToggleProps> = ({
   mode,
   onChange,
   servingSizeG,
+  unit = "g",
 }) => {
   return (
     <div
@@ -36,7 +39,8 @@ export const NutritionToggle: React.FC<NutritionToggleProps> = ({
         Per Serving{" "}
         {servingSizeG ? (
           <span className="font-mono tabular-nums text-[var(--text-muted)]">
-            ({servingSizeG}g)
+            ({servingSizeG}
+            {unit})
           </span>
         ) : null}
       </button>
@@ -52,7 +56,7 @@ export const NutritionToggle: React.FC<NutritionToggleProps> = ({
             : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         )}
       >
-        Per <span className="font-mono tabular-nums">100g</span>
+        Per <span className="font-mono tabular-nums">100{unit}</span>
       </button>
     </div>
   );

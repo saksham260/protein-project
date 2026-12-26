@@ -1,7 +1,8 @@
 import React from "react";
 import { ProductVariant } from "@/types/product";
 import { polyolLabel } from "@/lib/productFacts";
-import { computePer100g } from "@/lib/utils";
+import { computePer100g, formatAmount, isLiquid } from "@/lib/utils";
+import { hasMissingLabelValues, labelValue, type LabelNutrient } from "@/lib/labelValues";
 import { NutritionMode } from "./NutritionToggle";
 
 export interface NutritionPanelProps {
@@ -18,6 +19,11 @@ export const NutritionPanel: React.FC<NutritionPanelProps> = ({ variant, mode })
     const computed = is100g ? computePer100g(num, servingWeight) : num;
     return computed.toFixed(decimals);
   };
+  // Nutrients a label can leave out or print as "less than": never shown as a false 0.
+  const printed = (key: LabelNutrient, unit: string, decimals = 1): string =>
+    labelValue(variant, key, unit, { per100: is100g, format: (n) => n.toFixed(decimals) });
+  const liquid = isLiquid(variant);
+  const per100Label = liquid ? "100ml" : "100g";
 
   return (
     <div className="flex flex-col rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[var(--shadow-soft-sm)] font-sans">
@@ -31,13 +37,13 @@ export const NutritionPanel: React.FC<NutritionPanelProps> = ({ variant, mode })
             {is100g ? (
               <>
                 Standardized benchmark per{" "}
-                <span className="font-mono tabular-nums font-medium">100g</span>
+                <span className="font-mono tabular-nums font-medium">{per100Label}</span>
               </>
             ) : (
               <>
                 Serving:{" "}
                 <span className="font-mono tabular-nums font-medium">
-                  {variant.serving_size_g}g
+                  {liquid ? formatAmount(variant.serving_size_g, true) : `${variant.serving_size_g}g`}
                 </span>{" "}
                 (
                 <span className="font-mono tabular-nums">
@@ -49,7 +55,7 @@ export const NutritionPanel: React.FC<NutritionPanelProps> = ({ variant, mode })
           </span>
         </div>
         <span className="text-xs font-semibold text-[var(--text-secondary)] bg-[var(--bg-surface-subtle)] px-3 py-1 rounded-full border border-[var(--border-hairline)]">
-          {is100g ? "Per 100g" : "Per Serving"}
+          {is100g ? `Per ${per100Label}` : "Per Serving"}
         </span>
       </div>
 
@@ -91,12 +97,12 @@ export const NutritionPanel: React.FC<NutritionPanelProps> = ({ variant, mode })
         <div className="flex items-center justify-between px-5 py-3 hover:bg-[var(--bg-surface-subtle)]/50 transition-colors">
           <span className="font-semibold text-[var(--text-primary)]">Total Fat</span>
           <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
-            {val(variant.total_fat_g)}g
+            {printed("total_fat_g", "g")}
           </span>
         </div>
         <div className="flex items-center justify-between px-8 py-2 text-[var(--text-secondary)]">
           <span>Saturated Fat</span>
-          <span className="font-mono tabular-nums">{val(variant.saturated_fat_g)}g</span>
+          <span className="font-mono tabular-nums">{printed("saturated_fat_g", "g")}</span>
         </div>
         <div className="flex items-center justify-between px-8 py-2 text-[var(--text-secondary)]">
           <span>Trans Fat</span>
@@ -107,27 +113,27 @@ export const NutritionPanel: React.FC<NutritionPanelProps> = ({ variant, mode })
                 : "font-mono tabular-nums"
             }
           >
-            {val(variant.trans_fat_g)}g
+            {printed("trans_fat_g", "g")}
           </span>
         </div>
         <div className="flex items-center justify-between px-8 py-2 text-[var(--text-secondary)]">
           <span>Cholesterol</span>
-          <span className="font-mono tabular-nums">{val(variant.cholesterol_mg, 0)}mg</span>
+          <span className="font-mono tabular-nums">{printed("cholesterol_mg", "mg", 0)}</span>
         </div>
 
         <div className="flex items-center justify-between px-5 py-3 hover:bg-[var(--bg-surface-subtle)]/50 transition-colors">
           <span className="font-semibold text-[var(--text-primary)]">Total Carbohydrates</span>
           <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
-            {val(variant.total_carbs_g)}g
+            {printed("total_carbs_g", "g")}
           </span>
         </div>
         <div className="flex items-center justify-between px-8 py-2 text-[var(--text-secondary)]">
           <span>Dietary Fiber</span>
-          <span className="font-mono tabular-nums">{val(variant.dietary_fiber_g)}g</span>
+          <span className="font-mono tabular-nums">{printed("dietary_fiber_g", "g")}</span>
         </div>
         <div className="flex items-center justify-between px-8 py-2 text-[var(--text-secondary)]">
           <span>Total Sugars</span>
-          <span className="font-mono tabular-nums">{val(variant.total_sugars_g)}g</span>
+          <span className="font-mono tabular-nums">{printed("total_sugars_g", "g")}</span>
         </div>
         <div className="flex items-center justify-between px-8 py-2 text-[var(--text-secondary)]">
           <span>Added Sugars</span>
@@ -138,7 +144,7 @@ export const NutritionPanel: React.FC<NutritionPanelProps> = ({ variant, mode })
                 : "font-mono tabular-nums"
             }
           >
-            {val(variant.added_sugars_g)}g
+            {printed("added_sugars_g", "g")}
           </span>
         </div>
         {variant.non_glycemic_polyols_g !== undefined && variant.non_glycemic_polyols_g > 0 && (
@@ -151,9 +157,12 @@ export const NutritionPanel: React.FC<NutritionPanelProps> = ({ variant, mode })
         <div className="flex items-center justify-between px-5 py-3 hover:bg-[var(--bg-surface-subtle)]/50 transition-colors">
           <span className="font-semibold text-[var(--text-primary)]">Sodium</span>
           <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
-            {val(variant.sodium_mg, 0)}mg
+            {printed("sodium_mg", "mg", 0)}
           </span>
         </div>
+        {hasMissingLabelValues(variant) && (
+          <p className="px-5 py-2.5 text-[11px] text-[var(--text-muted)]">— means the label doesn&apos;t list it.</p>
+        )}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ProductVariant } from "@/types/product";
-import { formatPrice, formatWeight, cn } from "@/lib/utils";
+import { formatAmount, formatPrice, formatWeight, isLiquid, cn } from "@/lib/utils";
 
 export interface VariantSelectorProps {
   variants: ProductVariant[];
@@ -51,7 +51,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 </span>
               )}
               <span className="font-mono tabular-nums text-[var(--text-muted)]">
-                {formatWeight(v.net_weight_g)}
+                {isLiquid(v) ? formatAmount(v.net_weight_g, true) : formatWeight(v.net_weight_g)}
               </span>
               <span
                 className={cn(

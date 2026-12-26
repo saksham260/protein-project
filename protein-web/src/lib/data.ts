@@ -6,6 +6,7 @@ import { applyFilters, normalizeTier, QueryFilters } from "@/lib/catalog";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { normalizeVariantFacts } from "@/lib/productFacts";
+import { labelNotesOnly } from "@/lib/labelValues";
 import { sortVariantsDefaultFirst } from "@/lib/utils";
 
 // Server only: this file holds the seed catalog, which must never reach the browser bundle.
@@ -297,7 +298,7 @@ export function toListProduct(p: ProductWithVariants): ProductWithVariants {
     description: null,
     variants: p.variants.map((v) => ({
       ...v,
-      additional_nutrients: {},
+      additional_nutrients: labelNotesOnly(v),
       ingredient_deck_raw: [],
       red_flags: (v.red_flags ?? []).map((flag) => ({ ...flag, flag_description: "" })),
     })),

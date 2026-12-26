@@ -26,6 +26,22 @@ export function formatWeight(grams: number | null | undefined): string {
   return `${grams}g`;
 }
 
+const MILLILITRES_RE = /\d\s*(?:ml|l|ltrs?|litres?|liters?)\b/i;
+
+/** True when the pack or serving is named in ml or litres. The amounts are stored in the *_g columns either way. */
+export function isLiquid(
+  v: { variant_name?: string | null; serving_size_label?: string | null } | null | undefined
+): boolean {
+  return Boolean(v && MILLILITRES_RE.test(`${v.variant_name ?? ""} ${v.serving_size_label ?? ""}`));
+}
+
+/** A pack or serving amount in the unit the label uses: "250ml" and "1.98L" for drinks, "250g" and "1.25kg" for food. */
+export function formatAmount(amount: number | null | undefined, liquid: boolean): string {
+  if (!amount) return "—";
+  if (amount >= 1000) return `${Number((amount / 1000).toFixed(2))}${liquid ? "L" : "kg"}`;
+  return `${Number(amount.toFixed(1))}${liquid ? "ml" : "g"}`;
+}
+
 /** Scales a per-serving nutrition value to per 100 g, given the weight of that serving. */
 export function computePer100g(value: number, servingSizeG: number): number {
   if (!servingSizeG || servingSizeG <= 0) return 0;
@@ -65,7 +81,8 @@ export interface ProductNameParts {
   packInfo: string | null;
 }
 
-const PACK_REGEX = /\s*[\(\[]?\b((?:Pack|Box)\s+of\s+[^)\]]+)\b[\)\]]?/i;
+// A bracket inside the pack text is kept whole: "Box of 5 (52g bars)", not "Box of 5 (52g bars".
+const PACK_REGEX = /\s*[\(\[]?\b((?:Pack|Box)\s+of\s+(?:\([^()]*\)|[^()\[\]])+)[\)\]]?/i;
 
 /**
  * Splits a product name into base product name and pack specification.

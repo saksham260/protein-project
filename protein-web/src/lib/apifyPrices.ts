@@ -268,6 +268,7 @@ function pickBestRowForPlatform(
       brand: row.brand ?? "",
       packSizeText: row.quantity ?? "",
       price,
+      mrp: parseCurrencyNumber(row.mrp),
       inStock,
       isDirectUrlFetch,
     });
@@ -425,7 +426,7 @@ async function lookupOnce(
           true,
           itemRef.startsWith("http") ? itemRef : null
         );
-        // If a saved item ID went stale (`not_found`), fall back to search in this run
+        // If a saved item ID went stale (`not_found`) or is not our product, search in this run
         if (picked && !picked.matched) {
           searchSpecs.push(spec);
         } else {

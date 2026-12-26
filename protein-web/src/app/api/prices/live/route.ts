@@ -27,6 +27,7 @@ import {
   locationSkipReason,
   withoutMigration018Columns,
 } from "@/lib/livePriceRules";
+import { LIVE_MATCH_SOURCE, savedPriceProblem } from "@/lib/savedPriceTrust";
 import { isSearchRedirectUrl } from "@/lib/redirect";
 import { clientIpFromHeaders, LiveLookupRateLimiter } from "@/lib/liveRateLimit";
 
@@ -252,7 +253,7 @@ export async function POST(request: NextRequest) {
   let canPersistLocationPrices = false;
   // Store product IDs already matched for these variants at ANY pincode (Blinkit, Zepto and
   // Instamart IDs are the same everywhere): an item lookup skips fuzzy search matching.
-  const knownExternalIds = new Map<string, string>();
+  const rowsWithIds: LocationPrice[] = [];
 
   if (pincode) {
     const { data: locData, error: locError } = await db
@@ -267,12 +268,10 @@ export async function POST(request: NextRequest) {
 
       const { data: idRows } = await db
         .from("location_prices")
-        .select("variant_id, platform, external_id")
+        .select("*")
         .in("variant_id", variantIds)
         .not("external_id", "is", null);
-      for (const r of (idRows ?? []) as Array<Pick<LocationPrice, "variant_id" | "platform" | "external_id">>) {
-        if (r.external_id) knownExternalIds.set(`${r.variant_id}:${r.platform}`, r.external_id);
-      }
+      rowsWithIds.push(...((idRows ?? []) as LocationPrice[]));
     }
   }
 
@@ -314,6 +313,7 @@ export async function POST(request: NextRequest) {
         netWeightG: Number(variant.net_weight_g) || 0,
         servingsPerPack: Number(variant.servings_per_pack) || 1,
         mrpInr: Number(variant.mrp_inr) || 0,
+        proteinG: Number(variant.protein_g) || undefined,
         isCombo: Boolean(variant.is_combo),
       };
 
@@ -340,10 +340,15 @@ export async function POST(request: NextRequest) {
           qcPlatformsRefreshing.push(platform);
 
           const basePlatformLink = baseLinks.find((l) => l.platform === platform);
+          // An id or link from a row that fails today's rules may be a lookalike's: search instead.
+          const trustedLoc = existingLoc && !savedPriceProblem(existingLoc, target) ? existingLoc : undefined;
+          const idFromOtherArea = rowsWithIds.find(
+            (r) => r.variant_id === variant.id && r.platform === platform && !savedPriceProblem(r, target)
+          )?.external_id;
           const directRef =
-            existingLoc?.external_id ||
-            knownExternalIds.get(`${variant.id}:${platform}`) ||
-            existingLoc?.deep_link_url ||
+            trustedLoc?.external_id ||
+            idFromOtherArea ||
+            trustedLoc?.deep_link_url ||
             (isDirectQuickCommerceUrl(platform, basePlatformLink?.url)
               ? basePlatformLink!.url
               : null);
@@ -402,7 +407,7 @@ export async function POST(request: NextRequest) {
                   delivery_eta: existingLoc?.delivery_eta ?? null,
                   deep_link_url: existingLoc?.deep_link_url ?? null,
                   external_id: existingLoc?.external_id ?? null,
-                  source: existingLoc?.source ?? "apify",
+                  source: existingLoc?.source ?? LIVE_MATCH_SOURCE,
                   price_last_checked: existingLoc?.price_last_checked ?? null,
                   refresh_locked_until: lockUntilIso,
                 },

@@ -19,15 +19,17 @@ import { HealthDisclaimer } from "@/components/product/HealthDisclaimer";
 import { hasAllergenData } from "@/lib/allergens";
 import { compareHref, compareKey } from "@/lib/compare";
 import { PLATFORM_INFO } from "@/lib/constants";
-import { headlineNutrition, priceLabel } from "@/lib/metrics";
+import { headlineNutrition, isLowProtein, listsTaurineWithoutFlag, priceLabel } from "@/lib/metrics";
 import { resolveVariantStorePrices } from "@/lib/redirect";
 import {
   splitProductName,
   cn,
   getPreferredDefaultVariantIndex,
+  formatAmount,
   formatPricePerGram,
-  computePer100g,
+  isLiquid,
 } from "@/lib/utils";
+import { labelValue, type LabelNutrient } from "@/lib/labelValues";
 import { useCart } from "@/context/CartContext";
 import { useLocationPrices } from "@/hooks/useLocationPrices";
 
@@ -80,6 +82,9 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
 
   // Unified headline protein & calorie figures matching ProductCard
   const headline = headlineNutrition(activeVariant, category.slug);
+  // ₹/g and protein density say nothing useful about a product with next to no protein.
+  const lowProtein = isLowProtein(activeVariant, category.slug);
+  const listsTaurine = listsTaurineWithoutFlag(activeVariant);
 
   const isVegan = Boolean(
     product.is_vegan || activeVariant?.dietary_tags?.some((t) => t.toLowerCase() === "vegan")
@@ -87,28 +92,29 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
 
   // Back of the big image (hover flip): label values in the mode picked on the nutrition toggle.
   const flipIs100g = nutritionMode === "per_100g";
+  // Drinks are measured in ml and L, everything else in g.
+  const liquid = isLiquid(activeVariant);
+  const amountUnit = liquid ? "ml" : "g";
+  const amountText = (amount: number) => (liquid ? formatAmount(amount, true) : `${amount}g`);
   const flipNutritionBasis = flipIs100g
-    ? "Per 100g"
+    ? `Per 100${amountUnit}`
     : activeVariant?.serving_size_g
-      ? `Per serving · ${Number(activeVariant.serving_size_g.toFixed(1))}g`
+      ? `Per serving · ${Number(activeVariant.serving_size_g.toFixed(1))}${amountUnit}`
       : "Per serving";
-  const flipValue = (value: number | null | undefined, unit: string) => {
-    if (value == null || Number.isNaN(value)) return "—";
-    const shown = flipIs100g ? computePer100g(value, activeVariant?.serving_size_g || 100) : value;
-    return `${Number(shown.toFixed(1))}${unit}`;
-  };
+  const flipValue = (key: LabelNutrient, unit: string) =>
+    labelValue(activeVariant, key, unit, { per100: flipIs100g });
   const flipNutritionRows = activeVariant
     ? [
-        { label: "Energy", value: flipValue(activeVariant.calories_kcal, " kcal") },
-        { label: "Protein", value: flipValue(activeVariant.protein_g, "g"), highlight: true },
-        { label: "Carbohydrates", value: flipValue(activeVariant.total_carbs_g, "g") },
-        { label: "Sugars", value: flipValue(activeVariant.total_sugars_g, "g"), sub: true },
-        { label: "Added sugars", value: flipValue(activeVariant.added_sugars_g, "g"), sub: true },
-        { label: "Total fat", value: flipValue(activeVariant.total_fat_g, "g") },
-        { label: "Saturated fat", value: flipValue(activeVariant.saturated_fat_g, "g"), sub: true },
-        { label: "Trans fat", value: flipValue(activeVariant.trans_fat_g, "g"), sub: true },
-        { label: "Dietary fiber", value: flipValue(activeVariant.dietary_fiber_g, "g") },
-        { label: "Sodium", value: flipValue(activeVariant.sodium_mg, "mg") },
+        { label: "Energy", value: flipValue("calories_kcal", " kcal") },
+        { label: "Protein", value: flipValue("protein_g", "g"), highlight: true },
+        { label: "Carbohydrates", value: flipValue("total_carbs_g", "g") },
+        { label: "Sugars", value: flipValue("total_sugars_g", "g"), sub: true },
+        { label: "Added sugars", value: flipValue("added_sugars_g", "g"), sub: true },
+        { label: "Total fat", value: flipValue("total_fat_g", "g") },
+        { label: "Saturated fat", value: flipValue("saturated_fat_g", "g"), sub: true },
+        { label: "Trans fat", value: flipValue("trans_fat_g", "g"), sub: true },
+        { label: "Dietary fiber", value: flipValue("dietary_fiber_g", "g") },
+        { label: "Sodium", value: flipValue("sodium_mg", "mg") },
       ]
     : [];
 
@@ -163,7 +169,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
   );
 
   const redFlagBanner = (
-    <RedFlagWarning flags={redFlags} mode="banner" hasIngredientData={hasIngredientData} />
+    <RedFlagWarning
+      flags={redFlags}
+      mode="banner"
+      hasIngredientData={hasIngredientData}
+      listsTaurine={listsTaurine}
+    />
   );
 
   return (
@@ -274,15 +285,15 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             {/* Clean Footer Specs */}
             <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] pt-1">
               <span>
-                Net Wt:{" "}
+                {liquid ? "Net Vol" : "Net Wt"}:{" "}
                 <strong className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
-                  {activeVariant.net_weight_g}g
+                  {amountText(activeVariant.net_weight_g)}
                 </strong>
               </span>
               <span>
                 Serving:{" "}
                 <strong className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
-                  {activeVariant.serving_size_g}g
+                  {amountText(activeVariant.serving_size_g)}
                 </strong>
               </span>
             </div>
@@ -306,6 +317,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
                 mode={nutritionMode}
                 onChange={setNutritionMode}
                 servingSizeG={activeVariant?.serving_size_g}
+                unit={amountUnit}
               />
             </div>
 
@@ -358,13 +370,13 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
                 )}
               </div>
               <p className="lg:hidden text-xs text-[var(--text-secondary)]">
-                Net Wt{" "}
+                {liquid ? "Net Vol" : "Net Wt"}{" "}
                 <strong className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
-                  {activeVariant.net_weight_g}g
+                  {amountText(activeVariant.net_weight_g)}
                 </strong>
                 {" · "}Serving{" "}
                 <strong className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
-                  {activeVariant.serving_size_g}g
+                  {amountText(activeVariant.serving_size_g)}
                 </strong>
               </p>
 
@@ -422,8 +434,8 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
                   <span className="hidden sm:inline"> ({headline.unitLabel})</span>
                 </>
               }
-              value={headline.proteinG || "—"}
-              unit={headline.proteinG ? "g" : undefined}
+              value={headline.proteinG}
+              unit="g"
               size="lg"
               accent="emerald"
               subtext={headline.subtext}
@@ -454,10 +466,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
           )}
 
           {/* Efficiency & Protein Density */}
-          <EfficiencyMeter
-            costPerGram={priceSummary.effectiveCostPerGram}
-            proteinDensityPct={activeVariant.protein_density_pct}
-          />
+          {!lowProtein && (
+            <EfficiencyMeter
+              costPerGram={priceSummary.effectiveCostPerGram}
+              proteinDensityPct={activeVariant.protein_density_pct}
+            />
+          )}
 
           {/* Variant Selector */}
           <VariantSelector
@@ -597,6 +611,8 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
                       ? "No ingredient list available"
                       : activeVariant?.has_added_free_form_aminos
                       ? "Listed on the label"
+                      : listsTaurine
+                      ? "Taurine (listed on the label)"
                       : "None listed on the label"}
                   </span>
                 </div>
@@ -717,7 +733,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             <span className="font-mono tabular-nums text-base sm:text-lg font-extrabold text-[var(--text-primary)] leading-tight">
               {price != null ? `₹${price.toLocaleString("en-IN")}` : "—"}
             </span>
-            {priceSummary.effectiveCostPerGram != null && (
+            {!lowProtein && priceSummary.effectiveCostPerGram != null && (
               <span className="font-mono tabular-nums text-[11px] sm:text-xs font-bold text-[var(--accent-primary)]">
                 {formatPricePerGram(priceSummary.effectiveCostPerGram)}
               </span>

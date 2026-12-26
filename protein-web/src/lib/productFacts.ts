@@ -1,4 +1,5 @@
 import type { ProductVariant } from "@/types/product";
+import { proteinInPack } from "@/lib/metrics";
 import { canonicalDietaryTag } from "@/lib/utils";
 
 // Corrections applied to every variant as it is loaded, so the live database and the seed catalog read the same.
@@ -48,6 +49,37 @@ export function cleanDietaryTags(
   });
 }
 
+/**
+ * Lines up a variant's stock and best price with its brand-store and Amazon links:
+ * - A card added while its brand store was sold out (`is_available` false) marks that store's link as
+ *   out of stock until a price check says otherwise. Stock nobody has checked stays unknown (null).
+ * - The best price never comes from a store that is out of stock. Another store's price takes its
+ *   place, or none, so pages fall back to the MRP.
+ */
+export function withStockFacts<T extends ProductVariant>(v: T): T {
+  if (!v.redirect_links?.length) return v;
+  const links = v.redirect_links.map((l) =>
+    l.platform === "d2c" && l.in_stock == null && v.is_available === false ? { ...l, in_stock: false } : l
+  );
+  const isBackInStock = links.some((l) => l.platform === "d2c" && l.in_stock === true);
+  const checked = { ...v, redirect_links: links, is_available: isBackInStock ? true : v.is_available };
+
+  if (v.best_price_inr == null) return checked;
+  const bestPrice = Number(v.best_price_inr);
+  const priced = links.filter((l) => (l.platform === "d2c" || l.platform === "amazon") && Number(l.platform_price_inr) > 0);
+  const isSoldOutPrice = priced.some((l) => l.in_stock === false && Number(l.platform_price_inr) <= bestPrice);
+  const buyable = priced.filter((l) => l.in_stock !== false).map((l) => Number(l.platform_price_inr));
+  if (!isSoldOutPrice || buyable.some((price) => price <= bestPrice)) return checked;
+
+  const nextBest = buyable.length > 0 ? Math.min(...buyable) : null;
+  const protein = proteinInPack(v);
+  return {
+    ...checked,
+    best_price_inr: nextBest,
+    best_cost_per_g_protein: nextBest !== null && protein ? Number((nextBest / protein).toFixed(2)) : null,
+  };
+}
+
 export function normalizeVariantFacts<T extends ProductVariant>(v: T): T {
-  return { ...v, dietary_tags: cleanDietaryTags(v), true_net_carbs_g: correctedNetCarbs(v) };
+  return { ...withStockFacts(v), dietary_tags: cleanDietaryTags(v), true_net_carbs_g: correctedNetCarbs(v) };
 }

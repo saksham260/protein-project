@@ -82,6 +82,13 @@ describe("compare", () => {
     expect([...best]).toEqual([1]);
   });
 
+  it("shows no cost per gram for a product with next to no protein", () => {
+    const drink = variant({ net_weight_g: 1000, serving_size_g: 200, protein_g: 1.1, calories_kcal: 32, cost_per_g_protein: 50 });
+    const [item] = items(drink);
+    const cost = row("Cost per gram of protein");
+    expect(cost.kind === "number" && cost.value(item)).toBeNull();
+  });
+
   it("marks no winner on a tie, or on rows packs can't be ranked by", () => {
     expect(bestColumns(row("Cost per gram of protein"), items(variant(), variant())).size).toBe(0);
     expect(bestColumns(row("Price"), items(variant({ mrp_inr: 100 }), variant({ mrp_inr: 200 }))).size).toBe(0);
