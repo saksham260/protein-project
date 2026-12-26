@@ -5162,3 +5162,296 @@ parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (
 - **Included**: the price-age label and its test, the refresh job with its command, workflow, list and tests, `.env.example`, the top-50 CSV and this log.
 - **Left out**: `protein-etl/scratch/bundles/`, which is not part of this work.
 - **Not done**: no merge to `main`, no secret or variable added, schedule still commented out, no Apify run. The live site does not change.
+
+### Entry 237 — Real store logos on store links (Blinkit, Zepto, Instamart, Flipkart Minutes) (22 Dec 2026, 20:02 IST)
+
+- parth: add real logos for the store redirect links (Blinkit, Zepto and the rest) instead of the emoji icons.
+- Traced: each store's icon is the `icon` emoji in `PLATFORM_INFO` (`protein-web/src/lib/constants.ts`), copied onto every resolved offer as `offer.icon` by `resolveVariantStorePrices` in `lib/redirect.ts`. It is drawn in three places: the product page price box (`components/product/RedirectButtons.tsx`, 36px tile per store row), the compare table's store buttons (`app/compare/CompareClient.tsx`) and the cart drawer's store chips (`components/cart/CartDrawer.tsx`). Links, click logging (`logOutboundClick`, `logActivity`), prices and routes are untouched.
+- Logo files (in `protein-web/public/images/stores/`, untracked until committed):
+  - The workspace network blocks all five store sites, and no icon library on npm has Blinkit, Zepto or Flipkart, so parth chose (decision card) to download each store's official site icon on the PC.
+  - Remote Control on the PC saved `flipkart-minutes.png` (192x192, 6,152 bytes) from flipkart.com's own icon link (static-assets-web.flixcart.com logo_lite-cbb357.png; the general Flipkart icon, no Minutes-specific one exists). Amazon.in, Blinkit, Zepto and Swiggy Instamart answered with bot checks, which were not bypassed.
+  - parth then saved the rest by hand: `blinkit.png` (256x256 app icon), `zepto.png` (192x192 purple Z), `instamart.png` (256x256 blue Instamart icon) and `amazon.png` (330x100 black "amazon" wordmark).
+  - Checked by viewing each file: Blinkit, Zepto, Instamart and Flipkart are square icons and fit the tiles. Amazon is a wide wordmark with black text on a transparent background, so at tile size it would be about 34x10px and the black text would vanish in dark mode. It is NOT wired in; Amazon keeps its 📦 emoji until a square icon is supplied (asked parth).
+- **New `protein-web/src/components/product/StoreLogo.tsx`:** `StoreLogo({ platform, size, className, fallbackClassName })` renders the store's logo with `next/image` (local `/images/stores/...` paths pass through the custom loader unchanged), decorative (`alt=""`, `aria-hidden`) because the store name is always written next to it. A `STORE_LOGOS` map lists the four files; any store not in it (Amazon for now, and the brand's own store "d2c") falls back to its `PLATFORM_INFO` emoji, exactly as before.
+- **`RedirectButtons.tsx`:** the store tile now renders `<StoreLogo platform={offer.platform} size={34} />` instead of `{offer.icon}`, and the tile gained `overflow-hidden` so the icon is clipped to its rounded corners. Out-of-stock rows still grey the tile out.
+- **`CompareClient.tsx`:** store button icon is `<StoreLogo … size={16} className="rounded-[4px]" />`.
+- **`CartDrawer.tsx`:** store chip icon is `<StoreLogo … size={14} className="rounded-[3px]" fallbackClassName="text-xs" />`.
+- `offer.icon` / `PLATFORM_INFO.icon` are kept (fallback and any other use).
+- Checks: `tsc --noEmit` exit 0; `eslint` on the 4 code files exit 0. No tests run, not committed, not pushed. Visual check via `npm run dev` pending.
+
+### Entry 238 — Amazon store logo replaced and switched on (22 Dec 2026, 20:07 IST)
+
+- Follow-up to Entry 237. parth replaced `protein-web/public/images/stores/amazon.png` (was the 330x100 black wordmark) with a square icon: 256x256 RGB PNG, 15,392 bytes, white Amazon smile arrow on an orange background. Checked by viewing the file: square, clear at small sizes, has its own background so it works in light and dark mode.
+- **`protein-web/src/components/product/StoreLogo.tsx`:** added `amazon: "/images/stores/amazon.png"` to `STORE_LOGOS`. All five marketplace stores now show their logo on the product page price box, compare table and cart drawer; only the brand's own store ("d2c") keeps its 🏪 emoji.
+- Checks: `tsc --noEmit` exit 0; `eslint` StoreLogo.tsx exit 0. No tests run, not committed, not pushed. Visual check via `npm run dev` pending.
+
+### Entry 239 — Hover flip removed from catalogue product cards (kept on the product page) (22 Dec 2026, 20:09 IST)
+
+- parth: remove the hover flip from the catalogue page; it should only be inside an opened product (the product page).
+- Reverts Entry 212 only. `protein-web/src/components/product/ProductCard.tsx` was changed by exactly one commit since 699a91c (9bca077, whose only ProductCard change was the Entry 212 flip) and had no uncommitted edits, so the file was restored to its 699a91c content (`git show 699a91c:<path>`, CRLF kept). Result: identical to 699a91c (empty diff ignoring line endings). Removed: the `group/flip` perspective wrapper, the flipper, the back face with per-serving nutrition, and the `nutritionBasis` / `fmtNutrient` / `nutritionRows` helpers. The image frame, badges and the `md:group-hover:scale-105` image zoom are back to how they were before Entry 212.
+- This affects every product grid (home, explore, category, search, best-of lists, suggestions, preview grids), which all render `ProductCard`.
+- Unchanged: the product page big-image flip (Entry 213, `ProductDetail.tsx`).
+- Checks: `tsc --noEmit` exit 0; `eslint` ProductCard.tsx exit 0. No tests run, not committed, not pushed.
+
+### Entry 240 — Website renamed to SipBiteScoop (22 Dec 2026, 20:15 IST)
+
+- parth: change the name of the website to SipBiteScoop (and suggest design ideas, given in chat only, nothing built).
+- Traced every user-visible place the site name appears in protein-web. Most pages already read the shared constant `SITE_NAME` from `protein-web/src/lib/site.ts`: root metadata in `app/layout.tsx` (browser tab title "SITE_NAME — Compare Protein Products in India", Open Graph title and `siteName`, used for share previews) and the page titles of `/best`, `/compare`, `/how-we-rate`, `/privacy`, `/protein-cost-calculator` and `/terms`. Four places had the old name typed in directly.
+- **Changes:**
+  - `lib/site.ts`: `SITE_NAME` "The Protein Discovery Engine" → "SipBiteScoop" (updates all the titles above at once).
+  - `components/layout/Navbar.tsx`: logo text "Protein Engine" → `{SITE_NAME}` (imports `SITE_NAME`). Fits the existing 110px (phone) / 220px (md+) logo width.
+  - `components/layout/Footer.tsx`: brand name and the "© year … All rights reserved." line now use `{SITE_NAME}`.
+  - `app/explore/ExploreClient.tsx`: small header kicker "Discovery Engine / Label-Based Comparison" → "SipBiteScoop / Label-Based Comparison".
+  - `app/product/[slug]/page.tsx`: product page title suffix "| Protein Engine" → `| ${SITE_NAME}`.
+- **Not changed (outside the website's visible name, or needs parth):** the ⚡ logo tile and `app/favicon.ico`; the live address know-your-protein.onrender.com (Render service name) and the "KnowYourProtein/1.0" User-Agent sent to the map lookup service (`api/location/reverse/route.ts`, `lib/pincodeCoords.ts`), which names that address; READMEs, the ETL CLI banner/docstrings, `pyproject.toml` and SQL comments that still say "Protein Discovery Engine"; the audit log's own history.
+- Checks: `tsc --noEmit` exit 0; `eslint` on the 5 files exit 0. No test references the site name. No tests run, not committed, not pushed.
+
+### Entry 241 — Navbar logo text: bottom of the "p" in SipBiteScoop was cut off (22 Dec 2026, 20:18 IST)
+
+- parth (screenshot of the navbar logo): the "p" in "SipBiteScoop" isn't fully visible.
+- Cause: in `protein-web/src/components/layout/Navbar.tsx` the logo text `<span>` uses `leading-none` (line box = font size) and sits inside a wrapper with `overflow-hidden` (needed for the phone collapse animation when the search box expands). The old name "Protein Engine" had only a small "g" descender; "SipBiteScoop" has two "p" descenders, which fall below the line box and get clipped.
+- Fix: added `py-[0.2em]` to that span, giving room above and below the text inside the clipped wrapper, so descenders show. Text stays vertically centred; the navbar row height is set by the 28/32px logo tile, so the row doesn't grow. No other change.
+- Checks: `eslint` Navbar.tsx exit 0 (class-only change, no type impact). Not committed, not pushed; visual check by parth pending.
+
+### Entry 242 — Page-loading scoop animation (22 Dec 2026, 20:23 IST)
+
+- parth: add the "scoop that fills up while pages load" idea (from the Entry 240 design suggestions).
+- Traced: the only page-level loading screen is `protein-web/src/app/loading.tsx`, the root route Suspense fallback that Next.js shows while any page (home, explore, category, product, compare, search, etc.) loads on navigation; no route has its own loading.tsx. It showed 8 shimmering card skeletons on every page, including pages that aren't grids. Separate in-page list skeletons (Explore/Search result grids, compare, calculator, suggestions), the home "Loading more products" spinner, search-box loading and button spinners are not page loads and were left as they are.
+- **New `protein-web/src/components/ui/ScoopLoader.tsx`:** inline SVG side view of a protein measuring scoop (U-shaped bowl open at the top, outline in `--text-secondary`, handle in `--border-strong`). Green (`--accent-primary`) powder with a wavy top rises inside the bowl (clipped to the bowl shape), a heap pops up over the rim when full, then it empties and repeats (2.4 s loop). Label under it: "Scooping up the best deals…" (`label` prop). Wrapper is `role="status"`, so screen readers announce the label; the SVG is `aria-hidden`. Shapes checked by rendering the empty-ish and full frames to PNG.
+- **`protein-web/src/app/globals.css`:** added `@keyframes scoopFill` (powder translateY 30 → 0, hold, back), `@keyframes scoopHeap` (scaleY/opacity from the heap's base), classes `.scoop-fill` / `.scoop-heap`, and a `prefers-reduced-motion: reduce` rule that stops both and shows a still, partly filled scoop.
+- **`protein-web/src/app/loading.tsx`:** the 8-card skeleton grid replaced by the scoop, centred in a `min-h-[60vh]` container. Old file backed up outside the repo.
+- Checks: `tsc --noEmit` exit 0; `eslint` on ScoopLoader.tsx and loading.tsx exit 0. No tests run, not committed, not pushed. Visual check via `npm run dev` pending (page loads are fast locally; throttling the network in DevTools makes it visible).
+
+### Entry 243 — Loading scoop redrawn as grainy powder (22 Dec 2026, 20:32 IST)
+
+- parth: the Entry 242 scoop looks like liquid, not powder; wants a better, grainier powder animation.
+- **`protein-web/src/components/ui/ScoopLoader.tsx` (rewritten; previous version backed up outside the repo):**
+  - Powder texture: an SVG `<pattern>` (6x6 tile) of brand green (`--accent-primary`) with 5 light (white, 45% opacity) and 4 dark (black, 22% opacity) specks, used to fill the powder, its surface and the heap.
+  - Surface: the smooth wave is gone; the top of the powder is now a row of 23 small overlapping grains (radius 1.1-1.5 units) at slightly uneven heights, so the edge looks lumpy and granular. Body + surface rise together (`.scoop-fill`, clipped to the bowl).
+  - Heap: base mound (`M9 18 Q26 0 43 18`) plus 19 grains along its curve for a lumpy top; still pops up from its base when the scoop is full (`.scoop-heap`, now on a group).
+  - Pouring: 16 loose grains (radius 0.6-1.0) start above the scoop and fall into it, each once per loop, staggered 0.085 s apart via inline `animationDelay`, during the filling part of the loop (`.scoop-grain`). They are drawn behind the heap and the bowl outline.
+  - All shape numbers are fixed constants in the file (generated once with a seeded script), so server and browser render the same. SVG viewBox extended upward (`0 -22 72 74`, 104x107px) to fit the falling grains. Same label, `role="status"`, `aria-hidden` SVG; handle and open-top outline unchanged.
+- **`protein-web/src/app/globals.css`:** `.scoop-fill` easing changed to `ease-out` (steady build-up instead of a slosh); new `@keyframes scoopGrain` (fade in, fall 40 units, vanish; hidden for the rest of the loop) and `.scoop-grain`; reduced-motion rule now also hides the falling grains. `scoopFill` / `scoopHeap` keyframes unchanged. `app/loading.tsx` unchanged.
+- Checked by rendering frames to PNG and an approximate GIF preview (project file ui-previews/scoop-loader-grainy.gif).
+- Checks: `tsc --noEmit` exit 0; `eslint` ScoopLoader.tsx exit 0. No tests run, not committed, not pushed.
+
+### Entry 244 — Navbar Home icon changed to a line icon; folder for parth's own navbar icons (22 Dec 2026, 20:43 IST)
+
+- parth asked for new navbar icons, previewed first (project files ui-previews/navbar-icons-options.png and navbar-icons-in-navbar.png: Option A clean line, Option B duotone, 18 icons). parth's choice: change only the Home icon, using Option A; parth will supply images for the categories and buttons, so make a folder for them.
+- Traced: the Home tab's icon is the "🏠" emoji in `PRIMARY_CATEGORY_TABS[0]` (`protein-web/src/components/layout/CategoryBar.tsx`), read in `components/layout/Navbar.tsx` as `homeTab.icon` in two places: the hidden measuring copy (used to work out how many tabs fit, Entry 211) and the real Home tab button. Nothing else renders it (`CATEGORY_TABS` also holds "🏠" but no component reads its icon).
+- **`Navbar.tsx`:** new `HomeIcon` (inline SVG, 24-unit grid drawn at 16px: house outline with a door, `stroke="currentColor"`, 2px round strokes, `aria-hidden`), so it takes the tab's text colour: grey normally, green when Home is active. Both places now render `<HomeIcon />` instead of the emoji, so measuring stays exact. `CategoryBar.tsx` data unchanged (emoji kept as data, no longer shown for Home).
+- **New folder `protein-web/public/images/nav-icons/`** (with an empty `.gitkeep` so git keeps it) for parth's category and button icon images. Expected names (told to parth in chat): protein-powders, protein-bars, rtd-drinks, savory-snacks, protein-spreads, breakfast-cereals, dairy, cookies-baked, mass-gainers, adult-nutrition, staples, more-categories, location, theme-light, theme-dark, login, compare-cart. Not wired in yet; to be done when the files arrive.
+- Checks: `tsc --noEmit` exit 0; `eslint` Navbar.tsx exit 0. No tests run, not committed, not pushed.
+
+### Entry 245 — Research: best sellers on quick commerce; rules for the new products (26 Dec 2026)
+
+- **Request**: parth, 26 Dec 15:13 UTC: add more products, low-calorie ones too, based on what is bought most on quick-commerce sites. Later the same day: be less strict on low calories, make no new categories. Done through Remote Control on parth's Windows PC, branch `nobundles`.
+- **How**: published reports only (Instamart 2026 round-up, Wazir Advisors, 1DigitalStack, Redseer, a Milky Mist BSE filing). No quick-commerce store page was opened. No store publishes a full best-seller list.
+- **Result**: the project's assistant matched the research to the catalogue and listed 47 products (24 high-protein, 23 low-calorie): https://claude.ai/artifact/1wr3f4bmcTbMMvQyTwSC9R. That list was made in the project chat, not here. A second list of 75 products followed.
+- **Rule change (parth's card answer, 26 Dec 15:25 UTC, "Yes, if there's no label photo")**: when there is no readable label photo, the nutrition table and ingredients typed on the brand's own official website may be used. A label photo still comes first and wins. `src` in the reading starts with "TYPED TABLE". `agent-guide-product-scraping.md` was NOT changed; suggested wording: "Read values from the pack label photo. If the brand shows no readable label photo, you may use the nutrition table and ingredient list typed on the brand's own official website for the exact Indian product and flavour, if its basis (per 100 g, 100 ml or serving) is clear. Start `src` with TYPED TABLE, the page address and the date. If the page contradicts itself, leave the product out. Never use a third-party site."
+- **MRP rule (from the assistant's brief)**: the MRP must come from the label or the brand's own page; otherwise the product is left out.
+
+### Entry 246 — Wave 7, batch 1: 4 of 24 high-protein products added locally (26 Dec 2026)
+
+- **State before**: `nobundles`, nothing unmerged against `origin/main`; another thread's uncommitted UI work (Entries 237-244) left alone. picks.txt 1,105 lines, 566 cards.
+- **Requests**: honest bot name `ProteinDiscoveryEngine/0.1`, robots.txt read first, 1-2.5 s between requests to a site. For about a minute two downloads read Milky Mist's image host at the same time, so requests there came closer together than that.
+- **Added (4, all `protein-bars`, picks lines 1106-1109)**:
+  - The Whole Truth Peanut Butter Protein Bar, box of 5 x 52 g, MRP 650, price 562. Per bar 258.9 kcal, 13.0 g protein. Back-of-pack photo. The label prints 19.2 g carbohydrate and the page's typed table 19.3 g; the label was used. This card was retired on 13 Dec because its old page was gone; the bar is back at `/products/peanut-butter`. It has the same slug, and `seed.py` writes `is_active: true`, so seeding would switch the old card on again.
+  - The Whole Truth Peanut Cocoa Protein Bar, box of 5 x 52 g, MRP 650, price 562. Per bar 243.9 kcal, 15.0 g protein. TYPED TABLE: the page shows only the front of the pack.
+  - The Whole Truth Almond Millet Cocoa Protein Bar, box of 5 x 55 g, MRP 875, price 700. Per bar 281.5 kcal, 13.0 g protein. Brand's own nutrition and ingredient images.
+  - Avvatar Protein Wafer Bar Cheese, 8 x 40 g, MRP 640, price 560, out of stock that day (`available: false`). Per bar 196 kcal, 10 g protein. Back-of-pack photo. Two red flags from its ingredients: maltitol, hydrogenated fat.
+  - The Whole Truth MRPs are the page's `compare_at_price`; the MRP box in the label photo is blank.
+- **Left out, no MRP on label photo or brand site (7)**: Milky Mist High Protein Low Fat Paneer 200 g (per 100 g 189.8 kcal, 25.0 g protein), Skyr Plain 100 g (101.0 kcal, 11.0 g), Skyr Blueberry 100 g (115.4 kcal, 9.0 g, 6.6 g added sugar), Greek Yogurt Plain 100 g (89.8 kcal, 8.0 g); all four labels were read. So Good High Protein Soy 1 L (typed, per 200 ml: 79.8 kcal, 11.1 g), Oat 1 L (per 250 ml: 168 kcal, 11 g), Almond 1 L (per 250 ml: 98 kcal, 11 g). All 7 meet the protein rule.
+- **Refused (6)**: Heritage Nourish+ curd (heritagefoods.in, 403); Stroom Chocolate and Strawberry wafers (429); Epigamia Turbo yogurt Mixed Berries, Blueberry, Strawberry (not contacted: the store refused on 22 Dec).
+- **Not found on the brand's own site (5)**: Country Delight High Protein Curd (none among the 236 sitemap pages); Complan Powerplay Vanilla and Chocolate (no mention on the two complan.in pages read); Avolt Chocolate Ganache and Mint Chocolate Chip (no official website found).
+- **Skipped (2)**: TrueBasics Clean Whey Isolate & Concentrate Chocolate and Clean Raw Whey Concentrate Unflavoured; the images on truebasics.com are on HealthKart's servers.
+- **Also refused while looking around for the research**: rawpressery.com, eggoz.com, tooyumm.com (429); pepsicoindia.co.in, monsterenergy.com (403 on robots.txt). None was retried.
+- **Seen, not changed**: the two Avvatar wafer flavours already on the site list erythritol and sunflower lecithin, while the Cheese label prints maltitol and emulsifiers 322 and 476. Their ingredient lists should be checked against a label.
+- **Checks**: 566 to 570 cards, 4 added, 0 removed. The build put the old link back on 3 ISO Gold packs (known, Entry 228); they were set again in both built files and then 0 existing cards differed. `verify_demo_catalog.py --only 1106-1109 --sample 4`: 0 errors, 0 warnings. `seed.py --dry-run --slugs-file data/waves/wave7_slugs.json`: 4 products. All 4 images load and pass the image policy.
+- **Files**: `picks.txt`, `readings.jsonl`, `manual_entries.jsonl` (+4 lines each), `seed_products.json`, `seedCatalog.json`, new `data/waves/wave7_slugs.json`, new `documentation/data-quality/2026-12-26.md`, `data/dry_run_exports/the-whole-truth-peanut-butter-protein-bar.json` (rewritten by the dry run), this log.
+- **Not done**: no live seed, Storage upload, commit, push, Apify run, tests, lint or web build.
+
+### Entry 247 — Batch 2 labels, MRP lookups, and 30 more products added locally (26 Dec 2026, 21:35 IST)
+
+- **Asked by parth**: add more products, including low-calorie ones, from what people buy most on quick commerce (15:13 UTC). Low-calorie rule not too strict, no new categories (15:22 UTC). Typed tables on the brand's own site allowed when there is no label photo (15:25 UTC). Up to $1 of free Apify credit to look up missing MRPs (15:40 UTC).
+- **Fit rule used**: about 150 kcal or less and at most 5 g added sugar per label serving, or the batch 1 protein rule. A printed 0 g protein or 0 kcal is kept as 0. One card per flavour. Existing categories only.
+- **Correction to Entry 246**: Avolt does have an official site, avoltnutrition.com, named on its label. Both missing bars were found there and are added now.
+- **MRP lookups**: 17 products that were ready except for the MRP, one search each, with the actor the site already uses (`quickcommerceapi~quickcommerce-prices`), in Gurgaon (the most-checked area in the existing data, read into memory only). Blinkit first; the 3 misses once on Zepto, which had no results and cost nothing. 20 runs, each capped at $0.025, no retries. **Spent $0.0841.** Account month to date $0.6349 before, $0.7191 after (Free plan, cycle from 7 Dec). Raw results are in the ignored folder `protein-etl/data/cache/mrp-lookup/`. Nothing was written to the live database, `location_prices` included.
+- **Matched (15), store Blinkit, selling price / MRP in Rs**: Milky Mist High Protein Low Fat Paneer 200 g 100/168; Skyr Plain 100 g 65/75; Skyr Blueberry 225 g 160/170; Greek Yogurt Plain 100 g 46/55; So Good High Protein Soy 1 L 146/165; Oat 1 L 240/300; Almond 1 L 240/300; So Good Almond Unsweetened 1 L 248/275; The Baker's Dozen Multigrain Protein Chips 45 g: Masala Mania 36/40, Sour Cream & Onion 36/40, Cheesy Tomato 38/40, Korean Kimchi 38/40; Kellogg's Muesli 0% Added Sugar 500 g 249/370; Diet Coke 6 x 330 ml 297/300; Coca-Cola Zero Sugar 6 x 300 ml 279/300.
+- **Pack different from the label read**: Skyr Blueberry. The label read is the 100 g cup, the pack on sale the 225 g cup. The brand's own photo of the 225 g cup says 20 g protein, which is the same 9 g per 100 g.
+- **Not matched (2)**, kept with everything else ready in the new `protein-etl/data/waves/wave7_waiting_mrp.jsonl`, outside the built catalogue: Milky Mist Set Curd 200 g (no match) and Sprite Zero (Blinkit had only 320 ml and 330 ml cans at MRP Rs 220, sizes the brand's India page does not list, probably imports).
+- **Added (30)**, `picks.txt` lines 1110-1139. With the brand store's price (15): Zyro Zero Sugar Hydration Strawberry & Watermelon, Lime & Lemon, Green Apple; Zyro Zero Sugar Energy Drink Blue Bolt, Berry Blast; Avolt Chocolate Ganache and Mint Chocolate Chip bars; 4700BC Cheese and Butter Jumbo Popcorn; Mr. Makhana Pudina Party and Butter Tomato; True Elements Rolled Oats and Steel Cut Oats (out of stock that day); Bagrry's White Oats; Fast&Up Reload Zero Sugar sticks Orange. With the looked-up MRP (15): the matched list above; these have `no_d2c`, so no brand-store link.
+- **Typed tables (6)**: So Good x4, Diet Coke, Coca-Cola Zero Sugar. Marked `TYPED TABLE` in `src`. The other 24 come from label photos or the brand's own nutrition images.
+- **Judgement calls**: Zyro, Bagrry's and 4700BC Cheese pages show one undiscounted price, used as the MRP (the build's existing rule). Values printed as "less than" are left empty. Caffeine amount and the label warning are in the Zyro energy drink descriptions. Kellogg's muesli (153 kcal) and True Elements Steel Cut Oats (155 kcal) were accepted as "about 150". The three So Good high-protein drinks print "Soy Isolate Protein", which the classifier does not know, so the readings use the existing `protein_tier`/`protein_source` fields (Tier 3, soy protein isolate).
+- **No picture yet (15)**: every looked-up product. Their official pictures are on sites that `next.config.ts` does not allow, so `image_url` is empty and the card shows the category icon. Needs approval: allow those sites or upload copies to Storage.
+- **Left out of the 75 (54)**: 2 waiting for MRP (above). Troovy Moong Dal Chips: 11.1 g protein per 100 g passes, but the pack weight is unclear (100 g on the photo, 70 g elsewhere) and the store then answered 429. Paper Boat Zero Lemon Lime, Yuzu Orange, Green Apple, Peach, Ginger Lemon: typed tables show zeros but no basis and no pack size. Paper Boat Mint Mojito, Tonic Water, 4 Prebiotic Sodas and Coconut Water: no nutrition on the brand site. Thums Up X Force: says 0 kcal but lists sugar. Act II: table has no basis and no ingredients. SuperYou Multigrain Chips x4: not on the brand site. Mother Dairy Classic Curd, Yakult Light, Hell x2, Akshayakalpa Slim: no nutrition on the brand site. Amul x4: the Amul shop's milk and beverages pages do not list them for the Delhi pincode tried. Go Zero x7, Only Earth, O'cean: no official site found. Tata Soulfull: robots rules disallow. Refused, not retried: 7UP Zero, Gatorade x3, Quaker x2 (pepsicoindia.co.in 403); Monster Ultra (403); Nestle a+ Slim (403); Saffola oats (403); Raw Pressery x2 (429); Too Yumm (429); Epigamia almond drink and Farmley makhana (refused 22 Dec, not contacted).
+- **Checks**: 570 to 600 cards, 30 added, 0 removed, 0 existing cards changed (ISO Gold links set again after each build, Entry 228). `verify_demo_catalog.py --only 1106-1139 --sample 4`: 34 products, 0 errors, 13 warnings, all "protein density is unusual" on low-protein items, expected. `seed.py --dry-run --slugs-file data/waves/wave8_slugs.json`: 30 products. All 15 pictures load and pass the image policy.
+- **Files**: `picks.txt`, `readings.jsonl`, `manual_entries.jsonl` (+30 lines each), `seed_products.json`, `seedCatalog.json`, new `data/waves/wave8_slugs.json` and `wave7_waiting_mrp.jsonl`, `documentation/data-quality/2026-12-26.md` (rewritten by verify).
+- **Not done**: no live seed, Storage upload, commit, push, tests, lint, type check or web build.
+
+### Entry 248 — Calories on low-protein cards, true zeros, category wording (26 Dec 2026, 21:35 IST)
+
+- **Asked by parth**: "Yes, show calories there" (15:25 UTC), to be seen before it goes live.
+- **Cut-off**: a pack leads with calories when its headline serving has under 3 g protein and it has under 10 g protein per 100 g. The second part keeps protein snacks with a 10 g label serving (Eat Better bhujia and two chickpea puffs) as protein cards.
+- **Code** (all local, `protein-web/src`):
+  - `lib/metrics.ts`: new `LOW_PROTEIN_HEADLINE_G`, `LOW_PROTEIN_PER_100G`, `isLowProtein()`, `calorieBasis()` ("per can", "per bottle", "per 200ml", "per 40g"). `headlineNutrition()` is unchanged.
+  - `components/product/ProductCard.tsx`: for those packs the middle column shows "Calories", the kcal and the basis; no ₹/g badge, no protein density line. This file already held another thread's uncommitted work; only the metrics import, `showCalories`, `costDisplay`, `servingDisplay`, `densityDisplay` and the two spans of the middle column were edited.
+  - `components/product/ProductDetail.tsx`: a real 0 g protein now shows "0 g" instead of a dash. For low-protein packs the efficiency panel (₹/g and density) and the ₹/g in the sticky bar are hidden. Calories already showed 0 correctly.
+  - `lib/compare.ts`: "Cost per gram of protein" shows a dash for low-protein packs, so they cannot win or lose that row.
+  - `lib/constants.ts`: descriptions of four categories. Names, slugs and order unchanged.
+  - Tests written, **not run**: 4 in `lib/metrics.test.ts`, 1 in `lib/features.test.ts`.
+- **Wording, before and after**: RTD Drinks "Ready-to-drink high protein milkshakes, lassi, buttermilk, and greek yogurt." is now "Protein shakes and lassi, zero-sugar sodas, hydration and energy drinks, and plant-based milks." Savory Snacks "Protein chips, namkeen mixtures, crisps, and roasted savory protein bites." is now "Protein chips, namkeen, popcorn, roasted makhana, and other savory snacks." Breakfast & Cereals "High-protein muesli, breakfast cereals, protein oats, and morning granola bowls." is now "Protein oats and muesli, plain oats, breakfast cereals, and granola." Dairy "High-protein fresh paneer, curd, and culinary dairy staples." is now "Paneer, curd, yogurt, skyr, and everyday dairy staples."
+- **Which text the site shows**: the one in `constants.ts` (home, menu, category and explore pages, and the category pages' search description). The database copy is loaded but never displayed. A matching script, `supabase/migrations/020_category_descriptions.sql`, was written and **not run**.
+- **Existing cards that change (8)**: Pintola Brown Rice Cakes; Open Secret Ragi Chips Chatpata; Taali Roasted Makhana Pudina Pop, Tikka Masala, Sriracha Spice, Ghee & Himalayan Pink Salt; Snackible Flaming Hot Cheese and Dahi Papdi Chaat Quinoa Puffs (their 105 g pack only). New cards that lead with calories (9): Zyro x5, Fast&Up sticks, So Good Almond Unsweetened, Diet Coke, Coca-Cola Zero Sugar.
+- **Traced and fine as is**: cart (price only), search bar (shows price), calculator and best lists (skip products without ₹/g; best lists cover powders, bars and spreads only), sliders (0 protein fails an active protein filter), sorts (no ₹/g sorts last), live price recompute (guards against 0 protein), import (0 allowed).
+- **Found, not changed**: (1) the two Zyro energy drinks get the red flag "Added Aminos Detected" and "Tier 4 – Filler-Heavy" because of taurine, which is misleading on a drink that claims no protein; the fix is in the red-flag rules. (2) Product pages' search description reads "0g protein, unrated, 0 kcal". (3) There is no calorie sort, calorie filter or calories row in compare. (4) Drinks show pack size in g, not ml (existing behaviour). (5) Zero-protein products sort last within their brand group on "Featured". (6) The local fallback data shows an unprinted value as 0. (7) Text no longer fully true: home headline "Discover Protein", explore heading "All Protein Products", category page titles "Best Value, Protein Density & Transparency", explore and search page descriptions ("protein powders, bars, and drinks"), and "How we rate", which explains only protein measures.
+- **Not done**: no tests, lint, type check, build, preview, live write, commit or push. The page has not been seen in a browser yet.
+
+### Entry 249 — Go Zero look and the taurine list (26 Dec 2026, 21:48 IST)
+
+- **Asked by**: the coordinator's note of 16:03 UTC. Read-only.
+- **Go Zero (7 items, all left out)**: `shop.letsgozero.in` does not exist (no DNS record). `letsgozero.in` is listed as the brand's website on its LinkedIn page. Its robots.txt gives 404, the home page is a script-built shell, and its one script (`entry.js`) was read once with the honest bot name. No refusal. It lists calories for each item (Mad Over Mango 72, Simply Sitaphal 83, Tender Coconut 114, French Vanilla 91, Raspberry Duet 63, Mango Duet 63, Madagascar 149), but no nutrition table, no protein, fat or sugar figures and no full ingredient list. That fails the "label photo or typed table" rule. No MRP lookup was run for them.
+- **Taurine list**: 26 products carried the added-aminos flag, 11 of them through taurine: 9 PentaSure adult-nutrition products (protein products, 5 to 13 g per serving) and the 2 new Zyro energy drinks (0 g protein).
+- **Files changed**: this log only.
+
+### Entry 250 — Zyro taurine flag, 15 pictures uploaded, So Good sodium (26 Dec 2026, 21:48 IST)
+
+- **Approval (parth, 26 Dec 2026 16:04 UTC)**: chose "Yes, finish and test them" on the card "Finish and test the 34 new cards before they go live?" ("I upload 15 missing product pictures to your Supabase storage, fix a wrong warning on 2 Zyro drinks, run the tests, and preview the cards."). Live seed, any live DB write, the category script, commit, push and merge were not approved and not done.
+- **Flag fix**:
+  - `protein-etl/src/engine/red_flags.py`: new `drop_taurine_flag_without_protein_claim()` and `NO_PROTEIN_CLAIM_MAX_G = 0.5`. It removes only the taurine match, only in the `rtd-drinks` category, only when the label has under 0.5 g protein per serving. The dictionary and `scan_ingredients_for_red_flags()` are unchanged.
+  - `protein-etl/src/db/supabase_client.py`: `process_and_enrich_product()` passes the scan result through it before the tier is worked out. This is the one place both the catalogue build and the seed go through.
+  - `protein-etl/tests/test_red_flags.py`: 7 new test cases (cleared at 0 g; kept at 0.5 g and 20 g protein, in adult nutrition and in powders; glycine and hidden sugars still flagged).
+  - **Trace**: import -> `red_flags`, `protein_profile` -> `seedCatalog.json` / database -> product page warning box, tier badge, "Added Amino Acids" row, tier filter and "Zero Red Flags Only" filter (`lib/catalog.ts`), compare rows. The website only displays the stored result, so no website change was needed.
+  - **Effect**: all 600 cards rebuilt and compared. Exactly 2 changed: Zyro Blue Bolt and Berry Blast lose the warning and go from Tier 4 to "Unknown / Unclassified" (no tier badge). The 9 PentaSure cards keep their warning.
+  - **Side effect, not changed**: these 2 pages now say "No maltitol, added amino acids ... listed" and "Added Amino Acids: None listed on the label", while taurine is in the ingredient list shown on the same page. The wording needs a decision.
+- **Pictures**: 15 brand pictures made into square WebPs and uploaded to the bucket `product-images` as `<slug>.webp`, upsert off. Names were checked first (none existed). Bucket 198 -> 213 files, none lost. Each public address returns 200 `image/webp` with the same bytes. Sources: kelloggs.com image server (1), milkymist.com image server (4), sogoodindia.in (4), thebakersdozen.in (4), coca-cola.com India pages (2). Brand, flavour and pack were checked by eye; paneer pack reads 200 g and So Good cartons 1 L. The two Coca-Cola pictures show one can while the cards are 6-packs. The So Good originals are only 100 x 218 px, so they look slightly soft.
+- **Linked**: `image_url` set in 15 lines of `manual_entries.jsonl` (product and pack).
+- **So Good correction (own readings 1130-1133, not yet live)**: the brand's nutrition label images were readable after all. They match the typed tables, and also print sodium (119.1, 95, 75, 72 mg) and cholesterol (0), which had been left blank. Both filled in, source note updated.
+- **Rebuilt** `seed_products.json` and `seedCatalog.json` (3 ISO Gold links restored as in Entry 228): 600 cards, none of the 566 existing cards changed.
+
+### Entry 251 — Tests, data check and local preview of the 34 new cards (26 Dec 2026, 21:48 IST)
+
+- **Tests on the final files**: Python 281 passed, 0 failed. Website 238 passed in 22 files, 0 failed. Type check: no errors. ESLint on the 7 changed website files: no errors or warnings. Ruff on the 3 changed Python files: 6 style messages (import order, `datetime.UTC`), all of kinds already in the committed versions (7 there); not changed.
+- **Data check**: lines 1106-1139, 34 products, 0 errors, 13 warnings (low protein density, expected). Seed dry run: 4 + 30 products, OK. Nothing written to the live database.
+- **Preview**: `next dev` on port 3111 with every key in `.env.local` blanked for that process, so it used the local catalogue and could not reach the database or the price service. Headless Edge, phone (390 px) and desktop (1280 px), light and dark:
+  - 47 product pages in 4 modes (34 new, 8 that switch to calories, 5 normal protein cards): 188 views. 5 category lists, 4 searches, compare, How we rate and cart in 4 modes: 48 views. No script errors, no sideways scrolling, no broken layout. Every new card appears in a list or search.
+  - Cards leading with calories: 9 new ones and the 8 existing ones in Entry 248 (the 2 Snackible ones only when their 105 g pack is chosen; seen on the Dahi Papdi product page). Normal protein cards still show protein and the price per gram.
+  - The preview server was stopped afterwards.
+- **Problems found, not changed**:
+  1. The 3 new The Whole Truth bars show the placeholder instead of a picture. `media.thewholetruthfoods.com` sends the picture to the checker (200, image/png) but the test browser blocked its answer as not an image (`ERR_BLOCKED_BY_ORB`). The already live Double Cocoa card fails the same way in this browser, and 3 more live Whole Truth powder cards use the same server. Not tested in a normal visitor's browser. The other Whole Truth bars use copies in our own storage; a copy of these pictures needs a new approval.
+  2. Values a label does not print, or prints only as "less than", show as 0 on the site. Saturated fat on the 4 Milky Mist cards is an example (paneer label: less than 6.1 g per 100 g; the page shows 0 g). The database columns are NOT NULL DEFAULT 0. 122 of the 1,005 older readings have the same gap in saturated fat, trans fat or cholesterol.
+  3. Drinks show pack size in g and kg, not ml and L (existing behaviour, Entry 248).
+- **Not done**: live seed, any live DB write, category script, commit, push, merge. No Apify spend in Entries 249-251. The mobile UI thread's uncommitted changes were not touched.
+
+### Entry 252 — Taurine wording on the two Zyro energy drinks, and go-live facts (26 Dec 2026, 21:52 IST)
+
+- **Asked by**: the coordinator's note of 16:19 UTC, as a side effect of the warning fix parth approved at 16:04 UTC (Entry 250).
+- **Problem**: after Entry 250 the two Zyro energy drink pages said "No maltitol, added amino acids ... listed" and "Added Amino Acids: None listed on the label", while taurine is in their ingredient list.
+- **Change** (local, `protein-web/src`):
+  - `lib/metrics.ts`: new `listsTaurineWithoutFlag()`, true when the ingredient list names taurine and the product has no added-aminos flag.
+  - `components/product/RedFlagWarning.tsx`: new optional `listsTaurine`. The green box then reads "No maltitol, hydrogenated or palm fats, or hidden sugars listed. Taurine is listed on the label."
+  - `components/product/ProductDetail.tsx`: passes it on, and the "Added Amino Acids" row reads "Taurine (listed on the label)" with no warning colour.
+  - `lib/metrics.test.ts`: 3 new tests.
+- **Checks**: the two related test files 44 passed, 0 failed; type check clean; ESLint on the 4 changed files clean. The full suites were not run again.
+- **Seen in the local preview**: Blue Bolt (desktop and phone) and Berry Blast show the new wording. Unchanged on 7 others: Zyro Lime & Lemon, Diet Coke, Milky Mist Greek Yogurt, Avvatar Whey Isolate, Avvatar wafer bar (2 warnings), PentaSure Critipep (3 warnings, "Listed on the label") and Eat Better bhujia ("No ingredient list available"). On the first load two pages failed with a manifest error inside the preview server while it was starting; both were fine when reloaded. Server stopped afterwards.
+- **Correction to Entry 251, item 2**: counting every nutrient, 15 of the 34 cards show 0 for something the label does not print or prints only as "less than". Saturated fat 12 (4 Milky Mist are "less than"; 5 Zyro, Fast&Up, Diet Coke, Coke Zero not printed); trans fat 8 and fibre 12 and cholesterol 10 (not printed); total sugar 1 (Mr. Makhana Butter Tomato, "less than 0.1 g").
+- **The Whole Truth pictures**: one more picture request was let through in the test browser, further ones were blocked by me. The status code was not captured: the browser reports only `ERR_BLOCKED_BY_ORB`. No 403 or 429 was seen, and the cause is not proven. No more requests; nothing copied.
+- **Go-live facts**: `origin/main` holds the same files as commit db29e06, so it has none of this work. The seed carries the cards, nutrition, prices, links, picture addresses, flags and tiers. Calorie-first cards, category wording and the taurine wording are website code only. Seed dry run for exactly the 34 slugs: 34 products, OK, nothing written.
+- **Private preview page**: "New product cards preview" on claude.ai with the 6 screenshots, visible to its owner only.
+- **Not done**: live seed, any live DB write, stage, commit, push, merge.
+
+### Entry 253 — Whole Truth pictures copied, then the push stopped (26 Dec 2026, 22:21 IST)
+
+- **Approval (parth, 26 Dec 2026 16:25 UTC)**: "Yes, everything together" (copy 3 Whole Truth pictures, build check, commit, push, seed after merge). At 16:27 UTC parth wrote: "dont push to github yet, we need to make the products with zero bugs or mistakes, prices should be accurate". That cancelled the commit, push and seed. None of them happened.
+- **Pictures** (done as part of that approval): 3 new files in the bucket `product-images`, upsert off, 213 -> 216 files, nothing overwritten or deleted: `the-whole-truth-peanut-butter-protein-bar.webp`, `the-whole-truth-peanut-cocoa-protein-bar.webp` (cropped to remove a "pack of 2" banner, because the card is a box of 5) and `the-whole-truth-almond-millet-cocoa-protein-bar.webp`. Linked in `manual_entries.jsonl`. This solves item 1 of Entry 251 for the 3 new cards.
+
+### Entry 254 — Price, pack and link audit of the 34 new cards (26 Dec 2026, 22:21 IST)
+
+- **The Whole Truth x3**: pages read again. Box of 5 = ₹562 (MRP ₹650), ₹562 (MRP ₹650) and ₹700 (MRP ₹875), in stock.
+- **Avvatar wafer bar**: ₹560 (MRP ₹640), 8 x 40 g, sold out. The page has no price data a program can read.
+- **15 products on 7 Shopify stores**: a second read was not possible. The stores answered 429 (too many requests) on the first request, so each was left alone with no retry: Zyro, Avolt, 4700BC, Mr. Makhana, True Elements, Bagrry's, Fast&Up. All 15 cards match the store feeds saved at 21:05 IST the same evening. Both True Elements oats are sold out there. Bagrry's shows no MRP.
+- **15 products from the Gurgaon Blinkit lookup**: saved results compared again offline. Brand, flavour, pack, count and MRP match on all 15. No new Apify run. Gurgaon selling prices are not stored anywhere on the site; these cards show the MRP, labelled "MRP" / "Retail MRP".
+- **Fixed in `manual_entries.jsonl`**: Whole Truth links and SKUs now point to the exact box of 5 (F1420215, F1420218, F1420196); both Mr. Makhana links now open the 60 g pack; Coke packs are named "Pack of 6 cans, 330ml each" and "Pack of 6 cans, 300ml each".
+- **Maths**: price per gram, per-pack protein and discount recalculated for all 34, all correct.
+- **Price refresh after launch**: 18 cards (15 Shopify, 3 Whole Truth) are covered by the 6-hourly brand-store check. Whether those stores will answer it was not tested. Not covered: Avvatar and the 15 MRP cards. Until a check runs, the page says "Not checked yet".
+- **Found, not changed (needs a decision)**:
+  1. Live price matching (`protein-web`, quick commerce) accepts a similar product when the exact one is not in the results. On the saved results the right product came first for 14 of 15 (Skyr blueberry had no match, so no price). But if the exact one were missing, 8 of the new cards would take a sibling's price: Milky Mist paneer, Skyr plain and Greek yogurt; So Good soy, oat, high protein almond and unsweetened almond; Kellogg's muesli.
+  2. Sold-out products: the card shows "Out of stock", but the product page still offers "Buy" at the old price, because the seed does not write link stock. This affects Avvatar and True Elements x2.
+
+### Entry 255 — Second label reading of the 34 new cards (26 Dec 2026, 22:21 IST)
+
+- Every saved label photo or typed table was read again without looking at the stored values, then compared: 11 nutrition values, serving, servings, net weight, ingredients, allergens, veg mark and sweeteners. **No nutrition number differed.** Energy adds up to within about 5%.
+- **8 text corrections in `readings.jsonl`** (new readings only): gluten-free tag on 1107 and 1108; "Peanuts Paste" -> "Peanut Paste" on 1115 (the brand's own nutrition image prints it so; the old wording wrongly made it Tier 3, now Tier 2 like the Mint bar with the same whey blend); fibre wording on 1116; flavouring wording on 1119; missing flavouring line on 1120; missing allergens on 1122 (oats, gluten, sulphite) and 1124 (wheat, barley, gluten, oats, nuts, sulphite).
+- **"Less than" values** now stored in a new `lt` field: saturated fat on 4 Milky Mist cards, total sugar on Mr. Makhana Butter Tomato.
+- **Pictures**: all 34 show the right brand, flavour and pack. The two Coke pictures show one can of the six. The five Zyro pictures are the brand's advert banners.
+- **Not ready because the label source is unclear**: Avolt Chocolate Ganache (the flavour box on the back label says "Chocolate Peanut Butter", and energy is 228.37 kcal there but 226.17 on the brand's nutrition image) and Mr. Makhana Butter Tomato (the label read is from the 80 g jar, the card sells the 60 g pouch).
+- **Smaller doubts, kept**: Skyr blueberry label is from the 100 g cup, but its protein agrees with the "20 g" printed on the 225 g cup; Avolt Mint prints a wrong per-100 g energy, the per-bar value is used; Baker's Dozen prints 0 g saturated fat next to 2% of daily value; Peanut Cocoa, Diet Coke and Coke Zero come from typed tables, no label photo was available.
+
+### Entry 256 — Display fixes: ml and L, missing nutrients, pack names (26 Dec 2026, 22:21 IST)
+
+- **Drinks in ml and L**: `isLiquid()` and `formatAmount()` in `lib/utils.ts`, used by `lib/metrics.ts`, `lib/compare.ts`, `ProductCard`, `ProductDetail`, `NutritionPanel`, `NutritionToggle`, `VariantSelector`. 62 drinks in all: 11 new and 51 existing (4 Amul, 16 Epigamia, 4 Humpy Farms, 2 Max Protein, 1 MuscleBlaze, 9 Phab, 9 Provilac, 3 Raw Pressery, 3 Yoga Bar).
+- **Missing nutrients**: `build_demo_catalog.py` writes `not_on_label` and `less_than` into the existing `additional_nutrients` JSON column, so no database change is needed. New `lib/labelValues.ts` shows "—" or "<3.1g" instead of 0, and a note explains the dash. Compare and the low-sugar list no longer treat an unknown sugar value as 0. `lib/data.ts` keeps the notes for list cards. In the local data 78 existing cards also get the notes (216 values); they reach the live site only if those cards are seeded again.
+- **Six cans**: pack name on card, page, compare and cart.
+- **Small mistakes found while viewing the pages**:
+  - `PACK_REGEX` in `lib/utils.ts` dropped a closing bracket: "Box of 5 (52g bars". Fixed for the 3 new cards and 64 pack names on 48 existing products. A before/after comparison of all 600 cards shows only the added bracket.
+  - `RedFlagWarning.tsx` printed "INS INS 965(i)". Fixed; 3 new and 92 existing cards carry such a number.
+  - `ProductCard.tsx` cut off "Calories" and "per 250ml" on phones. Phones now show "Energy" and "/250ml". This file also holds the mobile UI thread's work, which was left as it was.
+- **Seen, not changed**: servings per pack are rounded (45 g / 28 g shows 2); the desktop heading "Protein (per serving)" is cut short; cheese popcorn shows Tier 2 because cheese is an ingredient; the pack name in "Prices for Pack of 6 cans, 3..." is cut short, but is complete above it.
+- **Checks**: website tests in 5 related files, 104 passed; red-flag tests, 27 passed; type check and ESLint on the changed files clean; data check 34 products, 0 errors, 13 low-protein warnings; seed dry run 34 products, OK, nothing written. The full test suites and the production build were not run again after these changes.
+- **Preview** (port 3111, keys blanked, outside requests blocked, now stopped): 34 product pages on phone and desktop with the final files, 68 loads, no errors, no sideways scrolling, no broken pictures. All 34 cards seen in search lists on both. Compare seen with 8 of the new products, cart with Diet Coke. Some phone pictures showed a dark strip only at 1x sharpness in the test browser; the same files are clean at 2x and 3x and on desktop.
+- **Catalogue rebuilt**: 600 cards. Beyond the 34, only the label notes on the 78 existing cards changed.
+- **Result**: 29 cards ready, 5 not ready (Avvatar wafer bar, True Elements Rolled Oats and Steel Cut Oats: sold out; Avolt Chocolate Ganache and Mr. Makhana Butter Tomato: label source unclear).
+- **Not done**: live seed, any live DB write, migration 020, stage, commit, push, merge. No Apify spend.
+
+### Entry 257 — Stricter matching for live store prices (26 Dec 2026, 22:45 IST)
+
+- **Asked for**: parth's decision-card answer "Yes, fix both first" (22:22 IST): fix and test both price problems on this PC, leave 5 of the 34 new cards out, ask again before anything is pushed.
+- **Flow traced**: pincode box -> `hooks/useLocationPrices.ts` -> `app/api/prices/live/route.ts` -> `lib/apifyPrices.ts` -> `lib/priceMatcher.ts` -> `lib/livePriceRules.ts` -> `location_prices` table -> `lib/redirect.ts` (store rows, best offer) -> product page, compare, cart, and "Last seen near" (`lib/otherAreaPrices.ts`). The switched-off top-50 refresh job has no matcher of its own. It calls the same route, so it follows the new rule.
+- **Cause**: the matcher compared brand, shared words, pack size and flavour. It did not check words that separate one product line from another, such as "Skyr" or "Unsweetened". A product found by a saved store item id skipped most checks.
+- **New `lib/varietyRules.ts`**: a listing is rejected if a word that sets our product apart is missing from it, or if it has such a word that ours lacks (skyr, greek, isolate, plant, millet, cube, dark, peanut, no added sugar and similar). Protein figures in a name (25g against 30g) must agree or the MRP must be equal. Softer words such as "High", "Classic" and "Rolled" need another sign: the same MRP, the same protein figure or the same protein per serving. When unsure, no live price is shown.
+- **Also changed**: `priceMatcher.ts` (new reject reason `variety`; saved-id lookups get the same checks), `apifyPrices.ts` (passes the MRP), `livePriceRules.ts` (new rows are saved with source `apify-v2`; an old price, MRP, delivery time or link is carried over only for the same store item), `route.ts` (does not reuse ids or links from doubtful old rows).
+- **Tests**: new `varietyRules.test.ts` covers the 8 affected cards with the right product and its lookalikes, by search and by saved id. One older test was changed on purpose: "Turbo Coffee Protein Milkshake" at MRP 141 (the 25g bottle), or with no MRP, is now rejected for the 30g card; at MRP 165 it is accepted.
+- **Old against new, offline, on 68 saved raw results and the whole catalogue**: old rule 41 matches, new rule 21, lost 20, gained 0. All 20 lost matches were other products: Alpino High Protein Oats Chocolate offered for 8 Alpino peanut butter, dark oats and muesli packs; Yoga Bar 250 g oats for the 26g shake; Kellogg's Millet Muesli for Muesli 0% Added Sugar; Milky Mist paneer cubes and plain paneer for the low fat paneer; Skyr and Greek yogurt for each other; 6 mix-ups between So Good drinks.
+- **Name check on the catalogue**: 971 of 1,039 packs match their own name under both rules, none newly lost. Wrong same-brand pairs accepted fell from 1,069 to 7 (near-identical names).
+- **Limit**: no new Apify run was made, so this is tested on saved results only.
+
+### Entry 258 — Doubtful saved live prices are ignored (26 Dec 2026, 22:45 IST)
+
+- **Read-only check** of the 39 `location_prices` rows with a price or stock state. 34 pass and stay visible, 5 are rejected:
+  - Epigamia Turbo 30g Coffee on Blinkit (115, MRP 141) and Zepto (109, MRP 141): wrong, these are the 25g bottle.
+  - Max Protein Ultimate Bar Choco Almond on Instamart (196, MRP 200, ours 180): cannot be confirmed.
+  - Yoga Bar 26% Oats Fruit & Nut in one area on Instamart (365, MRP 450, ours 490; probably right) and on Blinkit (sold out, no price or MRP): cannot be confirmed.
+- **Code**: new `lib/savedPriceTrust.ts` (+ tests), used by `redirect.ts`, `otherAreaPrices.ts` and `route.ts`. Old rows are checked by the name in the store link, or by MRP when there is no name. A store marked "not sold" for an area no longer shows an old price or link.
+- **Small edit in the mobile UI thread's file `RedirectButtons.tsx`**: it passes the product's name, MRP, weight and protein to "Last seen near". Nothing else in it was touched.
+- **Database**: nothing deleted or changed, and no cleanup is needed. The public site keeps showing the 2 wrong Epigamia prices until this code is published.
+- **Remaining doubt**: Blinkit and Instamart rows saved without a name are trusted on MRP alone. Zepto and Instamart both show MRP 200 for Max Protein Ultimate Choco Almond, so our 180 may be out of date. Not changed.
+
+### Entry 259 — Sold-out stores (26 Dec 2026, 22:45 IST)
+
+- **Rule** (`withStockFacts` in `lib/productFacts.ts`, + tests): a sold-out store's price is never the best price; a card seeded as sold out marks its brand-store row out of stock; unknown stock stays unknown; another store that has stock keeps its offer.
+- **Existing live products**: 100 packs on 80 products have a brand store marked sold out. Their best price was already empty, so only the wording in cart and compare changes, from "OOS · price" to "Out of stock". 2 packs change more: Amul High Protein Wheat Flour 65g (Pack of 30 Sachets) and Amul High Protein Cubes Cheese 38g (Pack of 5) showed the brand store as available; they now show "Out of stock" and the MRP. 319 links with unknown stock are unchanged.
+- **Small wording edits in two mobile UI thread files**: `CartDrawer.tsx` and `CompareClient.tsx`. The product page button on a sold-out row already said "Check", not "Buy".
+
+### Entry 260 — 5 cards held back, 29 remain (26 Dec 2026, 22:45 IST)
+
+- **Held**: Avvatar Wafer Bar Cheese, True Elements Rolled Oats, True Elements Steel Cut Oats (sold out); Avolt Chocolate Ganache, Mr. Makhana Butter Tomato (label source unclear).
+- **How**: their readings moved from `readings.jsonl` to the new `held_readings.jsonl` with a reason each. `build_demo_catalog.py` skips held slugs. They were removed from `wave7_slugs.json` and `wave8_slugs.json`. `picks.txt` is unchanged.
+- **Result**: catalogue 600 -> 595 products, only those 5 removed, nothing else changed. Exactly 29 new cards in the catalogue files and the go-live list. Built twice; the 5 did not come back, and their pages show "Page not found".
+
+### Entry 261 — Full checks and preview (26 Dec 2026, 22:45 IST)
+
+- **Python tests**: 281 passed. **Website tests**: 285 passed in 25 files. **Type check** and **ESLint**: clean. **Production build**: OK, 631 pages. **Data check**: 29 products, 0 errors, 11 low-protein warnings. **Seed dry run**: 29 products, OK, nothing written. Nothing had to be run again.
+- **Preview of the production build with the local catalogue** (port 3111, keys blanked): the 29 product pages on phone and desktop, 58 loads, no errors and no sideways scrolling; a sold-out product on card, product page, compare and cart, on both sizes.
+- **Preview against live data, read-only** (development server on port 3112, no service or Apify key): 6 product and area combinations on both sizes. The Epigamia Coffee page no longer shows the 25g prices; the Yoga Bar, MyFitness and Max Protein pages keep their correct ones, and sold-out stores are not counted as cheapest.
+- Both servers were stopped. Pictures from outside sites were blocked in the test browser, so some existing products showed no picture there.
+- **Seen, not changed**: on a phone card with "Out of stock", the badge touches the price-per-gram badge.
+- **Not done**: live seed, any live DB write, migration 020, Apify runs, contact with the seven stores that refused, stage, commit, push, merge.
+
+### Entry 262 — Commit and push to nobundles (26 Dec 2026, 22:55 IST)
+
+- **Approved by parth** (decision card, 22:41 IST): "Yes, publish everything". This covers the checked products, both price fixes and the mobile design work. parth merges on GitHub; the 29 products are added to the live database after that.
+- **Checks**: no code or data file changed after the full test run and production build in Entry 261, only this log, so those results stand.
+- **Safety scan before the commit** (every added line and new file): no key, token, password, email address, phone number or saved area code. The database's public web address appears in new picture links, as it already does for the older pictures. The store logo files hold no hidden text.
+- **Three commits**: (1) catalogue data and Python code, with migration 020 (its header says it has not been run); (2) website: live price matching, sold-out stores, ml/L and missing label values; (3) mobile design work with this log. `ProductCard`, `CartDrawer`, `CompareClient` and `RedirectButtons` hold both kinds of change and are in commit 3.
+- **Left out**: `protein-etl/scratch/bundles/` (not part of this work), and all backups, raw price results and `.env` files.
+- **Not done**: pull request, merge, live seed, any live DB write, migration 020.

@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import { fetchCatalog } from "@/lib/catalogClient";
 import { logOutboundClick } from "@/lib/activity";
 import { PLATFORM_INFO } from "@/lib/constants";
+import { StoreLogo } from "@/components/product/StoreLogo";
 import {
   bestColumns,
   compareHref,
@@ -323,7 +324,7 @@ export function CompareClient() {
                                       )}
                                     >
                                       <span className="truncate flex items-center gap-1.5">
-                                        <span aria-hidden="true">{offer.icon}</span>
+                                        <StoreLogo platform={offer.platform} size={16} className="rounded-[4px]" />
                                         <span className="truncate">{shortName}</span>
                                         {!isOutOfStock && offer.deliveryEta && (
                                           <span className="font-mono tabular-nums text-[10px] opacity-85 shrink-0">
@@ -334,9 +335,7 @@ export function CompareClient() {
                                       <span className="shrink-0 flex items-center gap-1">
                                         {isOutOfStock ? (
                                           <span className="text-[var(--danger-text)] text-[10px]">
-                                            {offer.price !== null
-                                              ? `OOS · ${formatPrice(offer.price)}`
-                                              : "Out of stock"}
+                                            Out of stock
                                           </span>
                                         ) : offer.price !== null ? (
                                           <span className="font-mono tabular-nums font-bold">

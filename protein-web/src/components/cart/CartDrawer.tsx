@@ -7,6 +7,7 @@ import { useCart } from "@/context/CartContext";
 import { logOutboundClick } from "@/lib/activity";
 import { compareHref, compareKey, MAX_COMPARE } from "@/lib/compare";
 import { PLATFORM_INFO } from "@/lib/constants";
+import { StoreLogo } from "@/components/product/StoreLogo";
 import { resolveVariantStorePrices } from "@/lib/redirect";
 import { cn, splitProductName } from "@/lib/utils";
 import { useLivePriceRefresh, useLocationPrices } from "@/hooks/useLocationPrices";
@@ -303,15 +304,16 @@ export const CartDrawer: React.FC = () => {
                                       : "bg-[var(--bg-surface-subtle)] border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                                   )}
                                 >
-                                  <span aria-hidden="true" className="text-xs">
-                                    {offer.icon}
-                                  </span>
+                                  <StoreLogo
+                                    platform={offer.platform}
+                                    size={14}
+                                    className="rounded-[3px]"
+                                    fallbackClassName="text-xs"
+                                  />
                                   <span>{storeName}</span>
                                   {isOutOfStock ? (
                                     <span className="text-[11px] text-[var(--danger-text)]">
-                                      {offer.price !== null
-                                        ? `(OOS · ₹${offer.price.toLocaleString("en-IN")})`
-                                        : "(Out of stock)"}
+                                      (Out of stock)
                                     </span>
                                   ) : (
                                     <>

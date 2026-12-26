@@ -4,7 +4,7 @@ import { getProductBySlug, getProducts, getTestReports } from "@/lib/data";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { effectiveCostPerGram } from "@/lib/metrics";
 import { isPriceFresh } from "@/lib/redirect";
-import { siteUrl } from "@/lib/site";
+import { SITE_NAME, siteUrl } from "@/lib/site";
 import { formatPricePerGram } from "@/lib/utils";
 import type { ProductWithVariants } from "@/types/product";
 
@@ -62,7 +62,7 @@ export async function generateMetadata({
   const flagCount = v?.red_flags?.length || 0;
   const costPerGram = v ? effectiveCostPerGram(v) : null;
   const cost = costPerGram ? formatPricePerGram(costPerGram) : "unrated";
-  const title = `${product.name} by ${product.brand.name} – Nutrition Facts, Red Flags & Price | Protein Engine`;
+  const title = `${product.name} by ${product.brand.name} – Nutrition Facts, Red Flags & Price | ${SITE_NAME}`;
   const description = `${product.name}: ${v?.protein_g || 0}g protein, ${cost}, ${v?.calories_kcal || 0} kcal. ${flagCount} label red flags. Find it on Amazon, Blinkit, and Zepto.`;
   const image = v?.image_url || product.image_url;
 

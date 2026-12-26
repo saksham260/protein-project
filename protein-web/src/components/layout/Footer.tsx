@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { AMAZON_DISCLOSURE, CATEGORIES, PROTEIN_TIERS } from "@/lib/constants";
+import { SITE_NAME } from "@/lib/site";
 
 export const Footer: React.FC = () => {
   return (
@@ -14,7 +15,7 @@ export const Footer: React.FC = () => {
                 ⚡
               </span>
               <span className="font-heading font-extrabold text-base tracking-tight text-[var(--text-primary)]">
-                The Protein Discovery Engine
+                {SITE_NAME}
               </span>
             </div>
             <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] max-w-md leading-relaxed">
@@ -96,7 +97,7 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-[var(--border-hairline)] text-xs text-[var(--text-muted)]">
-          <p>© {new Date().getFullYear()} The Protein Discovery Engine. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {SITE_NAME}. All rights reserved.</p>
           <p>{AMAZON_DISCLOSURE} We may also earn commissions from other store links.</p>
         </div>
       </div>
