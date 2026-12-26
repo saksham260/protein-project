@@ -2,6 +2,7 @@
 
 import pytest
 from src.engine.red_flags import (
+    drop_taurine_flag_without_protein_claim,
     normalize_ingredient_token,
     scan_ingredients_for_red_flags,
 )
@@ -173,3 +174,39 @@ def test_case_insensitivity_matching():
 
 def test_bare_number_1400_is_not_flagged():
     assert scan_ingredients_for_red_flags(["Whey Protein Isolate", "Batch 1400"]) == []
+
+
+# ==========================================
+# Taurine in drinks that make no protein claim
+# ==========================================
+
+ENERGY_DRINK_DECK = ["Carbonated Water", "Taurine (0.4%)", "Caffeine", "Sweetener (INS 955)"]
+
+
+def _amino_flags(deck, category_slug, protein_g):
+    flags = drop_taurine_flag_without_protein_claim(
+        scan_ingredients_for_red_flags(deck), category_slug, protein_g
+    )
+    return [f.matched_ingredient for f in flags if f.flag_type == "amino_spiking"]
+
+
+def test_taurine_not_flagged_in_zero_protein_drink():
+    assert _amino_flags(ENERGY_DRINK_DECK, "rtd-drinks", 0.0) == []
+
+
+@pytest.mark.parametrize(
+    "category_slug, protein_g",
+    [("rtd-drinks", 20.0), ("rtd-drinks", 0.5), ("adult-nutrition", 12.6), ("protein-powders", 0.0)],
+)
+def test_taurine_still_flagged_elsewhere(category_slug, protein_g):
+    assert _amino_flags(ENERGY_DRINK_DECK, category_slug, protein_g) == ["Taurine"]
+
+
+def test_other_free_form_aminos_still_flagged_in_zero_protein_drink():
+    assert _amino_flags(["Water", "Glycine"], "rtd-drinks", 0.0) == ["Glycine"]
+
+
+def test_other_red_flags_kept_in_zero_protein_drink():
+    deck = ENERGY_DRINK_DECK + ["Maltodextrin"]
+    flags = drop_taurine_flag_without_protein_claim(scan_ingredients_for_red_flags(deck), "rtd-drinks", 0.0)
+    assert {f.flag_type for f in flags} == {"hidden_sugars"}

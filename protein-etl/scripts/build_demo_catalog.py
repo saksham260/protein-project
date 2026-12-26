@@ -97,6 +97,16 @@ def prioritize_and_cap_variants(category_slug, variants, max_variants=12):
 picks = [l.split("|") for l in (HERE / "picks.txt").read_text(encoding="utf-8").splitlines() if l and not l.startswith("#")]
 readings = [json.loads(l) for l in (HERE / "readings.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
 
+# Finished readings kept out of the catalogue for now, one {"slug", "reason", "reading"} per line. A card already in
+# seedCatalog.json is otherwise preserved below, so its slug is skipped there too. To release a card, move its
+# "reading" back into readings.jsonl.
+held_file = HERE / "held_readings.jsonl"
+held_slugs = {
+    json.loads(l)["slug"]
+    for l in (held_file.read_text(encoding="utf-8").splitlines() if held_file.exists() else [])
+    if l.strip()
+}
+
 # Group readings by group key `g` (or use unique id if not grouped)
 grouped_readings = defaultdict(list)
 for r in readings:
@@ -127,7 +137,18 @@ for group_key, r_list in grouped_readings.items():
         nutrition_dict = {k: float(x) for k, x in zip(NUTRIENT_KEYS, r["n"]) if x is not None}
         if r.get("poly"):
             nutrition_dict["non_glycemic_polyols_g"] = float(r["poly"])
-            
+        # The number columns can't hold "not printed" or "less than", so they store 0 there. These notes, kept in the
+        # existing additional_nutrients JSON column, let the website show "—" or "<3.1g" instead of a false 0.
+        less_than = {k: float(x) for k, x in (r.get("lt") or {}).items()}
+        not_on_label = [k for k, x in zip(NUTRIENT_KEYS, r["n"]) if x is None and k not in less_than]
+        label_notes = {}
+        if not_on_label:
+            label_notes["not_on_label"] = not_on_label
+        if less_than:
+            label_notes["less_than"] = less_than
+        if label_notes:
+            nutrition_dict["additional_nutrients"] = label_notes
+
         ingredients = parse_raw_ingredient_deck(r["ing"]) if r.get("ing") else []
         
         # "no_d2c": the brand store does not sell this pack (e.g. a single bar sold only on quick commerce),
@@ -265,7 +286,7 @@ preserved_count = 0
 preserved_raw = []
 for ex in existing_catalog:
     # If not rebuilt by this run, preserve it
-    if ex["slug"] not in built_slugs:
+    if ex["slug"] not in built_slugs and ex["slug"] not in held_slugs:
         # Wrap into ProductWithVariants shape
         brand_name = ex.get("brand_name") or (ex.get("brand") or {}).get("name")
         cat_slug = ex.get("category_slug") or (ex.get("category") or {}).get("slug")
@@ -322,7 +343,7 @@ for prod, _ in products:
     drop_refused_images(prod, prod.slug)
 
 print(f"Catalog Build Complete: Rebuilt {len(products)} products, preserved {preserved_count} baseline products.")
-print(f"Total catalog products: {len(enriched)}")
+print(f"Total catalog products: {len(enriched)}, held back: {len(held_slugs)}")
 
 # Save outputs
 raw_output = [p.model_dump(mode="json", exclude_none=True) for p, _ in products] + preserved_raw
