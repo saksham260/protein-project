@@ -16,6 +16,7 @@ import {
 } from "@/lib/redirect";
 import { cn, formatPrice } from "@/lib/utils";
 import { AMAZON_DISCLOSURE, PLATFORM_INFO } from "@/lib/constants";
+import { StoreLogo } from "@/components/product/StoreLogo";
 import { usePincode } from "@/hooks/usePincode";
 import {
   useLivePriceRefresh,
@@ -202,7 +203,18 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
   const locationPrices = getForVariant(resolvedVariantId);
   const amazonOverride = getAmazonOverride(resolvedVariantId);
   const { isRefreshing } = useLivePriceRefresh([resolvedVariantId]);
-  const otherAreaPrices = useOtherAreaPrices(resolvedVariantId);
+  const priceTarget = useMemo(
+    () => ({
+      brandName,
+      productName,
+      variantName: variant?.variant_name ?? "",
+      mrpInr: variant?.mrp_inr ?? 0,
+      netWeightG: variant?.net_weight_g,
+      proteinG: variant?.protein_g,
+    }),
+    [brandName, productName, variant]
+  );
+  const otherAreaPrices = useOtherAreaPrices(resolvedVariantId, priceTarget);
 
   const [summaries, setSummaries] = useState<AvailabilitySummary[]>([]);
   const [askFor, setAskFor] = useState<QuickCommercePlatform | null>(null);
@@ -391,13 +403,13 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <span
                   className={cn(
-                    "w-9 h-9 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-lg shrink-0",
+                    "w-9 h-9 rounded-lg bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] flex items-center justify-center text-lg shrink-0 overflow-hidden",
                     offer.isCheapest && "bg-[var(--bg-surface)] border-[var(--accent-border)]",
                     isOutOfStock && "grayscale opacity-70"
                   )}
                   aria-hidden="true"
                 >
-                  {offer.icon}
+                  <StoreLogo platform={offer.platform} size={34} />
                 </span>
 
                 <div className="flex flex-col min-w-0 flex-1">

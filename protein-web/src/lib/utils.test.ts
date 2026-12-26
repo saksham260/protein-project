@@ -175,6 +175,13 @@ describe("Suite 14: Formatters and Utils", () => {
       expect(res.baseName).toBe("Protein Bar");
       expect(res.packInfo).toBe("Pack of 12 x 50g");
     });
+
+    it("keeps a closing bracket that belongs to the pack text", () => {
+      expect(splitProductName("Peanut Bar", "Box of 5 (52g bars)").packInfo).toBe("Box of 5 (52g bars)");
+      const res = splitProductName("Taali Makhana (Pack of 6 (360g))");
+      expect(res.packInfo).toBe("Pack of 6 (360g)");
+      expect(res.baseName).toBe("Taali Makhana");
+    });
   });
 });
 

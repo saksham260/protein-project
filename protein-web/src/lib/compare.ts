@@ -1,8 +1,23 @@
 import type { ProductVariant, ProductWithVariants } from "@/types/product";
 import type { VariantPriceSummary } from "@/lib/redirect";
 import { hasAllergenData } from "@/lib/allergens";
-import { caloriesPerGramProtein, effectiveCostPerGram, proteinInPack, sellingPrice } from "@/lib/metrics";
-import { computePer100g, formatPercentage, formatPrice, formatPricePerGram, formatWeight } from "@/lib/utils";
+import {
+  caloriesPerGramProtein,
+  effectiveCostPerGram,
+  isLowProtein,
+  proteinInPack,
+  sellingPrice,
+} from "@/lib/metrics";
+import { hasExactLabelValue } from "@/lib/labelValues";
+import {
+  computePer100g,
+  formatAmount,
+  formatPercentage,
+  formatPrice,
+  formatPricePerGram,
+  formatWeight,
+  isLiquid,
+} from "@/lib/utils";
 
 export const MAX_COMPARE = 4;
 
@@ -81,11 +96,19 @@ export const COMPARE_ROWS: CompareRow[] = [
     value: ({ variant, priceSummary }) => priceSummary?.effectiveSellingPrice ?? sellingPrice(variant),
     format: formatPrice,
   },
-  { kind: "number", label: "Pack size", value: ({ variant }) => variant.net_weight_g, format: formatWeight },
+  {
+    kind: "text",
+    label: "Pack size",
+    value: ({ variant }) =>
+      isLiquid(variant) ? formatAmount(variant.net_weight_g, true) : formatWeight(variant.net_weight_g),
+  },
   {
     kind: "number",
     label: "Cost per gram of protein",
-    value: ({ variant, priceSummary }) => priceSummary?.effectiveCostPerGram ?? effectiveCostPerGram(variant),
+    value: ({ product, variant, priceSummary }) =>
+      isLowProtein(variant, product.category?.slug)
+        ? null
+        : priceSummary?.effectiveCostPerGram ?? effectiveCostPerGram(variant),
     format: formatPricePerGram,
     better: "lower",
   },
@@ -97,7 +120,7 @@ export const COMPARE_ROWS: CompareRow[] = [
   },
   {
     kind: "number",
-    label: "Protein per 100g",
+    label: "Protein per 100g or 100ml",
     value: ({ variant }) => per100g(variant.protein_g, variant),
     format: grams,
     better: "higher",
@@ -118,8 +141,10 @@ export const COMPARE_ROWS: CompareRow[] = [
   },
   {
     kind: "number",
-    label: "Sugars per 100g",
-    value: ({ variant }) => per100g(variant.total_sugars_g, variant),
+    label: "Sugars per 100g or 100ml",
+    // No number when the label leaves sugar out or says "less than": a stored 0 would wrongly win "Best".
+    value: ({ variant }) =>
+      hasExactLabelValue(variant, "total_sugars_g") ? per100g(variant.total_sugars_g, variant) : null,
     format: grams,
     better: "lower",
   },

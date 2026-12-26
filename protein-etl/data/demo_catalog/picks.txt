@@ -1103,3 +1103,37 @@ manual|single-yoga-bar-power-up-20g-protein-bar-choco-peanut-butter-single-bar-7
 manual|amul-high-protein-cubes-190g-pack-of-5|dairy|Amul
 manual|amul-high-protein-dark-chocolate-peanut-spread-250g-pack-of-2|protein-spreads|Amul
 manual|amul-high-protein-wheat-flour-65g-pack-of-30-sachets|staples|Amul
+manual|the-whole-truth-peanut-butter-protein-bar|protein-bars|The Whole Truth
+manual|the-whole-truth-peanut-cocoa-protein-bar|protein-bars|The Whole Truth
+manual|the-whole-truth-almond-millet-cocoa-protein-bar|protein-bars|The Whole Truth
+manual|avvatar-protein-wafer-bar-cheese|protein-bars|Avvatar
+manual|zyro-hydrate-strawberry-watermelon|rtd-drinks|Zyro
+manual|zyro-hydrate-lime-lemon|rtd-drinks|Zyro
+manual|zyro-hydrate-green-apple|rtd-drinks|Zyro
+manual|zyro-energy-blue-bolt|rtd-drinks|Zyro
+manual|zyro-energy-berry-blast|rtd-drinks|Zyro
+manual|avolt-chocolate-ganache-protein-wafer-bar|protein-bars|Avolt
+manual|avolt-mint-chocolate-chip-protein-wafer-bar|protein-bars|Avolt
+manual|4700bc-cheese-jumbo-popcorn|savory-snacks|4700BC
+manual|4700bc-butter-jumbo-popcorn|savory-snacks|4700BC
+manual|mr-makhana-pudina-party|savory-snacks|Mr. Makhana
+manual|mr-makhana-butter-tomato|savory-snacks|Mr. Makhana
+manual|true-elements-rolled-oats|breakfast-cereals|True Elements
+manual|true-elements-steel-cut-oats|breakfast-cereals|True Elements
+manual|bagrrys-white-oats|breakfast-cereals|Bagrry's
+manual|kelloggs-muesli-0-added-sugar|breakfast-cereals|Kellogg's
+manual|fast-up-reload-zero-sugar-orange|rtd-drinks|Fast&Up
+manual|milky-mist-high-protein-low-fat-paneer|dairy|Milky Mist
+manual|milky-mist-skyr-plain|dairy|Milky Mist
+manual|milky-mist-skyr-blueberry|dairy|Milky Mist
+manual|milky-mist-greek-yogurt-plain|dairy|Milky Mist
+manual|so-good-high-protein-soy|rtd-drinks|So Good
+manual|so-good-high-protein-oat|rtd-drinks|So Good
+manual|so-good-high-protein-almond|rtd-drinks|So Good
+manual|so-good-almond-unsweetened|rtd-drinks|So Good
+manual|bakers-dozen-protein-chips-masala-mania|savory-snacks|The Baker's Dozen
+manual|bakers-dozen-protein-chips-sour-cream-onion|savory-snacks|The Baker's Dozen
+manual|bakers-dozen-protein-chips-cheesy-tomato|savory-snacks|The Baker's Dozen
+manual|bakers-dozen-protein-chips-korean-kimchi|savory-snacks|The Baker's Dozen
+manual|coca-cola-diet-coke|rtd-drinks|Coca-Cola
+manual|coca-cola-zero-sugar|rtd-drinks|Coca-Cola

@@ -21,6 +21,9 @@ DICT_PATH = Path(__file__).resolve().parent.parent / "data" / "red_flag_dictiona
 # Flag types that show a single badge no matter how many of their patterns match.
 SINGLE_BADGE_FLAGS = {"maltitol_alert"}
 
+# A drink that rounds to 0 g protein per serving makes no protein claim that taurine could inflate.
+NO_PROTEIN_CLAIM_MAX_G = 0.5
+
 
 def load_red_flag_dictionary() -> dict:
     """Load the curated red-flag dictionary from disk."""
@@ -34,6 +37,21 @@ def normalize_ingredient_token(text: str) -> str:
     text = text.replace("–", "-").replace("—", "-").replace("'", "").replace('"', "")
     text = re.sub(r"\s+", " ", text)
     return text
+
+
+def drop_taurine_flag_without_protein_claim(
+    red_flags: list[RedFlagItem], category_slug: str, protein_g: float
+) -> list[RedFlagItem]:
+    """Remove the added-aminos flag for taurine in drinks with no protein, such as energy drinks.
+
+    Taurine is a normal energy drink ingredient. Every product with protein keeps the flag, and so
+    does every other category and every other free-form amino acid.
+    """
+    if category_slug != "rtd-drinks" or protein_g >= NO_PROTEIN_CLAIM_MAX_G:
+        return red_flags
+    return [
+        f for f in red_flags if not (f.flag_type == "amino_spiking" and f.matched_ingredient == "Taurine")
+    ]
 
 
 def scan_ingredients_for_red_flags(ingredients: list[str]) -> list[RedFlagItem]:

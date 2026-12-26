@@ -3,81 +3,122 @@
   "brand_name": "The Whole Truth",
   "category_slug": "protein-bars",
   "slug": "the-whole-truth-peanut-butter-protein-bar",
-  "description": "Rich roasted peanut butter protein bar with whey protein isolate and dates. No preservatives, artificial flavors, or sugar alcohols.",
-  "image_url": "https://cdn.grofers.com/cdn-cgi/image/f=auto,fit=scale-down,q=70,metadata=none,w=1080/da/cms-assets/cms/product/0f01bcdb-e6ca-4b96-b195-acb8655a7d1b.png",
+  "description": "Peanut and date bar with whey protein, cranberries and raisins: 13 g protein per 52 g bar, no added sugar.",
+  "image_url": "https://xggxmlfilnufcacmeiwc.supabase.co/storage/v1/object/public/product-images/the-whole-truth-peanut-butter-protein-bar.webp",
   "is_vegan": false,
   "variants": [
     {
-      "variant_name": "Single Bar 52g",
-      "slug": "the-whole-truth-peanut-butter-protein-bar-single-bar-52g",
-      "sku": "TWT-BAR-PEANUT-BUTTER-52G",
+      "variant_name": "Box of 5 (52g bars)",
+      "slug": "box-of-5-52g-bars",
+      "sku": "F1420215",
       "barcode_ean": null,
-      "mrp_inr": 150.0,
-      "net_weight_g": 52.0,
+      "mrp_inr": 650.0,
+      "net_weight_g": 260.0,
       "serving_size_g": 52.0,
-      "servings_per_pack": 1,
-      "serving_size_label": null,
+      "servings_per_pack": 5,
+      "serving_size_label": "1 bar (52g)",
       "nutrition": {
-        "calories_kcal": 220.0,
-        "protein_g": 15.0,
-        "total_fat_g": 9.0,
-        "saturated_fat_g": 2.0,
+        "calories_kcal": 258.9,
+        "protein_g": 13.0,
+        "total_fat_g": 14.4,
+        "saturated_fat_g": 4.9,
         "trans_fat_g": 0.0,
-        "cholesterol_mg": 0.0,
-        "total_carbs_g": 18.0,
-        "dietary_fiber_g": 5.0,
-        "total_sugars_g": 8.0,
+        "cholesterol_mg": 4.2,
+        "total_carbs_g": 19.2,
+        "dietary_fiber_g": 4.4,
+        "total_sugars_g": 12.4,
         "added_sugars_g": 0.0,
-        "sodium_mg": 110.0,
+        "sodium_mg": 13.8,
         "non_glycemic_polyols_g": 0.0,
         "additional_nutrients": {}
       },
       "ingredient_list": [
-        "Whey Protein Isolate",
-        "Roasted Peanuts",
-        "Dates",
-        "Chicory Root Fiber",
-        "Sea Salt"
+        "Peanuts (43%)",
+        "Dates (32%)",
+        "Whey Protein Concentrate (instantised with lecithin) (14%)",
+        "Cocoa Butter (4%)",
+        "Black Raisins (4%)",
+        "Freeze-Dried Cranberries (3%)"
       ],
-      "ingredient_deck_raw": [],
+      "ingredient_deck_raw": [
+        {
+          "name": "Peanuts (43%)",
+          "position": 1
+        },
+        {
+          "name": "Dates (32%)",
+          "position": 2
+        },
+        {
+          "name": "Whey Protein Concentrate (instantised with lecithin) (14%)",
+          "position": 3
+        },
+        {
+          "name": "Cocoa Butter (4%)",
+          "position": 4
+        },
+        {
+          "name": "Black Raisins (4%)",
+          "position": 5
+        },
+        {
+          "name": "Freeze-Dried Cranberries (3%)",
+          "position": 6
+        }
+      ],
       "allergens": [
-        "Milk",
-        "Peanuts"
+        "milk",
+        "peanuts",
+        "nuts"
       ],
       "dietary_tags": [
         "Vegetarian",
-        "Gluten-Free",
-        "Clean Label",
-        "No Added Sugar"
+        "No Added Sugar",
+        "Gluten Free"
       ],
-      "image_url": "https://cdn.grofers.com/cdn-cgi/image/f=auto,fit=scale-down,q=70,metadata=none,w=1080/da/cms-assets/cms/product/0f01bcdb-e6ca-4b96-b195-acb8655a7d1b.png",
+      "image_url": "https://xggxmlfilnufcacmeiwc.supabase.co/storage/v1/object/public/product-images/the-whole-truth-peanut-butter-protein-bar.webp",
       "redirect_links": [
         {
-          "platform": "amazon",
-          "url": "https://www.amazon.in/s?k=The+Whole+Truth+Peanut+Butter+Protein+Bar",
-          "platform_price_inr": null
+          "platform": "d2c",
+          "url": "https://thewholetruthfoods.com/products/peanut-butter?sku_id=variant_01M8KHPXK1CWMEM7DHSDDKJ2RK",
+          "platform_price_inr": 562.0,
+          "price_checked_at": null
         },
         {
-          "platform": "d2c",
-          "url": "https://thewholetruthfoods.com/product/peanut-butter-protein-bar",
-          "platform_price_inr": 150.0
+          "platform": "amazon",
+          "url": "https://www.amazon.in/s?k=The+Whole+Truth+Peanut+Butter+Protein+Bar+Box+of+5+%2852g+bars%29",
+          "platform_price_inr": null,
+          "price_checked_at": null
         },
         {
           "platform": "blinkit",
-          "url": "https://blinkit.com/s/?q=The+Whole+Truth+Peanut+Butter+Protein+Bar",
-          "platform_price_inr": null
+          "url": "https://blinkit.com/s/?q=The+Whole+Truth+Peanut+Butter+Protein+Bar+Box+of+5+%2852g+bars%29",
+          "platform_price_inr": null,
+          "price_checked_at": null
+        },
+        {
+          "platform": "zepto",
+          "url": "https://www.zeptonow.com/search?query=The+Whole+Truth+Peanut+Butter+Protein+Bar+Box+of+5+%2852g+bars%29",
+          "platform_price_inr": null,
+          "price_checked_at": null
+        },
+        {
+          "platform": "instamart",
+          "url": "https://www.swiggy.com/instamart/search?query=The+Whole+Truth+Peanut+Butter+Protein+Bar+Box+of+5+%2852g+bars%29",
+          "platform_price_inr": null,
+          "price_checked_at": null
         }
       ],
       "computed_metrics": {
         "cost_per_g_protein": 10.0,
-        "best_price_inr": 150.0,
-        "best_cost_per_g_protein": 10.0,
-        "protein_density_pct": 27.27,
-        "true_net_carbs_g": 13.0
+        "best_price_inr": 562.0,
+        "best_cost_per_g_protein": 8.65,
+        "protein_density_pct": 20.08,
+        "true_net_carbs_g": 14.8
       },
       "red_flags": [],
       "protein_profile": {
-        "primary_protein_source": "Whey Protein Isolate",
+        "primary_protein_source": "Peanuts",
         "protein_tier": "Tier 3 \u2013 Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
         "has_added_free_form_aminos": false
       },

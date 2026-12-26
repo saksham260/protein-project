@@ -6,6 +6,10 @@ import {
   proteinPer100Calories,
   passesRange,
   METRIC_RANGES,
+  calorieBasis,
+  headlineNutrition,
+  isLowProtein,
+  listsTaurineWithoutFlag,
 } from "./metrics";
 import { ProductVariant } from "@/types/product";
 
@@ -59,6 +63,56 @@ function makeMockVariant(overrides: Partial<ProductVariant> = {}): ProductVarian
 }
 
 describe("Suite 13: Client-side Metrics", () => {
+  describe("low-protein products lead with calories", () => {
+    const dietCola = makeMockVariant({
+      variant_name: "6 cans x 330ml",
+      net_weight_g: 1980,
+      serving_size_g: 330,
+      serving_size_label: "1 can (330ml)",
+      calories_kcal: 0,
+      protein_g: 0,
+    });
+
+    it("shows a true zero as 0, not a dash", () => {
+      expect(isLowProtein(dietCola, "rtd-drinks")).toBe(true);
+      expect(headlineNutrition(dietCola, "rtd-drinks").caloriesText).toBe("0");
+      expect(calorieBasis(dietCola, "rtd-drinks")).toBe("per can");
+    });
+
+    it("measures a mixed stick on one stick, not the whole box", () => {
+      const sticks = makeMockVariant({
+        variant_name: "30 x 3g sticks",
+        net_weight_g: 90,
+        serving_size_g: 3,
+        serving_size_label: "1 stick (3g)",
+        calories_kcal: 8.58,
+        protein_g: 0.03,
+      });
+      expect(isLowProtein(sticks, "rtd-drinks")).toBe(true);
+      expect(headlineNutrition(sticks, "rtd-drinks").caloriesText).toBe("9");
+      expect(calorieBasis(sticks, "rtd-drinks")).toBe("per stick");
+    });
+
+    it("names the basis for bottles, glasses, packs and plain servings", () => {
+      const basis = (variant_name: string, net: number, serving: number, label: string, category: string) =>
+        calorieBasis(
+          makeMockVariant({ variant_name, net_weight_g: net, serving_size_g: serving, serving_size_label: label }),
+          category
+        );
+      expect(basis("400ml bottle", 400, 200, "1 serving (200ml)", "rtd-drinks")).toBe("per bottle");
+      expect(basis("1L carton", 1000, 200, "1 glass (200ml)", "rtd-drinks")).toBe("per 200ml");
+      expect(basis("22g pouch", 22, 22, "22g", "savory-snacks")).toBe("per pack");
+      expect(basis("500g pouch", 500, 40, "1 serving (40g)", "breakfast-cereals")).toBe("per 40g");
+    });
+
+    it("keeps protein on protein foods, even with a tiny label serving", () => {
+      expect(isLowProtein(makeMockVariant(), "protein-bars")).toBe(false);
+      const bhujia = makeMockVariant({ net_weight_g: 200, serving_size_g: 10, calories_kcal: 51, protein_g: 1.6 });
+      expect(isLowProtein(bhujia, "savory-snacks")).toBe(false);
+      expect(isLowProtein(undefined, "rtd-drinks")).toBe(false);
+    });
+  });
+
   describe("effectiveCostPerGram", () => {
     it("returns best_cost_per_g_protein when present", () => {
       const v = makeMockVariant({ best_cost_per_g_protein: 5.5, cost_per_g_protein: 7.0 });
@@ -127,6 +181,23 @@ describe("Suite 13: Client-side Metrics", () => {
     it("returns null when protein_g is 0", () => {
       const v = makeMockVariant({ calories_kcal: 200, protein_g: 0 });
       expect(proteinPer100Calories(v)).toBeNull();
+    });
+  });
+
+  describe("listsTaurineWithoutFlag", () => {
+    it("is true for an energy drink that lists taurine without a flag", () => {
+      const v = makeMockVariant({ protein_g: 0, ingredient_list: ["carbonated water", "Taurine (0.4%)"] });
+      expect(listsTaurineWithoutFlag(v)).toBe(true);
+    });
+
+    it("is false when the taurine is already a warning", () => {
+      const v = makeMockVariant({ ingredient_list: ["whey", "taurine"], has_added_free_form_aminos: true });
+      expect(listsTaurineWithoutFlag(v)).toBe(false);
+    });
+
+    it("is false when taurine isn't listed", () => {
+      expect(listsTaurineWithoutFlag(makeMockVariant())).toBe(false);
+      expect(listsTaurineWithoutFlag(null)).toBe(false);
     });
   });
 

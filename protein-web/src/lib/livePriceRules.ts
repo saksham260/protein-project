@@ -1,4 +1,5 @@
 import type { LocationMatchStatus, LocationPrice } from "@/types/product";
+import { LIVE_MATCH_SOURCE } from "@/lib/savedPriceTrust";
 
 /**
  * Pure rules used by POST /api/prices/live to decide when a (variant, store, pincode) row is
@@ -83,21 +84,25 @@ export function buildLocationWrite(
     return { kind: "status_only", fields: { match_status: "not_sold", refresh_locked_until: null } };
   }
 
+  // Older values only carry over from the same listing: the row may have held a wrong match before.
+  const previous =
+    existing?.external_id != null && existing.external_id === offer.externalId ? existing : undefined;
+
   // Matched but out of stock with no price shown: keep the last known price next to "Out of stock".
   const nextPrice =
-    offer.priceInr !== null ? offer.priceInr : offer.inStock === false ? existing?.price_inr ?? null : null;
-  const nextEta = offer.inStock === false ? null : offer.deliveryEta ?? existing?.delivery_eta ?? null;
+    offer.priceInr !== null ? offer.priceInr : offer.inStock === false ? previous?.price_inr ?? null : null;
+  const nextEta = offer.inStock === false ? null : offer.deliveryEta ?? previous?.delivery_eta ?? null;
 
   return {
     kind: "matched",
     fields: {
       price_inr: nextPrice,
-      mrp_inr: offer.mrpInr ?? existing?.mrp_inr ?? null,
+      mrp_inr: offer.mrpInr ?? previous?.mrp_inr ?? null,
       in_stock: offer.inStock,
       delivery_eta: nextEta,
-      deep_link_url: offer.productUrl ?? existing?.deep_link_url ?? null,
-      external_id: offer.externalId ?? existing?.external_id ?? null,
-      source: "apify",
+      deep_link_url: offer.productUrl ?? previous?.deep_link_url ?? null,
+      external_id: offer.externalId,
+      source: LIVE_MATCH_SOURCE,
       price_last_checked: nowIso,
       match_status: "matched",
       last_matched_at: nowIso,

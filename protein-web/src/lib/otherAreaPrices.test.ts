@@ -53,6 +53,13 @@ describe("pickOtherAreaPrices", () => {
     expect(result.blinkit).toBeUndefined();
   });
 
+  it("skips a store that no longer lists the product, and a price that may be a lookalike's", () => {
+    expect(pickOtherAreaPrices([row({ match_status: "not_sold" })], "110001").blinkit).toBeUndefined();
+    const target = { brandName: "Yoga Bar", productName: "Protein Oats", variantName: "1kg", mrpInr: 490 };
+    expect(pickOtherAreaPrices([row({ source: "apify", mrp_inr: 450 })], "110001", target).blinkit).toBeUndefined();
+    expect(pickOtherAreaPrices([row({ source: "apify", mrp_inr: 490 })], "110001", target).blinkit?.price_inr).toBe(349);
+  });
+
   it("turns string prices from the database into numbers", () => {
     const result = pickOtherAreaPrices([row({ price_inr: "349.00" as unknown as number })], "110001");
     expect(result.blinkit?.price_inr).toBe(349);

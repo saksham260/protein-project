@@ -1,4 +1,4 @@
-export const SITE_NAME = "The Protein Discovery Engine";
+export const SITE_NAME = "SipBiteScoop";
 
 /** The site's public address. Set NEXT_PUBLIC_SITE_URL in production; Render also provides RENDER_EXTERNAL_URL. */
 export function siteUrl(): string {

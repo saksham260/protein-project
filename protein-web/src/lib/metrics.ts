@@ -1,4 +1,5 @@
 import { ProductVariant } from "@/types/product";
+import { formatAmount, isLiquid } from "@/lib/utils";
 
 // Derived protein metrics. Formulas are documented in documentation/phase3-pricing-metrics-location-plan.md.
 
@@ -65,6 +66,7 @@ export function headlineNutrition(
   }
 
   const cat = (categorySlug || "").toLowerCase();
+  const unit = isLiquid(v) ? "ml" : "g";
   const isMultiUnitBundle = Boolean(v.is_combo) || MULTI_UNIT_BUNDLE_RE.test(v.variant_name || "");
   const isSingleSnackPack =
     (cat === "protein-bars" || cat === "savory-snacks" || cat === "cookies-baked") &&
@@ -83,7 +85,9 @@ export function headlineNutrition(
       cat === "protein-bars"
         ? "Per Bar"
         : cat === "rtd-drinks"
-        ? "Per Bottle"
+        ? /\bcan\b/i.test(`${v.variant_name} ${v.serving_size_label ?? ""}`)
+          ? "Per Can"
+          : "Per Bottle"
         : "Per Pack";
     return {
       proteinG,
@@ -91,7 +95,7 @@ export function headlineNutrition(
       caloriesKcal,
       caloriesText: caloriesKcal != null ? caloriesKcal.toLocaleString("en-IN") : "—",
       unitLabel,
-      subtext: v.net_weight_g ? `${v.net_weight_g}g pack` : "Full pack",
+      subtext: v.net_weight_g ? `${v.net_weight_g}${unit} pack` : "Full pack",
     };
   }
 
@@ -114,13 +118,13 @@ export function headlineNutrition(
   } else if (/^1\s+pack\b/i.test(rawLbl)) {
     unitLabel = "Per Pack";
   } else if (/^100\s*(?:g|ml)$/i.test(rawLbl)) {
-    unitLabel = "Per 100g";
+    unitLabel = `Per 100${unit}`;
   }
 
   const subtext = rawLbl
     ? rawLbl
     : v.serving_size_g > 0
-    ? `${v.serving_size_g}g serving`
+    ? `${v.serving_size_g}${unit} serving`
     : "Per serving";
 
   return {
@@ -131,6 +135,38 @@ export function headlineNutrition(
     unitLabel,
     subtext,
   };
+}
+
+/** Below this much protein in the headline serving, a product may lead with calories instead. */
+export const LOW_PROTEIN_HEADLINE_G = 3;
+/** Protein snacks with a tiny label serving (1.6g in 10g of bhujia) stay protein products. */
+export const LOW_PROTEIN_PER_100G = 10;
+
+/**
+ * True for products nobody buys for protein (diet sodas, plain makhana, almond drink). They show calories
+ * instead of protein, and no ₹/g: dividing a price by almost no protein gives a huge, meaningless number.
+ */
+export function isLowProtein(v: ProductVariant | undefined | null, categorySlug?: string | null): boolean {
+  if (!v || v.calories_kcal == null) return false;
+  if (headlineNutrition(v, categorySlug).proteinG >= LOW_PROTEIN_HEADLINE_G) return false;
+  return v.serving_size_g <= 0 || (v.protein_g / v.serving_size_g) * 100 < LOW_PROTEIN_PER_100G;
+}
+
+/** True when the label lists taurine and it is not a red flag, as in an energy drink with no protein. */
+export function listsTaurineWithoutFlag(v: ProductVariant | undefined | null): boolean {
+  return Boolean(v && !v.has_added_free_form_aminos && v.ingredient_list.some((i) => /\btaurine\b/i.test(i)));
+}
+
+/** What the headline calories are measured on: "per can", "per bottle", "per 200ml", "per 40g". */
+export function calorieBasis(v: ProductVariant, categorySlug?: string | null): string {
+  const isWholePack = /pack$/i.test(headlineNutrition(v, categorySlug).subtext);
+  const label = (isWholePack ? v.variant_name : v.serving_size_label) || "";
+  const unit = label.match(/\b(can|bottle|stick|sachet|bar|cake|cookie)s?\b/i)?.[1];
+  if (unit) return `per ${unit.toLowerCase()}`;
+  if (isWholePack) return "per pack";
+  const millilitres = label.match(/(\d+(?:\.\d+)?)\s*ml\b/i)?.[1];
+  if (millilitres) return `per ${millilitres}ml`;
+  return v.serving_size_g > 0 ? `per ${formatAmount(v.serving_size_g, isLiquid(v))}` : "per serving";
 }
 
 /** ₹ per gram of the protein a lab actually measured, rather than the amount on the label. */

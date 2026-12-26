@@ -64,10 +64,11 @@ const ultimateBar: VariantMatchTarget = {
   netWeightG: 100,
   servingsPerPack: 1,
   mrpInr: 180,
+  proteinG: 30,
 };
 
-function row(title: string, brand: string, quantity: string, price: number | null): MatchCandidate {
-  return { title, brand, packSizeText: quantity, price, inStock: true, isDirectUrlFetch: false };
+function row(title: string, brand: string, quantity: string, price: number | null, mrp?: number): MatchCandidate {
+  return { title, brand, packSizeText: quantity, price, mrp, inStock: true, isDirectUrlFetch: false };
 }
 
 describe("stripNutritionClaims", () => {
@@ -140,10 +141,12 @@ describe("explainCandidate: claims are not pack sizes", () => {
     expect(result.reason).toBeNull();
   });
 
-  it("ignores the claim number from the catalogue product name (Turbo 30g)", () => {
-    expect(
-      explainCandidate(turboCoffee, row("Turbo Coffee Protein Milkshake", "Epigamia", "1 pc (250 ml)", 109)).reason
-    ).toBeNull();
+  it("does not read the protein figure in our product name (Turbo 30g) as a pack size", () => {
+    const title = "Turbo Coffee Protein Milkshake";
+    expect(explainCandidate(turboCoffee, row(title, "Epigamia", "1 pc (250 ml)", 139, 165)).reason).toBeNull();
+    // The listing Zepto returned has the 25g version's MRP: that bottle is a separate product here.
+    expect(explainCandidate(turboCoffee, row(title, "Epigamia", "1 pc (250 ml)", 109, 141)).reason).toBe("variety");
+    expect(explainCandidate(turboCoffee, row(title, "Epigamia", "1 pc (250 ml)", 109)).reason).toBe("variety");
   });
 });
 
@@ -176,7 +179,7 @@ describe("explainCandidate: flavours outside the old fixed list", () => {
 
   it("accepts 'Fruits, Nuts & Seeds' for Fruit & Nut oats", () => {
     expect(
-      explainCandidate(yogaBarFruitNut, row("Protein Oats (Fruits, Nuts & Seeds)", "Yoga Bar", "1 kg", 446)).reason
+      explainCandidate(yogaBarFruitNut, row("Protein Oats (Fruits, Nuts & Seeds)", "Yoga Bar", "1 kg", 446, 490)).reason
     ).toBeNull();
   });
 

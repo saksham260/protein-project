@@ -10,6 +10,7 @@ import { METRIC_RANGES } from "@/lib/metrics";
 import { getProducts } from "@/lib/catalogClient";
 import { ProductWithVariants } from "@/types/product";
 import { CATEGORIES } from "@/lib/constants";
+import { SITE_NAME } from "@/lib/site";
 
 export function ExploreClient({ initialProducts }: { initialProducts: ProductWithVariants[] }) {
   const {
@@ -73,7 +74,7 @@ export function ExploreClient({ initialProducts }: { initialProducts: ProductWit
       {/* Header */}
       <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-6">
         <div className="flex items-center gap-2 text-xs tracking-wider text-[var(--accent-primary)] uppercase font-semibold">
-          <span>Discovery Engine</span>
+          <span>{SITE_NAME}</span>
           <span className="text-[var(--text-muted)]">/</span>
           <span>Label-Based Comparison</span>
         </div>

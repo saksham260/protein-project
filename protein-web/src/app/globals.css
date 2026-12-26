@@ -307,6 +307,90 @@ h4,
   border-radius: var(--radius-sm);
 }
 
+/* Page-loading scoop (components/ui/ScoopLoader.tsx): powder rises, heaps over the rim, then empties */
+@keyframes scoopFill {
+  0% {
+    transform: translateY(30px);
+  }
+  55%,
+  85% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(30px);
+  }
+}
+
+@keyframes scoopHeap {
+  0%,
+  50% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  62%,
+  80% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+.scoop-fill {
+  animation: scoopFill 2.4s ease-out infinite;
+}
+
+.scoop-heap {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: scoopHeap 2.4s ease-in-out infinite;
+}
+
+/* Grains pouring into the scoop: each falls once per loop, staggered by its inline animation-delay */
+@keyframes scoopGrain {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  22% {
+    transform: translateY(40px);
+    opacity: 1;
+  }
+  23%,
+  100% {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.scoop-grain {
+  opacity: 0;
+  animation: scoopGrain 2.4s ease-in infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scoop-fill {
+    animation: none;
+    transform: translateY(8px);
+  }
+
+  .scoop-heap {
+    animation: none;
+    opacity: 0;
+  }
+
+  .scoop-grain {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 @layer components {
   /* Container utility (layered so responsive px-* utilities can override on mobile) */
   .container {

@@ -7,6 +7,7 @@ import {
 } from "@/types/product";
 import { PLATFORM_INFO } from "@/lib/constants";
 import { effectiveCostPerGram, proteinInPack, sellingPrice } from "@/lib/metrics";
+import { savedPriceProblem } from "@/lib/savedPriceTrust";
 
 export type PriceDisplay =
   | { type: "stored"; price: number }
@@ -145,8 +146,7 @@ export interface ResolvedStoreOffer {
   deliveryEta: string | null;
   priceLastChecked: string | null;
   /**
-   * Quick-commerce only: the store answered for the viewer's pincode but lists no matching
-   * product, and we have no earlier price for it there.
+   * Quick-commerce only: the store answered for the viewer's pincode but lists no matching product.
    */
   notSoldHere: boolean;
   /** True ONLY when >= 2 in-stock stores have known prices and this store matches the lowest price. */
@@ -176,7 +176,7 @@ export interface VariantPriceSummary {
  */
 export function resolveVariantStorePrices(
   variant: ProductVariant | undefined,
-  locationPrices: LocationPrice[] = [],
+  savedPrices: LocationPrice[] = [],
   ctx: {
     brandName?: string;
     productName?: string;
@@ -210,6 +210,17 @@ export function resolveVariantStorePrices(
   const brandName = ctx.brandName ?? "";
   const productName = ctx.productName ?? variant.variant_name;
 
+  // Saved prices that may belong to a lookalike product are left out until a live check replaces them.
+  const target = {
+    brandName,
+    productName,
+    variantName: variant.variant_name,
+    mrpInr: variant.mrp_inr,
+    netWeightG: variant.net_weight_g,
+    proteinG: variant.protein_g,
+  };
+  const locationPrices = savedPrices.filter((row) => !savedPriceProblem(row, target));
+
   // Determine which platforms exist for this variant (keeping fixed PLATFORM_ORDER).
   const extraPlatforms = ctx.includePlatforms ?? [];
   const hasExplicitLinks = baseLinks.length > 0 || locationPrices.length > 0;
@@ -226,9 +237,12 @@ export function resolveVariantStorePrices(
 
   const draftOffers = platformsToInclude.map((platform) => {
     const base = baseLinks.find((l) => l.platform === platform);
-    const loc = isQuickCommercePlatform(platform)
+    const saved = isQuickCommercePlatform(platform)
       ? locationPrices.find((lp) => lp.platform === platform)
       : undefined;
+    // The store's latest answer was that it doesn't list this product: an older price no longer stands.
+    const isNotSold = saved?.match_status === "not_sold";
+    const loc = isNotSold ? undefined : saved;
 
     // Quick-commerce prices MUST come from the viewer's exact pincode (`locationPrices`).
     const rawPrice = isQuickCommercePlatform(platform)
@@ -267,7 +281,7 @@ export function resolveVariantStorePrices(
       inStock,
       deliveryEta,
       priceLastChecked,
-      notSoldHere: Boolean(loc && loc.match_status === "not_sold" && price === null),
+      notSoldHere: isNotSold,
       isCheapest: false,
     };
   });

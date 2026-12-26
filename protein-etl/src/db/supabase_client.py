@@ -16,7 +16,7 @@ try:
     from src.engine.protein_tier import (
         UNKNOWN_TIER, checked_manual_tier, classify_protein_profile, tier_key_for_label,
     )
-    from src.engine.red_flags import scan_ingredients_for_red_flags
+    from src.engine.red_flags import drop_taurine_flag_without_protein_claim, scan_ingredients_for_red_flags
     from src.models import ProductCreate, slugify
 except (ImportError, ModuleNotFoundError):
     from engine.metrics import compute_all_metrics
@@ -24,7 +24,7 @@ except (ImportError, ModuleNotFoundError):
     from engine.protein_tier import (
         UNKNOWN_TIER, checked_manual_tier, classify_protein_profile, tier_key_for_label,
     )
-    from engine.red_flags import scan_ingredients_for_red_flags
+    from engine.red_flags import drop_taurine_flag_without_protein_claim, scan_ingredients_for_red_flags
     from models import ProductCreate, slugify
 
 # Load .env if present
@@ -82,7 +82,11 @@ class SupabaseUploader:
             )
 
             # 2. Red-Flag Scanning
-            variant.red_flags = scan_ingredients_for_red_flags(variant.ingredient_list)
+            variant.red_flags = drop_taurine_flag_without_protein_claim(
+                scan_ingredients_for_red_flags(variant.ingredient_list),
+                product.category_slug,
+                variant.nutrition.protein_g,
+            )
 
             # 3. Protein Tier Profile
             computed_profile = classify_protein_profile(

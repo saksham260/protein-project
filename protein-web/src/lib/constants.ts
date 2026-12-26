@@ -14,13 +14,13 @@ export const CATEGORIES = [
   {
     name: "RTD Drinks",
     slug: "rtd-drinks",
-    description: "Ready-to-drink high protein milkshakes, lassi, buttermilk, and greek yogurt.",
+    description: "Protein shakes and lassi, zero-sugar sodas, hydration and energy drinks, and plant-based milks.",
     icon: "🥤",
   },
   {
     name: "Savory Snacks",
     slug: "savory-snacks",
-    description: "Protein chips, namkeen mixtures, crisps, and roasted savory protein bites.",
+    description: "Protein chips, namkeen, popcorn, roasted makhana, and other savory snacks.",
     icon: "🥨",
   },
   {
@@ -32,13 +32,13 @@ export const CATEGORIES = [
   {
     name: "Breakfast & Cereals",
     slug: "breakfast-cereals",
-    description: "High-protein muesli, breakfast cereals, protein oats, and morning granola bowls.",
+    description: "Protein oats and muesli, plain oats, breakfast cereals, and granola.",
     icon: "🥣",
   },
   {
     name: "Dairy",
     slug: "dairy",
-    description: "High-protein fresh paneer, curd, and culinary dairy staples.",
+    description: "Paneer, curd, yogurt, skyr, and everyday dairy staples.",
     icon: "🧀",
   },
   {

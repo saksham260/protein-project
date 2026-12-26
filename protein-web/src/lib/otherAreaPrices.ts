@@ -1,4 +1,6 @@
 import type { LocationPrice, QuickCommercePlatform } from "@/types/product";
+import { savedPriceProblem } from "@/lib/savedPriceTrust";
+import type { VarietyTarget } from "@/lib/varietyRules";
 
 /** Newest saved quick-commerce price per store, taken from pincodes other than the viewer's. */
 export type OtherAreaPriceMap = Partial<Record<QuickCommercePlatform, LocationPrice>>;
@@ -16,15 +18,22 @@ function checkedAtMs(row: Pick<LocationPrice, "price_last_checked">): number {
  * for that store yet; it never feeds the cheapest-store or ₹/g calculations.
  *
  * Rows are skipped when they belong to the viewer's pincode, have no positive price, or have no
- * valid check time.
+ * valid check time; also when that store no longer lists the product there, or the saved price may
+ * belong to a lookalike of `target`.
  */
-export function pickOtherAreaPrices(rows: LocationPrice[], viewerPincode: string): OtherAreaPriceMap {
+export function pickOtherAreaPrices(
+  rows: LocationPrice[],
+  viewerPincode: string,
+  target?: VarietyTarget
+): OtherAreaPriceMap {
   const picked: OtherAreaPriceMap = {};
   for (const row of rows) {
     if (!QUICK_PLATFORMS.includes(row.platform)) continue;
     if (viewerPincode && row.pincode === viewerPincode) continue;
     const price = row.price_inr != null ? Number(row.price_inr) : null;
     if (price === null || !(price > 0)) continue;
+    if (row.match_status === "not_sold") continue;
+    if (target && savedPriceProblem(row, target)) continue;
     const checkedAt = checkedAtMs(row);
     if (Number.isNaN(checkedAt)) continue;
 

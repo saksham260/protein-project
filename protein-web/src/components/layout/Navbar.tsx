@@ -11,9 +11,27 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useCategory } from "@/context/CategoryContext";
 import { PRIMARY_CATEGORY_TABS, SECONDARY_CATEGORIES } from "@/components/layout/CategoryBar";
 import { CATEGORIES } from "@/lib/constants";
+import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 // Shared by the real category tabs and the hidden measuring copy, so measured widths match.
+/** Home tab icon: line house (24px grid, drawn at 16px), coloured by the tab's text colour. */
+const HomeIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    className="w-4 h-4 shrink-0"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z" />
+    <path d="M10 20.5v-5.5h4v5.5" />
+  </svg>
+);
+
 const TAB_CLASS =
   "relative flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs lg:text-[13px] font-sans whitespace-nowrap cursor-pointer border-b-2 transition-colors";
 
@@ -178,8 +196,8 @@ export const Navbar: React.FC = () => {
                 : "max-w-[110px] opacity-100 ml-0"
             )}
           >
-            <span className="font-heading text-xs md:text-base font-extrabold tracking-tight text-[var(--text-primary)] leading-none whitespace-nowrap">
-              Protein Engine
+            <span className="font-heading text-xs md:text-base font-extrabold tracking-tight text-[var(--text-primary)] leading-none whitespace-nowrap py-[0.2em]">
+              {SITE_NAME}
             </span>
           </div>
         </Link>
@@ -219,7 +237,7 @@ export const Navbar: React.FC = () => {
             className="absolute left-0 top-0 flex w-max invisible pointer-events-none"
           >
             <span data-measure="home" className={TAB_CLASS}>
-              <span className="text-sm leading-none">{homeTab.icon}</span>
+              <HomeIcon />
               <span>{homeTab.name}</span>
             </span>
             {categoryTabs.map((tab) => (
@@ -277,9 +295,7 @@ export const Navbar: React.FC = () => {
                       : "border-transparent text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                   )}
                 >
-                  <span className="text-sm leading-none" aria-hidden="true">
-                    {homeTab.icon}
-                  </span>
+                  <HomeIcon />
                   <span>{homeTab.name}</span>
                 </button>
               );

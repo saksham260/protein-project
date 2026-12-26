@@ -6,7 +6,7 @@ import {
   resolveVariantStorePrices,
   withAffiliateTag,
 } from "./redirect";
-import type { ProductVariant } from "@/types/product";
+import type { LocationPrice, ProductVariant } from "@/types/product";
 
 function makeVariant(overrides: Partial<ProductVariant> = {}): ProductVariant {
   return {
@@ -319,5 +319,64 @@ describe("resolveVariantStorePrices includePlatforms (product page extra stores)
       "instamart",
       "flipkart_minutes",
     ]);
+  });
+});
+
+describe("resolveVariantStorePrices: lookalikes and stores that dropped the product", () => {
+  const savedRow = (overrides: Partial<LocationPrice> = {}): LocationPrice => ({
+    id: "lp-1",
+    variant_id: "v-1",
+    platform: "blinkit",
+    pincode: "560034",
+    price_inr: 2099,
+    mrp_inr: 2999,
+    in_stock: true,
+    source: "apify",
+    match_status: "matched",
+    deep_link_url: "https://blinkit.com/prn/x/prid/1",
+    price_last_checked: "2026-12-15T11:00:00Z",
+    ...overrides,
+  });
+  const resolve = (row: LocationPrice) =>
+    resolveVariantStorePrices(makeVariant({ best_price_inr: null }), [row], {
+      brandName: "Brand",
+      productName: "Whey",
+      includePlatforms: ["blinkit"],
+    });
+
+  it("shows neither the price nor the link of an old match that may be another product", () => {
+    const summary = resolve(savedRow({ mrp_inr: 2499 }));
+    expect(summary.lowestPrice).toBeNull();
+    expect(summary.offers.find((o) => o.platform === "blinkit")?.isSearchUrl).toBe(true);
+    expect(resolve(savedRow()).lowestPrice).toBe(2099);
+  });
+
+  it("drops an older price once the store no longer lists the product", () => {
+    const summary = resolve(savedRow({ source: "apify-v2", match_status: "not_sold" }));
+    const blinkit = summary.offers.find((o) => o.platform === "blinkit");
+    expect(blinkit).toMatchObject({ price: null, notSoldHere: true, isSearchUrl: true });
+    expect(summary.effectiveSellingPrice).toBe(2999);
+  });
+
+  it("keeps another store's offer when the brand store is sold out", () => {
+    const variant = makeVariant({
+      best_price_inr: null,
+      redirect_links: [
+        {
+          id: "rl-1",
+          variant_id: "v-1",
+          platform: "d2c",
+          url: "https://brand.com/products/whey",
+          platform_price_inr: 1999,
+          price_last_checked: "2026-12-15T10:00:00Z",
+          in_stock: false,
+          created_at: "2026-11-01T00:00:00Z",
+        },
+      ],
+    });
+    const summary = resolveVariantStorePrices(variant, [savedRow()], { brandName: "Brand", productName: "Whey" });
+    expect(summary.cheapestOffer?.platform).toBe("blinkit");
+    expect(summary.effectiveSellingPrice).toBe(2099);
+    expect(summary.offers.find((o) => o.platform === "d2c")).toMatchObject({ inStock: false, isCheapest: false });
   });
 });
