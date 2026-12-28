@@ -12,14 +12,18 @@ import { useCategory } from "@/context/CategoryContext";
 import { PRIMARY_CATEGORY_TABS, SECONDARY_CATEGORIES } from "@/components/layout/CategoryBar";
 import { CATEGORIES } from "@/lib/constants";
 import { SITE_NAME } from "@/lib/site";
+import { NavCategoryIcon } from "@/components/layout/NavCategoryIcon";
 import { cn } from "@/lib/utils";
 
-// Shared by the real category tabs and the hidden measuring copy, so measured widths match.
-/** Home tab icon: line house (24px grid, drawn at 16px), coloured by the tab's text colour. */
-const HomeIcon = () => (
+/**
+ * Home tab icon (24px grid, drawn at 20px), always in the brand green: a line house, or a solid
+ * house with a door cut out when Home is the selected tab (`filled`). On devices with a mouse,
+ * hovering the tab (`group/navtab`) shows the solid house too.
+ */
+const HomeIcon = ({ filled = false }: { filled?: boolean }) => (
   <svg
     viewBox="0 0 24 24"
-    className="w-4 h-4 shrink-0"
+    className="w-5 h-5 shrink-0 text-[var(--accent-primary)]"
     fill="none"
     stroke="currentColor"
     strokeWidth="2"
@@ -27,13 +31,23 @@ const HomeIcon = () => (
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z" />
-    <path d="M10 20.5v-5.5h4v5.5" />
+    <g className={filled ? "hidden" : "group-hover/navtab:hidden"}>
+      <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z" />
+      <path d="M10 20.5v-5.5h4v5.5" />
+    </g>
+    <path
+      className={filled ? undefined : "hidden group-hover/navtab:inline"}
+      fill="currentColor"
+      fillRule="evenodd"
+      d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z M9 20.5V14.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v6Z"
+    />
   </svg>
 );
 
+// Shared by the real category tabs and the hidden measuring copy, so measured widths match.
+// `group/navtab` lets the icons inside switch to their clicked look while the tab is hovered.
 const TAB_CLASS =
-  "relative flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs lg:text-[13px] font-sans whitespace-nowrap cursor-pointer border-b-2 transition-colors";
+  "group/navtab relative flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs lg:text-[13px] font-sans whitespace-nowrap cursor-pointer border-b-2 transition-colors";
 
 export const Navbar: React.FC = () => {
   const router = useRouter();
@@ -242,18 +256,18 @@ export const Navbar: React.FC = () => {
             </span>
             {categoryTabs.map((tab) => (
               <span key={tab.id} data-measure="tab" className={TAB_CLASS}>
-                <span className="text-sm leading-none">{tab.icon}</span>
+                <NavCategoryIcon slug={tab.id} emoji={tab.icon} />
                 <span>{tab.name}</span>
               </span>
             ))}
             <span data-measure="more" className={TAB_CLASS}>
-              <span className="text-sm leading-none">✨</span>
+              <NavCategoryIcon slug="more-categories" />
               <span>More Categories</span>
               <span className="w-3.5 h-3.5" />
             </span>
             {currentCategory && (
               <span data-measure="more" className={TAB_CLASS}>
-                <span className="text-sm leading-none">{currentCategory.icon}</span>
+                <NavCategoryIcon slug={currentCategory.slug} emoji={currentCategory.icon} active />
                 <span>{currentCategory.name}</span>
                 <span className="w-3.5 h-3.5" />
               </span>
@@ -295,7 +309,7 @@ export const Navbar: React.FC = () => {
                       : "border-transparent text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                   )}
                 >
-                  <HomeIcon />
+                  <HomeIcon filled={isHomeActive} />
                   <span>{homeTab.name}</span>
                 </button>
               );
@@ -321,9 +335,7 @@ export const Navbar: React.FC = () => {
                       : "border-transparent text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                   )}
                 >
-                  <span className="text-sm leading-none" aria-hidden="true">
-                    {tab.icon}
-                  </span>
+                  <NavCategoryIcon slug={tab.id} emoji={tab.icon} active={isTabActive} />
                   <span>{tab.name}</span>
                 </button>
               );
@@ -351,9 +363,15 @@ export const Navbar: React.FC = () => {
                     : "border-transparent text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                 )}
               >
-                <span className="text-sm leading-none" aria-hidden="true">
-                  {activeMenuCategory ? activeMenuCategory.icon : isCompact ? "🏷️" : "✨"}
-                </span>
+                {activeMenuCategory ? (
+                  <NavCategoryIcon
+                    slug={activeMenuCategory.slug}
+                    emoji={activeMenuCategory.icon}
+                    active
+                  />
+                ) : (
+                  <NavCategoryIcon slug="more-categories" active={isMoreOpen} />
+                )}
                 {activeMenuCategory ? (
                   <span className="truncate">{activeMenuCategory.name}</span>
                 ) : visibleCount === null ? (
@@ -404,16 +422,19 @@ export const Navbar: React.FC = () => {
                             router.push(`/category/${cat.slug}`);
                           }}
                           className={cn(
-                            "flex items-center justify-between p-2.5 rounded-xl text-left transition-colors text-sm font-sans cursor-pointer",
+                            "group/navtab flex items-center justify-between p-2.5 rounded-xl text-left transition-colors text-sm font-sans cursor-pointer",
                             isCatActive
                               ? "bg-[var(--accent-tint)] text-[var(--accent-primary)] font-semibold"
                               : "text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]"
                           )}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="text-lg shrink-0" aria-hidden="true">
-                              {cat.icon}
-                            </span>
+                            <NavCategoryIcon
+                              slug={cat.slug}
+                              emoji={cat.icon}
+                              active={isCatActive}
+                              size="menu"
+                            />
                             <div className="truncate">
                               <div className="font-semibold tracking-tight truncate text-xs sm:text-sm">
                                 {cat.name}
