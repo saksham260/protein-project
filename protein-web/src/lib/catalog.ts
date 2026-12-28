@@ -8,7 +8,7 @@ import {
   passesRange,
   proteinPer100Inr,
 } from "@/lib/metrics";
-import { searchRank } from "@/lib/search";
+import { searchCatalog } from "@/lib/search";
 import { canonicalDietaryTag } from "@/lib/utils";
 
 // Filtering and sorting only. This file is shared with the browser, so it must never import the seed catalog.
@@ -116,7 +116,7 @@ function sortValue(p: ProductWithVariants, v: ProductVariant, sort: string): num
 /**
  * Filter and sort products. A product is kept when at least one variant passes every filter;
  * its first passing variant decides its sort position and is the one its card shows.
- * While searching, products matched by name or brand come before ingredient-only matches.
+ * While searching, the variant must also be one the search is about, and closer matches come first.
  */
 export function applyFilters(
   products: ProductWithVariants[],
@@ -125,6 +125,7 @@ export function applyFilters(
 ): ProductWithVariants[] {
   const q = filters.searchQuery?.trim();
   const sort = filters.sortBy || "featured";
+  const hits = q ? searchCatalog(products, q) : null;
 
   const matches: { product: ProductWithVariants; key: number; rank: number }[] = [];
   for (const p of products) {
@@ -136,16 +137,16 @@ export function applyFilters(
       );
       if (!isVegan) continue;
     }
-    const rank = q ? searchRank(p, q) : 2;
-    if (rank === 0) continue;
-    const variant = p.variants.find((v) =>
-      variantMatches(v, filters, availableNearIds, p.is_vegan)
+    const hit = hits?.get(p);
+    if (hits && !hit) continue;
+    const variant = p.variants.find(
+      (v) => (!hit || hit.variants.has(v)) && variantMatches(v, filters, availableNearIds, p.is_vegan)
     );
     if (variant) {
       matches.push({
         product: { ...p, matched_variant_id: variant.id },
-        key: sortValue(p, variant, sort),
-        rank,
+        key: sort === "featured" && hit?.order !== undefined ? hit.order : sortValue(p, variant, sort),
+        rank: hit?.rank ?? 0,
       });
     }
   }
