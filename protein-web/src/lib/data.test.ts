@@ -223,12 +223,12 @@ describe("Suite 17: Data Layer and Filtering", () => {
     expect(res[0].matched_variant_id).toBe("box");
   });
 
-  it("lists name matches before ingredient-only matches", () => {
+  it("shows ingredient matches only when no product is named that way", () => {
     const named = makeProduct({ id: "named", name: "Soy Protein Crisps" });
     const listed = makeProduct({ id: "listed", name: "Plain Bar" });
     listed.variants = [{ ...listed.variants[0], ingredient_list: ["soy lecithin"] }];
-    const res = applyFilters([listed, named], { searchQuery: "soy" });
-    expect(res.map((p) => p.id)).toEqual(["named", "listed"]);
+    expect(applyFilters([listed, named], { searchQuery: "soy" }).map((p) => p.id)).toEqual(["named"]);
+    expect(applyFilters([listed], { searchQuery: "soy" }).map((p) => p.id)).toEqual(["listed"]);
   });
 
   it("filters by metric range (maxCostPerG)", () => {
