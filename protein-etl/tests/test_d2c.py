@@ -252,6 +252,46 @@ def test_load_d2c_links_reads_past_the_database_row_limit():
         assert loaded == ids  # every D2C link, once each
 
 
+# ---- stores whose terms forbid bots ----
+
+def too_many_requests():
+    request = httpx.Request("GET", "https://brand.in/")
+    return httpx.HTTPStatusError("429", request=request, response=httpx.Response(429, request=request))
+
+
+def test_poll_opens_no_product_page_after_too_many_requests():
+    pages = FakePages({})  # any page request would raise KeyError
+    summary = poll_d2c_prices(make_db(), FakeFeed({"brand.in": too_many_requests()}), page_reader=pages)
+    assert len(summary.failed_stores) == 1 and "429" in summary.failed_stores[0]
+    assert summary.checked == 0
+
+
+def test_poll_stops_at_the_first_product_page_that_says_too_many_requests():
+    db = make_db()
+    first = db.rows["redirect_links"][0]
+    db.rows["redirect_links"].append({**first, "id": "l2", "variant_id": "v2", "url": "https://brand.in/products/bar"})
+    pages = FakePages({"https://brand.in/products/whey": too_many_requests()})  # asking for the second raises KeyError
+    summary = poll_d2c_prices(db, FakeFeed({"brand.in": httpx.ConnectError("404")}), page_reader=pages)
+    assert summary.checked == 1 and len(summary.failed_stores) == 1
+
+
+def test_poll_never_opens_a_store_whose_terms_forbid_bots():
+    class NoRequests:
+        def fetch(self, host):
+            raise AssertionError(f"{host} must not be opened")
+
+        def offers(self, url):
+            raise AssertionError(f"{url} must not be opened")
+
+    for host in ("maxprotein.in", "www.maxprotein.in", "milkymist.com", "provilac.com", "www.muscleblaze.com", "www.fuelone.in"):
+        db = make_db(price=1000.0)
+        db.rows["redirect_links"][0]["url"] = f"https://{host}/products/whey"
+        summary = poll_d2c_prices(db, NoRequests(), force=True, page_reader=NoRequests())
+        assert (summary.stores, summary.checked, summary.failed_stores) == (0, 0, [])
+        assert summary.left_out_stores == {host: 1}
+        assert db.rows["redirect_links"][0]["platform_price_inr"] == 1000.0
+
+
 # ---- polling ----
 
 def test_poll_updates_price_history_and_best_metrics():

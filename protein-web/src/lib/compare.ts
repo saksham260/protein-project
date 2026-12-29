@@ -64,6 +64,8 @@ export interface CompareNumberRow {
   format: (value: number | null) => string;
   /** Omitted when packs of different sizes can't fairly be ranked on this number. */
   better?: "lower" | "higher";
+  /** True when the number comes from the MRP because no store price is known. */
+  isAtMrp?: (item: CompareItem) => boolean;
 }
 
 export interface CompareTextRow {
@@ -74,6 +76,8 @@ export interface CompareTextRow {
 
 export type CompareRow = CompareNumberRow | CompareTextRow;
 
+const isAtMrp = ({ variant, priceSummary }: CompareItem) =>
+  (priceSummary?.lowestPrice ?? variant.best_price_inr ?? null) === null;
 const per100g = (value: number, v: ProductVariant) => computePer100g(value, v.serving_size_g);
 const grams = (value: number | null) => (value == null ? "—" : `${Number(value.toFixed(1))}g`);
 
@@ -95,6 +99,7 @@ export const COMPARE_ROWS: CompareRow[] = [
     label: "Price",
     value: ({ variant, priceSummary }) => priceSummary?.effectiveSellingPrice ?? sellingPrice(variant),
     format: formatPrice,
+    isAtMrp,
   },
   {
     kind: "text",
@@ -111,6 +116,7 @@ export const COMPARE_ROWS: CompareRow[] = [
         : priceSummary?.effectiveCostPerGram ?? effectiveCostPerGram(variant),
     format: formatPricePerGram,
     better: "lower",
+    isAtMrp,
   },
   {
     kind: "number",

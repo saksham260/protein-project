@@ -19,6 +19,7 @@ import {
   parseCompareKeys,
 } from "@/lib/compare";
 import { resolveVariantStorePrices } from "@/lib/redirect";
+import { brandStoreMrpText } from "@/lib/uncheckedStores";
 import { cn, formatPrice, splitProductName } from "@/lib/utils";
 import { useLivePriceRefresh, useLocationPrices } from "@/hooks/useLocationPrices";
 import { PincodeInput } from "@/components/location/PincodeInput";
@@ -263,6 +264,9 @@ export function CompareClient() {
                           )}
                         >
                           {row.kind === "number" ? row.format(row.value(item)) : row.value(item)}
+                          {row.kind === "number" && row.isAtMrp?.(item) && row.value(item) !== null && (
+                            <span className="ml-1.5 font-sans text-[10px] font-medium text-[var(--text-muted)]">MRP</span>
+                          )}
                           {best.has(column) && (
                             <span className="ml-1.5 px-1.5 py-0.5 rounded bg-[var(--accent-tint)] border border-[var(--accent-border)] font-sans text-[9px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                               Best
@@ -342,7 +346,9 @@ export function CompareClient() {
                                             {formatPrice(offer.price)}
                                           </span>
                                         ) : (
-                                          <span className="text-[11px] opacity-80">Check</span>
+                                          <span className="max-w-24 text-right text-[11px] leading-tight opacity-80">
+                                            {brandStoreMrpText(offer, item.variant.mrp_inr) ?? "Check"}
+                                          </span>
                                         )}
                                         <span className="text-[10px]" aria-hidden="true">
                                           ↗

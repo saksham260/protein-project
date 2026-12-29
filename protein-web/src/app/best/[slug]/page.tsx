@@ -6,7 +6,7 @@ import { BEST_LISTS, buildBestList } from "@/lib/bestLists";
 import { getProducts, toListProduct } from "@/lib/data";
 import { siteUrl } from "@/lib/site";
 
-export const revalidate = 86400; // 24 hours ISR
+export const revalidate = 3600; // 1 hour ISR, so an expired brand-store price does not stay in the ranking
 
 export function generateStaticParams() {
   return BEST_LISTS.map((list) => ({ slug: list.slug }));
