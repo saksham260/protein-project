@@ -1,0 +1,476 @@
+{
+ "looked_up": "2026-12-29",
+ "area": "Gurgaon",
+ "apps": [
+  "Blinkit",
+  "Zepto",
+  "Instamart"
+ ],
+ "lookups": 16,
+ "cost_usd": 0.1495,
+ "note": "One lookup for the 16 products whose labels were read on the brands' own sites (Audit Entry 283).",
+ "accepted": [
+  {
+   "slug": "the-bakers-dozen-zero-maida-protein-bread",
+   "product": "The Baker's Dozen Zero Maida Protein Bread",
+   "pack": "240g loaf",
+   "mrp_inr": 80.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "The Baker's Dozen",
+     "title": "Zero Maida Protein Bread, Whole Wheat",
+     "pack": "240 g",
+     "mrp_inr": 80,
+     "selling_price_inr": 80,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/691733"
+    },
+    {
+     "app": "Instamart",
+     "brand": "The Baker's Dozen",
+     "title": "Zero Maida Protein Bread, Protein per loaf",
+     "pack": "240 g",
+     "mrp_inr": 80,
+     "selling_price_inr": 75,
+     "in_stock": false,
+     "link": "https://www.swiggy.com/instamart/item/TK5CJM1OH6"
+    }
+   ]
+  },
+  {
+   "slug": "the-bakers-dozen-zero-maida-protein-chapati",
+   "product": "The Baker's Dozen Zero Maida Protein Chapati",
+   "pack": "140g pack",
+   "mrp_inr": 65.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Instamart",
+     "brand": "The Baker's Dozen",
+     "title": "Zero Maida Protein Chapati",
+     "pack": "140 g",
+     "mrp_inr": 65,
+     "selling_price_inr": 57,
+     "in_stock": true,
+     "link": "https://www.swiggy.com/instamart/item/C1QPRWWQC5"
+    }
+   ]
+  },
+  {
+   "slug": "the-bakers-dozen-zero-maida-lavash",
+   "product": "The Baker's Dozen Zero Maida Lavash",
+   "pack": "75g pack",
+   "mrp_inr": 109.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "The Baker's Dozen",
+     "title": "Zero Maida Lavash Baked Flatbread Crisp for Dip",
+     "pack": "75 g",
+     "mrp_inr": 109,
+     "selling_price_inr": 109,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/467360"
+    },
+    {
+     "app": "Instamart",
+     "brand": "The Baker's Dozen",
+     "title": "Lavash 100% Whole Wheat (Baked Snacks) No Maida",
+     "pack": "75 g",
+     "mrp_inr": 109,
+     "selling_price_inr": 87,
+     "in_stock": false,
+     "link": "https://www.swiggy.com/instamart/item/QYW6YMMXBV"
+    }
+   ]
+  },
+  {
+   "slug": "the-bakers-dozen-zero-maida-chilli-garlic-breadsticks",
+   "product": "The Baker's Dozen Zero Maida Chilli Garlic Breadsticks",
+   "pack": "80g pack",
+   "mrp_inr": 109.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "The Baker's Dozen",
+     "title": "Grissini Baked Chilli Garlic Bread Sticks",
+     "pack": "80 g",
+     "mrp_inr": 109,
+     "selling_price_inr": 109,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/467320"
+    },
+    {
+     "app": "Instamart",
+     "brand": "The Baker's Dozen",
+     "title": "Chilli Garlic Breadsticks Zero Maida, Zero Palm Oil",
+     "pack": "80 g",
+     "mrp_inr": 109,
+     "selling_price_inr": 104,
+     "in_stock": true,
+     "link": "https://www.swiggy.com/instamart/item/5ERPTW7C59"
+    }
+   ]
+  },
+  {
+   "slug": "the-bakers-dozen-zero-maida-ragi-chips",
+   "product": "The Baker's Dozen Zero Maida Ragi Chips",
+   "pack": "100g pack",
+   "mrp_inr": 129.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "The Baker's Dozen",
+     "title": "High Protein Ragi Chips",
+     "pack": "100 g",
+     "mrp_inr": 129,
+     "selling_price_inr": 129,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/467319"
+    },
+    {
+     "app": "Instamart",
+     "brand": "The Baker's Dozen",
+     "title": "Ragi Chips Zero Maida, High Protein",
+     "pack": "100 g",
+     "mrp_inr": 129,
+     "selling_price_inr": 123,
+     "in_stock": true,
+     "link": "https://www.swiggy.com/instamart/item/SCD7OB6SVQ"
+    }
+   ]
+  },
+  {
+   "slug": "the-bakers-dozen-zero-maida-elaichi-rusk",
+   "product": "The Baker's Dozen Zero Maida Elaichi Rusk",
+   "pack": "80g pack",
+   "mrp_inr": 40.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "The Baker's Dozen",
+     "title": "Elaichi Rusk (High Protein)",
+     "pack": "80 g",
+     "mrp_inr": 40,
+     "selling_price_inr": 40,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/713209"
+    },
+    {
+     "app": "Zepto",
+     "brand": "The Baker's Dozen",
+     "title": "Elaichi Rusk | High Protein | Zero Maida | Atta Rusk | Zero Palm Oil",
+     "pack": "80 g",
+     "mrp_inr": 40,
+     "selling_price_inr": 40,
+     "in_stock": true,
+     "link": "https://www.zepto.com/pn/the-bakers-dozen-elaichi-rusk-high-protein-zero-maida-atta-rusk-zero-palm-oil/pvid/3dfc23d2-20c1-43bc-8eab-b94b9aabc0c9"
+    },
+    {
+     "app": "Instamart",
+     "brand": "The Baker's Dozen",
+     "title": "Elaichi Rusk, High Protein",
+     "pack": "80 g",
+     "mrp_inr": 40,
+     "selling_price_inr": 37,
+     "in_stock": true,
+     "link": "https://www.swiggy.com/instamart/item/BWZ170JRQU"
+    }
+   ]
+  },
+  {
+   "slug": "the-bakers-dozen-zero-maida-fruit-cake-rusk",
+   "product": "The Baker's Dozen Zero Maida Fruit Cake Rusk",
+   "pack": "100g pack",
+   "mrp_inr": 120.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "The Baker's Dozen",
+     "title": "Fruit Cake Rusk (High Protein)",
+     "pack": "100 g",
+     "mrp_inr": 120,
+     "selling_price_inr": 120,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/713981"
+    },
+    {
+     "app": "Zepto",
+     "brand": "The Baker's Dozen",
+     "title": "Fruit Cake Rusk | High Protein | Zero Maida | Atta Rusk | Zero Palm Oil",
+     "pack": "100 g",
+     "mrp_inr": 120,
+     "selling_price_inr": 111,
+     "in_stock": true,
+     "link": "https://www.zepto.com/pn/the-bakers-dozen-fruit-cake-rusk-high-protein-zero-maida-atta-rusk-zero-palm-oil/pvid/a9e352d0-a0e1-4ae9-ad75-83ba39541e6b"
+    },
+    {
+     "app": "Instamart",
+     "brand": "The Baker's Dozen",
+     "title": "Fruit Cake Rusk, High Protein",
+     "pack": "100 g",
+     "mrp_inr": 120,
+     "selling_price_inr": 107,
+     "in_stock": true,
+     "link": "https://www.swiggy.com/instamart/item/NGVS8ND5Z7"
+    }
+   ]
+  },
+  {
+   "slug": "the-bakers-dozen-high-protein-peanut-butter-cookies",
+   "product": "The Baker's Dozen High Protein Peanut Butter Cookies",
+   "pack": "75g pack",
+   "mrp_inr": 105.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "The Baker's Dozen",
+     "title": "High Protein Peanut Butter Cookies",
+     "pack": "75 g",
+     "mrp_inr": 105,
+     "selling_price_inr": 105,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/496541"
+    },
+    {
+     "app": "Instamart",
+     "brand": "The Baker's Dozen",
+     "title": "Peanut Butter High Protein Cookies",
+     "pack": "75 g",
+     "mrp_inr": 105,
+     "selling_price_inr": 85,
+     "in_stock": false,
+     "link": "https://www.swiggy.com/instamart/item/TZICTBSDKP"
+    }
+   ]
+  },
+  {
+   "slug": "kelloggs-high-protein-muesli-dark-choco-crunch",
+   "product": "Kellogg's High Protein Muesli Dark Choco Crunch",
+   "pack": "400g pack",
+   "mrp_inr": 380.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "Kellogg's Muesli",
+     "title": "High Protein Dark Choco Crunch Muesli",
+     "pack": "400 g",
+     "mrp_inr": 380,
+     "selling_price_inr": 255,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/1496592"
+    },
+    {
+     "app": "Instamart",
+     "brand": "Kellogg's",
+     "title": "25g High Protein Muesli Dark Choco Crunch|Power Breakfast|No Maida|No Palm Oil",
+     "pack": "400 g",
+     "mrp_inr": 380,
+     "selling_price_inr": 255,
+     "in_stock": true,
+     "link": "https://www.swiggy.com/instamart/item/X1A2M02TMF"
+    }
+   ]
+  },
+  {
+   "slug": "kelloggs-protein-chocos",
+   "product": "Kellogg's Protein Chocos",
+   "pack": "360g pack",
+   "mrp_inr": 280.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "Kellogg's",
+     "title": "Protein Chocos",
+     "pack": "360 g",
+     "mrp_inr": 280,
+     "selling_price_inr": 245,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/798026"
+    },
+    {
+     "app": "Instamart",
+     "brand": "Kellogg's",
+     "title": "Protein Chocos",
+     "pack": "360 g",
+     "mrp_inr": 280,
+     "selling_price_inr": 245,
+     "in_stock": true,
+     "link": "https://www.swiggy.com/instamart/item/DO4LVNM680"
+    }
+   ]
+  },
+  {
+   "slug": "kelloggs-corn-flakes-original",
+   "product": "Kellogg's Corn Flakes Original",
+   "pack": "250g pack",
+   "mrp_inr": 115.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Zepto",
+     "brand": "Kellogg's",
+     "title": "Corn Flakes Original | Power Breakfast | 7 Vitamins",
+     "pack": "250 g",
+     "mrp_inr": 115,
+     "selling_price_inr": 115,
+     "in_stock": true,
+     "link": "https://www.zepto.com/pn/kelloggs-corn-flakes-original-power-breakfast-7-vitamins/pvid/c651ae42-04a6-47a9-8695-ea3465358483"
+    },
+    {
+     "app": "Instamart",
+     "brand": "Kellogg's",
+     "title": "Corn Flakes Original 250g | Power Breakfast | 7 Vitamins & Protein",
+     "pack": "250 g",
+     "mrp_inr": 115,
+     "selling_price_inr": 115,
+     "in_stock": true,
+     "link": "https://www.swiggy.com/instamart/item/QUDGARD2SD"
+    }
+   ]
+  },
+  {
+   "slug": "kelloggs-muesli-fruit-nut-seeds",
+   "product": "Kellogg's Muesli Fruit, Nut & Seeds",
+   "pack": "500g pack",
+   "mrp_inr": 365.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "Kellogg's",
+     "title": "Fruit, Nut & Seeds Muesli",
+     "pack": "500 g",
+     "mrp_inr": 365,
+     "selling_price_inr": 365,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/415764"
+    }
+   ]
+  },
+  {
+   "slug": "kelloggs-muesli-fruit-nut-seeds",
+   "product": "Kellogg's Muesli Fruit, Nut & Seeds",
+   "pack": "750g pack",
+   "mrp_inr": 489.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "Kellogg's",
+     "title": "Muesli Fruit, Nut & Seeds",
+     "pack": "750 g",
+     "mrp_inr": 489,
+     "selling_price_inr": 366,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/373665"
+    },
+    {
+     "app": "Zepto",
+     "brand": "Kellogg's",
+     "title": "Muesli Fruit Nut & Seeds | 12 In 1 Power Breakfast | No Maida | No Palm Oil | India's No 1 Muesli",
+     "pack": "750 g",
+     "mrp_inr": 489,
+     "selling_price_inr": 368,
+     "in_stock": true,
+     "link": "https://www.zepto.com/pn/kelloggs-muesli-fruit-nut-seeds-12-in-1-power-breakfast-no-maida-no-palm-oil-indias-no-1-muesli/pvid/2a7ab3f9-838d-4176-bd5d-0da806212eb7"
+    },
+    {
+     "app": "Instamart",
+     "brand": "Kellogg's",
+     "title": "Muesli Fruit Nut & Seeds, 12 In 1 Power Breakfast - No Maida, No Palm Oil",
+     "pack": "750 g",
+     "mrp_inr": 489,
+     "selling_price_inr": 367,
+     "in_stock": true,
+     "link": "https://www.swiggy.com/instamart/item/PJ4CZPJDML"
+    }
+   ]
+  },
+  {
+   "slug": "id-fresh-soft-creamy-paneer",
+   "product": "iD Fresh Soft & Creamy Paneer",
+   "pack": "200g pack",
+   "mrp_inr": 140.0,
+   "in_stock": false,
+   "matches": [
+    {
+     "app": "Instamart",
+     "brand": "iD Fresh",
+     "title": "Soft & Creamy Paneer",
+     "pack": "200 g",
+     "mrp_inr": 140,
+     "selling_price_inr": 140,
+     "in_stock": false,
+     "link": "https://www.swiggy.com/instamart/item/5LW242S0YY"
+    }
+   ]
+  },
+  {
+   "slug": "id-fresh-protein-idly-dosa-batter",
+   "product": "iD Fresh Protein Idly Dosa Batter",
+   "pack": "500g pack",
+   "mrp_inr": 99.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Zepto",
+     "brand": "iD Fresh",
+     "title": "Protein-Rich | 75g Protein | Idly & Dosa Batter",
+     "pack": "500 g",
+     "mrp_inr": 99,
+     "selling_price_inr": 98,
+     "in_stock": true,
+     "link": "https://www.zepto.com/pn/id-fresh-protein-rich-75g-protein-idly-dosa-batter/pvid/a779456f-c948-4389-b920-338fca9f11ce"
+    }
+   ]
+  },
+  {
+   "slug": "id-fresh-protein-idly-dosa-batter",
+   "product": "iD Fresh Protein Idly Dosa Batter",
+   "pack": "1kg pack",
+   "mrp_inr": 155.0,
+   "in_stock": true,
+   "matches": [
+    {
+     "app": "Blinkit",
+     "brand": "iD Fresh",
+     "title": "Protein-Rich Idli Dosa Batter",
+     "pack": "1 kg",
+     "mrp_inr": 155,
+     "selling_price_inr": 155,
+     "in_stock": true,
+     "link": "https://blinkit.com/prn/x/prid/772884"
+    }
+   ]
+  }
+ ],
+ "not_ready": [
+  {
+   "product": "Kellogg's Corn Flakes Plus Multigrain 450 g",
+   "reason": "Stores disagree on the MRP: Blinkit Rs 298, Instamart Rs 280 (sold out)"
+  },
+  {
+   "product": "Kellogg's Muesli Nuts & Seeds Crunch 500 g",
+   "reason": "Only the 950 g pack is listed (MRP Rs 740 on Blinkit and Instamart)"
+  },
+  {
+   "product": "Kellogg's Corn Flakes Original 475 g",
+   "reason": "Stores disagree on the MRP: Blinkit Rs 199, Zepto and Instamart Rs 195 (the 250 g pack is confirmed)"
+  },
+  {
+   "product": "Kellogg's Muesli Fruit, Nut & Seeds 240 g",
+   "reason": "Two MRPs: Rs 185 on Blinkit, Zepto and Instamart, Rs 177 on a second, sold-out Instamart listing (the 500 g and 750 g packs are confirmed)"
+  }
+ ]
+}

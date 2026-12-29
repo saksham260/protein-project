@@ -1137,3 +1137,42 @@ manual|bakers-dozen-protein-chips-cheesy-tomato|savory-snacks|The Baker's Dozen
 manual|bakers-dozen-protein-chips-korean-kimchi|savory-snacks|The Baker's Dozen
 manual|coca-cola-diet-coke|rtd-drinks|Coca-Cola
 manual|coca-cola-zero-sugar|rtd-drinks|Coca-Cola
+manual|on-hold|rtd-drinks|On hold
+manual|on-hold|rtd-drinks|On hold
+manual|on-hold|rtd-drinks|On hold
+manual|on-hold|rtd-drinks|On hold
+manual|on-hold|rtd-drinks|On hold
+manual|on-hold|dairy|On hold
+manual|on-hold|dairy|On hold
+manual|on-hold|rtd-drinks|On hold
+manual|on-hold|dairy|On hold
+manual|on-hold|dairy|On hold
+manual|on-hold|dairy|On hold
+manual|on-hold|dairy|On hold
+manual|on-hold|dairy|On hold
+manual|on-hold|breakfast-cereals|On hold
+manual|on-hold|breakfast-cereals|On hold
+manual|on-hold|savory-snacks|On hold
+manual|on-hold|savory-snacks|On hold
+manual|on-hold|savory-snacks|On hold
+manual|on-hold|savory-snacks|On hold
+manual|on-hold|protein-spreads|On hold
+manual|on-hold|protein-spreads|On hold
+manual|on-hold|protein-spreads|On hold
+manual|on-hold|staples|On hold
+manual|the-bakers-dozen-zero-maida-protein-bread|staples|The Baker's Dozen
+manual|the-bakers-dozen-zero-maida-protein-chapati|staples|The Baker's Dozen
+manual|the-bakers-dozen-zero-maida-lavash|savory-snacks|The Baker's Dozen
+manual|the-bakers-dozen-zero-maida-chilli-garlic-breadsticks|savory-snacks|The Baker's Dozen
+manual|the-bakers-dozen-zero-maida-ragi-chips|savory-snacks|The Baker's Dozen
+manual|the-bakers-dozen-zero-maida-elaichi-rusk|cookies-baked|The Baker's Dozen
+manual|the-bakers-dozen-zero-maida-fruit-cake-rusk|cookies-baked|The Baker's Dozen
+manual|the-bakers-dozen-high-protein-peanut-butter-cookies|cookies-baked|The Baker's Dozen
+manual|kelloggs-high-protein-muesli-dark-choco-crunch|breakfast-cereals|Kellogg's
+manual|kelloggs-protein-chocos|breakfast-cereals|Kellogg's
+manual|kelloggs-corn-flakes-original|breakfast-cereals|Kellogg's
+manual|kelloggs-muesli-fruit-nut-seeds|breakfast-cereals|Kellogg's
+manual|kelloggs-muesli-fruit-nut-seeds|breakfast-cereals|Kellogg's
+manual|id-fresh-soft-creamy-paneer|dairy|iD Fresh
+manual|id-fresh-protein-idly-dosa-batter|staples|iD Fresh
+manual|id-fresh-protein-idly-dosa-batter|staples|iD Fresh

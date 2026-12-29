@@ -131011,5 +131011,2297 @@
         "is_available": true
       }
     ]
+  },
+  {
+    "name": "Zero Maida Protein Bread",
+    "brand_name": "The Baker's Dozen",
+    "category_slug": "staples",
+    "slug": "the-bakers-dozen-zero-maida-protein-bread",
+    "description": "Whole wheat sourdough bread with soy protein: 8.2 g protein and 131 kcal per 48 g serving.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "240g loaf",
+        "slug": "240g-loaf",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 80.0,
+        "net_weight_g": 240.0,
+        "serving_size_g": 48.0,
+        "servings_per_pack": 5,
+        "serving_size_label": "1 serving (48g)",
+        "nutrition": {
+          "calories_kcal": 130.56,
+          "protein_g": 8.16,
+          "total_fat_g": 1.44,
+          "saturated_fat_g": 0.48,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 21.12,
+          "dietary_fiber_g": 1.92,
+          "total_sugars_g": 1.92,
+          "added_sugars_g": 0.96,
+          "sodium_mg": 94.08,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Whole Wheat Flour (Atta) (52%)",
+          "Soy Protein Isolate (7%)",
+          "Sourdough (3%)",
+          "Yeast",
+          "Vinegar",
+          "Sunflower Oil",
+          "Sugar",
+          "Fermented Wheat Flour",
+          "Iodized Salt",
+          "Gluten",
+          "Flour Treatment Agent (INS 1100 (i))"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Whole Wheat Flour (Atta) (52%)",
+            "position": 1
+          },
+          {
+            "name": "Soy Protein Isolate (7%)",
+            "position": 2
+          },
+          {
+            "name": "Sourdough (3%)",
+            "position": 3
+          },
+          {
+            "name": "Yeast",
+            "position": 4
+          },
+          {
+            "name": "Vinegar",
+            "position": 5
+          },
+          {
+            "name": "Sunflower Oil",
+            "position": 6
+          },
+          {
+            "name": "Sugar",
+            "position": 7
+          },
+          {
+            "name": "Fermented Wheat Flour",
+            "position": 8
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 9
+          },
+          {
+            "name": "Gluten",
+            "position": 10
+          },
+          {
+            "name": "Flour Treatment Agent (INS 1100 (i))",
+            "position": 11
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "gluten",
+          "soy"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=The+Baker%27s+Dozen+Zero+Maida+Protein+Bread+240g+loaf",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=The+Baker%27s+Dozen+Zero+Maida+Protein+Bread+240g+loaf",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=The+Baker%27s+Dozen+Zero+Maida+Protein+Bread+240g+loaf",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=The+Baker%27s+Dozen+Zero+Maida+Protein+Bread+240g+loaf",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 1.96,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 25.0,
+          "true_net_carbs_g": 19.2
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Soy Protein Isolate",
+          "protein_tier": "Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Zero Maida Protein Chapati",
+    "brand_name": "The Baker's Dozen",
+    "category_slug": "staples",
+    "slug": "the-bakers-dozen-zero-maida-protein-chapati",
+    "description": "Ready-to-cook whole wheat chapatis with soy protein: 11.2 g protein and 203 kcal per 70 g serving.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "140g pack",
+        "slug": "140g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 65.0,
+        "net_weight_g": 140.0,
+        "serving_size_g": 70.0,
+        "servings_per_pack": 2,
+        "serving_size_label": "1 serving (70g)",
+        "nutrition": {
+          "calories_kcal": 203.0,
+          "protein_g": 11.2,
+          "total_fat_g": 1.4,
+          "saturated_fat_g": 0.7,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 35.7,
+          "dietary_fiber_g": 3.5,
+          "total_sugars_g": 0.7,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 133.0,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Wholewheat Flour (Atta) (43%)",
+          "RO Purified Water",
+          "Soy Protein Isolate (13%)",
+          "Sunflower Oil",
+          "Fermented Wheat Flour",
+          "Iodized Salt",
+          "Gluten",
+          "Antioxidant (INS300)"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Wholewheat Flour (Atta) (43%)",
+            "position": 1
+          },
+          {
+            "name": "RO Purified Water",
+            "position": 2
+          },
+          {
+            "name": "Soy Protein Isolate (13%)",
+            "position": 3
+          },
+          {
+            "name": "Sunflower Oil",
+            "position": 4
+          },
+          {
+            "name": "Fermented Wheat Flour",
+            "position": 5
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 6
+          },
+          {
+            "name": "Gluten",
+            "position": 7
+          },
+          {
+            "name": "Antioxidant (INS300)",
+            "position": 8
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "gluten",
+          "soy"
+        ],
+        "dietary_tags": [
+          "Vegetarian",
+          "No Added Sugar"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=The+Baker%27s+Dozen+Zero+Maida+Protein+Chapati+140g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=The+Baker%27s+Dozen+Zero+Maida+Protein+Chapati+140g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=The+Baker%27s+Dozen+Zero+Maida+Protein+Chapati+140g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=The+Baker%27s+Dozen+Zero+Maida+Protein+Chapati+140g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 2.9,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 22.07,
+          "true_net_carbs_g": 32.2
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Soy Protein Isolate",
+          "protein_tier": "Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Zero Maida Lavash",
+    "brand_name": "The Baker's Dozen",
+    "category_slug": "savory-snacks",
+    "slug": "the-bakers-dozen-zero-maida-lavash",
+    "description": "Baked whole wheat crisps with sesame: 100 kcal and 3 g protein per 25 g serving. Contains honey, although the label prints 0 g added sugar.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "75g pack",
+        "slug": "75g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 109.0,
+        "net_weight_g": 75.0,
+        "serving_size_g": 25.0,
+        "servings_per_pack": 3,
+        "serving_size_label": "1 serving (25g)",
+        "nutrition": {
+          "calories_kcal": 99.5,
+          "protein_g": 3.0,
+          "total_fat_g": 0.75,
+          "saturated_fat_g": 0.0,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 19.75,
+          "dietary_fiber_g": 0.75,
+          "total_sugars_g": 1.25,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 115.0,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Whole Wheat Flour (Atta) (60%)",
+          "Honey",
+          "Sesame Seeds",
+          "Iodized Salt",
+          "Yeast"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Whole Wheat Flour (Atta) (60%)",
+            "position": 1
+          },
+          {
+            "name": "Honey",
+            "position": 2
+          },
+          {
+            "name": "Sesame Seeds",
+            "position": 3
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 4
+          },
+          {
+            "name": "Yeast",
+            "position": 5
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "gluten",
+          "sesame"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=The+Baker%27s+Dozen+Zero+Maida+Lavash+75g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=The+Baker%27s+Dozen+Zero+Maida+Lavash+75g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=The+Baker%27s+Dozen+Zero+Maida+Lavash+75g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=The+Baker%27s+Dozen+Zero+Maida+Lavash+75g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 12.11,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 12.06,
+          "true_net_carbs_g": 19.0
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Zero Maida Chilli Garlic Breadsticks",
+    "brand_name": "The Baker's Dozen",
+    "category_slug": "savory-snacks",
+    "slug": "the-bakers-dozen-zero-maida-chilli-garlic-breadsticks",
+    "description": "Baked whole wheat breadsticks with butter and garlic: 87 kcal and 2.4 g protein per 20 g serving.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "80g pack",
+        "slug": "80g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 109.0,
+        "net_weight_g": 80.0,
+        "serving_size_g": 20.0,
+        "servings_per_pack": 4,
+        "serving_size_label": "1 serving (20g)",
+        "nutrition": {
+          "calories_kcal": 86.8,
+          "protein_g": 2.4,
+          "total_fat_g": 2.6,
+          "saturated_fat_g": 0.8,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 13.6,
+          "dietary_fiber_g": 0.6,
+          "total_sugars_g": 0.6,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 72.0,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Whole Wheat Flour (Atta) (61%)",
+          "Butter",
+          "Garlic (6%)",
+          "Iodized Salt",
+          "Yeast",
+          "Chilli Flakes (1%)",
+          "Sunflower Oil"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Whole Wheat Flour (Atta) (61%)",
+            "position": 1
+          },
+          {
+            "name": "Butter",
+            "position": 2
+          },
+          {
+            "name": "Garlic (6%)",
+            "position": 3
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 4
+          },
+          {
+            "name": "Yeast",
+            "position": 5
+          },
+          {
+            "name": "Chilli Flakes (1%)",
+            "position": 6
+          },
+          {
+            "name": "Sunflower Oil",
+            "position": 7
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "gluten",
+          "milk"
+        ],
+        "dietary_tags": [
+          "Vegetarian",
+          "No Added Sugar"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=The+Baker%27s+Dozen+Zero+Maida+Chilli+Garlic+Breadsticks+80g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=The+Baker%27s+Dozen+Zero+Maida+Chilli+Garlic+Breadsticks+80g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=The+Baker%27s+Dozen+Zero+Maida+Chilli+Garlic+Breadsticks+80g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=The+Baker%27s+Dozen+Zero+Maida+Chilli+Garlic+Breadsticks+80g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 11.35,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 11.06,
+          "true_net_carbs_g": 13.0
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Zero Maida Ragi Chips",
+    "brand_name": "The Baker's Dozen",
+    "category_slug": "savory-snacks",
+    "slug": "the-bakers-dozen-zero-maida-ragi-chips",
+    "description": "Baked whole wheat and ragi chips: 106 kcal and 3 g protein per 25 g serving. Contains honey.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "100g pack",
+        "slug": "100g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 129.0,
+        "net_weight_g": 100.0,
+        "serving_size_g": 25.0,
+        "servings_per_pack": 4,
+        "serving_size_label": "1 serving (25g)",
+        "nutrition": {
+          "calories_kcal": 106.382,
+          "protein_g": 3.02,
+          "total_fat_g": 2.333,
+          "saturated_fat_g": 0.302,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 18.328,
+          "dietary_fiber_g": 1.1,
+          "total_sugars_g": 2.14,
+          "added_sugars_g": 1.5,
+          "sodium_mg": 45.07,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Whole Wheat Flour (Atta)",
+          "Ragi Flour (11%)",
+          "Honey",
+          "Garlic",
+          "Sesame Seeds",
+          "Canola Oil",
+          "Sunflower Oil",
+          "Iodized Salt"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Whole Wheat Flour (Atta)",
+            "position": 1
+          },
+          {
+            "name": "Ragi Flour (11%)",
+            "position": 2
+          },
+          {
+            "name": "Honey",
+            "position": 3
+          },
+          {
+            "name": "Garlic",
+            "position": 4
+          },
+          {
+            "name": "Sesame Seeds",
+            "position": 5
+          },
+          {
+            "name": "Canola Oil",
+            "position": 6
+          },
+          {
+            "name": "Sunflower Oil",
+            "position": 7
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 8
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "gluten",
+          "sesame"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=The+Baker%27s+Dozen+Zero+Maida+Ragi+Chips+100g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=The+Baker%27s+Dozen+Zero+Maida+Ragi+Chips+100g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=The+Baker%27s+Dozen+Zero+Maida+Ragi+Chips+100g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=The+Baker%27s+Dozen+Zero+Maida+Ragi+Chips+100g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 10.68,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 11.36,
+          "true_net_carbs_g": 17.23
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Zero Maida Elaichi Rusk",
+    "brand_name": "The Baker's Dozen",
+    "category_slug": "cookies-baked",
+    "slug": "the-bakers-dozen-zero-maida-elaichi-rusk",
+    "description": "Whole wheat cardamom rusk with a little soy protein: 72 kcal and 1.9 g protein per 2 rusks (16 g).",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "80g pack",
+        "slug": "80g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 40.0,
+        "net_weight_g": 80.0,
+        "serving_size_g": 16.0,
+        "servings_per_pack": 5,
+        "serving_size_label": "2 rusks (16g)",
+        "nutrition": {
+          "calories_kcal": 71.52,
+          "protein_g": 1.92,
+          "total_fat_g": 2.24,
+          "saturated_fat_g": 0.32,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 10.88,
+          "dietary_fiber_g": 0.64,
+          "total_sugars_g": 2.24,
+          "added_sugars_g": 2.08,
+          "sodium_mg": 33.6,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Whole Wheat Flour (Atta)",
+          "Sugar",
+          "Sunflower Oil",
+          "Milk Solids (Milk Powder)",
+          "Yeast",
+          "Soy Protein Isolate (2%)",
+          "Iodised Salt",
+          "Gluten",
+          "Custard Powder",
+          "Flour Treatment Agent (INS 1100(i))",
+          "Cardamom (0.6%)",
+          "Artificial Flavouring Substance (Cardamom)"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Whole Wheat Flour (Atta)",
+            "position": 1
+          },
+          {
+            "name": "Sugar",
+            "position": 2
+          },
+          {
+            "name": "Sunflower Oil",
+            "position": 3
+          },
+          {
+            "name": "Milk Solids (Milk Powder)",
+            "position": 4
+          },
+          {
+            "name": "Yeast",
+            "position": 5
+          },
+          {
+            "name": "Soy Protein Isolate (2%)",
+            "position": 6
+          },
+          {
+            "name": "Iodised Salt",
+            "position": 7
+          },
+          {
+            "name": "Gluten",
+            "position": 8
+          },
+          {
+            "name": "Custard Powder",
+            "position": 9
+          },
+          {
+            "name": "Flour Treatment Agent (INS 1100(i))",
+            "position": 10
+          },
+          {
+            "name": "Cardamom (0.6%)",
+            "position": 11
+          },
+          {
+            "name": "Artificial Flavouring Substance (Cardamom)",
+            "position": 12
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "gluten",
+          "milk",
+          "soy"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=The+Baker%27s+Dozen+Zero+Maida+Elaichi+Rusk+80g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=The+Baker%27s+Dozen+Zero+Maida+Elaichi+Rusk+80g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=The+Baker%27s+Dozen+Zero+Maida+Elaichi+Rusk+80g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=The+Baker%27s+Dozen+Zero+Maida+Elaichi+Rusk+80g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 4.17,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 10.74,
+          "true_net_carbs_g": 10.24
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Milk Protein (Skimmed Milk / Milk Solids)",
+          "protein_tier": "Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Zero Maida Fruit Cake Rusk",
+    "brand_name": "The Baker's Dozen",
+    "category_slug": "cookies-baked",
+    "slug": "the-bakers-dozen-zero-maida-fruit-cake-rusk",
+    "description": "Whole wheat cake rusk with candied fruit: 93 kcal and 2.4 g protein per 20 g serving.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "100g pack",
+        "slug": "100g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 120.0,
+        "net_weight_g": 100.0,
+        "serving_size_g": 20.0,
+        "servings_per_pack": 5,
+        "serving_size_label": "1 serving (20g)",
+        "nutrition": {
+          "calories_kcal": 92.6,
+          "protein_g": 2.4,
+          "total_fat_g": 3.6,
+          "saturated_fat_g": 0.4,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 12.8,
+          "dietary_fiber_g": 0.8,
+          "total_sugars_g": 4.2,
+          "added_sugars_g": 3.8,
+          "sodium_mg": 32.0,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Whole Wheat Flour (Atta)",
+          "Unrefined Cane Sugar",
+          "Butter",
+          "Sunflower Oil",
+          "Fruits (5%) (Papaya Candy & Glazed Cherry)",
+          "Milk Solids (Milk Powder)",
+          "Soy Protein Isolate (3%)",
+          "Sooji (Semolina)",
+          "Corn Flour",
+          "Custard Powder",
+          "Apple Cider Vinegar",
+          "Raising Agent (INS 500(ii))",
+          "Vanilla Powder",
+          "Iodized Salt",
+          "Artificial Flavouring Substance (Vanilla)"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Whole Wheat Flour (Atta)",
+            "position": 1
+          },
+          {
+            "name": "Unrefined Cane Sugar",
+            "position": 2
+          },
+          {
+            "name": "Butter",
+            "position": 3
+          },
+          {
+            "name": "Sunflower Oil",
+            "position": 4
+          },
+          {
+            "name": "Fruits (5%) (Papaya Candy & Glazed Cherry)",
+            "position": 5
+          },
+          {
+            "name": "Milk Solids (Milk Powder)",
+            "position": 6
+          },
+          {
+            "name": "Soy Protein Isolate (3%)",
+            "position": 7
+          },
+          {
+            "name": "Sooji (Semolina)",
+            "position": 8
+          },
+          {
+            "name": "Corn Flour",
+            "position": 9
+          },
+          {
+            "name": "Custard Powder",
+            "position": 10
+          },
+          {
+            "name": "Apple Cider Vinegar",
+            "position": 11
+          },
+          {
+            "name": "Raising Agent (INS 500(ii))",
+            "position": 12
+          },
+          {
+            "name": "Vanilla Powder",
+            "position": 13
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 14
+          },
+          {
+            "name": "Artificial Flavouring Substance (Vanilla)",
+            "position": 15
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "gluten",
+          "milk",
+          "soy"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=The+Baker%27s+Dozen+Zero+Maida+Fruit+Cake+Rusk+100g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=The+Baker%27s+Dozen+Zero+Maida+Fruit+Cake+Rusk+100g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=The+Baker%27s+Dozen+Zero+Maida+Fruit+Cake+Rusk+100g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=The+Baker%27s+Dozen+Zero+Maida+Fruit+Cake+Rusk+100g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 10.0,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 10.37,
+          "true_net_carbs_g": 12.0
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Milk Protein (Skimmed Milk / Milk Solids)",
+          "protein_tier": "Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "High Protein Peanut Butter Cookies",
+    "brand_name": "The Baker's Dozen",
+    "category_slug": "cookies-baked",
+    "slug": "the-bakers-dozen-high-protein-peanut-butter-cookies",
+    "description": "Peanut butter cookies with dark chocolate, made with refined wheat flour: 106 kcal and 2.3 g protein per 2 cookies (19 g). Allergens are taken from the ingredient list.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "75g pack",
+        "slug": "75g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 105.0,
+        "net_weight_g": 75.0,
+        "serving_size_g": 19.0,
+        "servings_per_pack": 4,
+        "serving_size_label": "2 cookies (19g)",
+        "nutrition": {
+          "calories_kcal": 105.83,
+          "protein_g": 2.28,
+          "total_fat_g": 6.65,
+          "saturated_fat_g": 2.28,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 9.31,
+          "dietary_fiber_g": 0.76,
+          "total_sugars_g": 4.37,
+          "added_sugars_g": 3.04,
+          "sodium_mg": 17.1,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Peanut Butter (28%)",
+          "Refined Wheat Flour (Maida)",
+          "Sugar",
+          "Butter",
+          "Dark Chocolate (14%)",
+          "Apple Cider Vinegar",
+          "Raising Agent (INS 500(ii))"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Peanut Butter (28%)",
+            "position": 1
+          },
+          {
+            "name": "Refined Wheat Flour (Maida)",
+            "position": 2
+          },
+          {
+            "name": "Sugar",
+            "position": 3
+          },
+          {
+            "name": "Butter",
+            "position": 4
+          },
+          {
+            "name": "Dark Chocolate (14%)",
+            "position": 5
+          },
+          {
+            "name": "Apple Cider Vinegar",
+            "position": 6
+          },
+          {
+            "name": "Raising Agent (INS 500(ii))",
+            "position": 7
+          }
+        ],
+        "allergens": [
+          "peanuts",
+          "wheat",
+          "gluten",
+          "milk"
+        ],
+        "dietary_tags": [],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=The+Baker%27s+Dozen+High+Protein+Peanut+Butter+Cookies+75g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=The+Baker%27s+Dozen+High+Protein+Peanut+Butter+Cookies+75g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=The+Baker%27s+Dozen+High+Protein+Peanut+Butter+Cookies+75g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=The+Baker%27s+Dozen+High+Protein+Peanut+Butter+Cookies+75g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 11.67,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 8.62,
+          "true_net_carbs_g": 8.55
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "High Protein Muesli Dark Choco Crunch",
+    "brand_name": "Kellogg's",
+    "category_slug": "breakfast-cereals",
+    "slug": "kelloggs-high-protein-muesli-dark-choco-crunch",
+    "description": "Chocolate muesli with soy protein, oats and ragi: 12.5 g protein and 185 kcal per 50 g serving. May contain wheat, other nuts and milk.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "400g pack",
+        "slug": "400g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 380.0,
+        "net_weight_g": 400.0,
+        "serving_size_g": 50.0,
+        "servings_per_pack": 8,
+        "serving_size_label": "1 serving (50g)",
+        "nutrition": {
+          "calories_kcal": 185.0,
+          "protein_g": 12.5,
+          "total_fat_g": 2.5,
+          "saturated_fat_g": 0.65,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 31.05,
+          "dietary_fiber_g": 5.85,
+          "total_sugars_g": 10.75,
+          "added_sugars_g": 10.0,
+          "sodium_mg": 92.5,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Soy Protein Blend (31%) (Textured Soy Protein (27.4%), Soy Protein Concentrate (3.6%))",
+          "Rolled Oats (17.8%)",
+          "Sugar",
+          "Ragi Flour (7.4%)",
+          "Cocoa Solids (6.5%)",
+          "Rolled Barley (5.7%)",
+          "Fructo-Oligosaccharides (Prebiotics) (5.5%)",
+          "Almonds (3%)",
+          "Pumpkin Seeds (3%)",
+          "Cereal Extract",
+          "Minerals",
+          "Corn Meal",
+          "Flavours (Nature Identical)",
+          "Colour (INS 150d)",
+          "Iodised Salt",
+          "Antioxidant (INS 307b)",
+          "Sweetener (INS 960)"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Soy Protein Blend (31%) (Textured Soy Protein (27.4%), Soy Protein Concentrate (3.6%))",
+            "position": 1
+          },
+          {
+            "name": "Rolled Oats (17.8%)",
+            "position": 2
+          },
+          {
+            "name": "Sugar",
+            "position": 3
+          },
+          {
+            "name": "Ragi Flour (7.4%)",
+            "position": 4
+          },
+          {
+            "name": "Cocoa Solids (6.5%)",
+            "position": 5
+          },
+          {
+            "name": "Rolled Barley (5.7%)",
+            "position": 6
+          },
+          {
+            "name": "Fructo-Oligosaccharides (Prebiotics) (5.5%)",
+            "position": 7
+          },
+          {
+            "name": "Almonds (3%)",
+            "position": 8
+          },
+          {
+            "name": "Pumpkin Seeds (3%)",
+            "position": 9
+          },
+          {
+            "name": "Cereal Extract",
+            "position": 10
+          },
+          {
+            "name": "Minerals",
+            "position": 11
+          },
+          {
+            "name": "Corn Meal",
+            "position": 12
+          },
+          {
+            "name": "Flavours (Nature Identical)",
+            "position": 13
+          },
+          {
+            "name": "Colour (INS 150d)",
+            "position": 14
+          },
+          {
+            "name": "Iodised Salt",
+            "position": 15
+          },
+          {
+            "name": "Antioxidant (INS 307b)",
+            "position": 16
+          },
+          {
+            "name": "Sweetener (INS 960)",
+            "position": 17
+          }
+        ],
+        "allergens": [
+          "barley",
+          "gluten",
+          "oats",
+          "nuts",
+          "soy"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=Kellogg%27s+High+Protein+Muesli+Dark+Choco+Crunch+400g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=Kellogg%27s+High+Protein+Muesli+Dark+Choco+Crunch+400g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=Kellogg%27s+High+Protein+Muesli+Dark+Choco+Crunch+400g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=Kellogg%27s+High+Protein+Muesli+Dark+Choco+Crunch+400g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 3.8,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 27.03,
+          "true_net_carbs_g": 25.2
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Soy Protein Concentrate",
+          "protein_tier": "Tier 4 – Filler-Heavy (Collagen/Gelatin/Wheat Gluten)",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Protein Chocos",
+    "brand_name": "Kellogg's",
+    "category_slug": "breakfast-cereals",
+    "slug": "kelloggs-protein-chocos",
+    "description": "Chocolate wheat and oat cereal with wheat gluten: 4.2 g protein and 117 kcal per 30 g serving. May contain soy, milk and nuts.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "360g pack",
+        "slug": "360g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 280.0,
+        "net_weight_g": 360.0,
+        "serving_size_g": 30.0,
+        "servings_per_pack": 12,
+        "serving_size_label": "1 serving (30g)",
+        "nutrition": {
+          "calories_kcal": 116.7,
+          "protein_g": 4.23,
+          "total_fat_g": 1.08,
+          "saturated_fat_g": 0.24,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 23.49,
+          "dietary_fiber_g": 1.95,
+          "total_sugars_g": 7.11,
+          "added_sugars_g": 7.11,
+          "sodium_mg": 43.5,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Multigrain Flour Mix (63.6%) (Wheat Flour (Atta) (40%), Oats Flour (13.4%), Corn Meal (7.1%), Rice Flour (3.1%))",
+          "Sugar",
+          "Wheat Gluten",
+          "Cocoa Solids (5.4%)",
+          "Cereal Extract",
+          "Minerals",
+          "Edible Vegetable Oil (Sunflower Oil)",
+          "Iodized Salt",
+          "Flavours (Nature Identical)",
+          "Vitamins",
+          "Antioxidant (INS 307b)",
+          "Sweetener (INS 960)"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Multigrain Flour Mix (63.6%) (Wheat Flour (Atta) (40%), Oats Flour (13.4%), Corn Meal (7.1%), Rice Flour (3.1%))",
+            "position": 1
+          },
+          {
+            "name": "Sugar",
+            "position": 2
+          },
+          {
+            "name": "Wheat Gluten",
+            "position": 3
+          },
+          {
+            "name": "Cocoa Solids (5.4%)",
+            "position": 4
+          },
+          {
+            "name": "Cereal Extract",
+            "position": 5
+          },
+          {
+            "name": "Minerals",
+            "position": 6
+          },
+          {
+            "name": "Edible Vegetable Oil (Sunflower Oil)",
+            "position": 7
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 8
+          },
+          {
+            "name": "Flavours (Nature Identical)",
+            "position": 9
+          },
+          {
+            "name": "Vitamins",
+            "position": 10
+          },
+          {
+            "name": "Antioxidant (INS 307b)",
+            "position": 11
+          },
+          {
+            "name": "Sweetener (INS 960)",
+            "position": 12
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "gluten",
+          "oats",
+          "barley"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=Kellogg%27s+Protein+Chocos+360g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=Kellogg%27s+Protein+Chocos+360g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=Kellogg%27s+Protein+Chocos+360g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=Kellogg%27s+Protein+Chocos+360g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 5.52,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 14.5,
+          "true_net_carbs_g": 21.54
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Wheat Gluten",
+          "protein_tier": "Tier 4 – Filler-Heavy (Collagen/Gelatin/Wheat Gluten)",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Corn Flakes Original",
+    "brand_name": "Kellogg's",
+    "category_slug": "breakfast-cereals",
+    "slug": "kelloggs-corn-flakes-original",
+    "description": "Classic corn flakes: 113 kcal and 2 g protein per 30 g serving. May contain soy, milk, oats and nuts.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "250g pack",
+        "slug": "250g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 115.0,
+        "net_weight_g": 250.0,
+        "serving_size_g": 30.0,
+        "servings_per_pack": 8,
+        "serving_size_label": "1 serving (30g)",
+        "nutrition": {
+          "calories_kcal": 113.4,
+          "protein_g": 2.01,
+          "total_fat_g": 0.3,
+          "saturated_fat_g": 0.18,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 26.07,
+          "dietary_fiber_g": 0.75,
+          "total_sugars_g": 2.76,
+          "added_sugars_g": 2.4,
+          "sodium_mg": 147.0,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Corn Grits (90%)",
+          "Sugar",
+          "Cereal Extract",
+          "Iodized Salt",
+          "Vitamins",
+          "Antioxidant (INS 307b)",
+          "Minerals"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Corn Grits (90%)",
+            "position": 1
+          },
+          {
+            "name": "Sugar",
+            "position": 2
+          },
+          {
+            "name": "Cereal Extract",
+            "position": 3
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 4
+          },
+          {
+            "name": "Vitamins",
+            "position": 5
+          },
+          {
+            "name": "Antioxidant (INS 307b)",
+            "position": 6
+          },
+          {
+            "name": "Minerals",
+            "position": 7
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "barley",
+          "gluten"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=Kellogg%27s+Corn+Flakes+Original+250g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=Kellogg%27s+Corn+Flakes+Original+250g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=Kellogg%27s+Corn+Flakes+Original+250g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=Kellogg%27s+Corn+Flakes+Original+250g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 6.87,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 7.09,
+          "true_net_carbs_g": 25.32
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Muesli Fruit, Nut & Seeds",
+    "brand_name": "Kellogg's",
+    "category_slug": "breakfast-cereals",
+    "slug": "kelloggs-muesli-fruit-nut-seeds",
+    "description": "Multigrain muesli with raisins, cranberries, almonds and pumpkin seeds: 154 kcal and 3.2 g protein per 40 g serving. May contain other nuts, soy and milk.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "500g pack",
+        "slug": "500g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 365.0,
+        "net_weight_g": 500.0,
+        "serving_size_g": 40.0,
+        "servings_per_pack": 12,
+        "serving_size_label": "1 serving (40g)",
+        "nutrition": {
+          "calories_kcal": 154.4,
+          "protein_g": 3.24,
+          "total_fat_g": 2.04,
+          "saturated_fat_g": 0.36,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 32.0,
+          "dietary_fiber_g": 2.56,
+          "total_sugars_g": 8.72,
+          "added_sugars_g": 5.0,
+          "sodium_mg": 56.0,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Corn Grits & Corn Meal (18.8%)",
+          "Wheat & Wheat Flour (Atta)(16.7%)",
+          "Rice & Rice Flour (11.4%)",
+          "Sugar",
+          "Rolled Barley (8%)",
+          "Rolled Oats (8%)",
+          "Raisins (Black Raisins (4.5%), Black Currants (1.5%))",
+          "Candied Papaya (5%)",
+          "Pumpkin Seeds (3.5%)",
+          "Ragi Millet Flour (3.5%)",
+          "Candied Cranberry (3%)",
+          "Almonds (3%)",
+          "Cereal Extract",
+          "Oligofructose",
+          "Wheat Bran",
+          "Iodized Salt",
+          "Cocoa Solids",
+          "Vitamins",
+          "Colours (INS 140, INS 150d)",
+          "Flavours (Nature Identical & Artificial (Coconut))",
+          "Antioxidant (INS 307b)",
+          "Mineral"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Corn Grits & Corn Meal (18.8%)",
+            "position": 1
+          },
+          {
+            "name": "Wheat & Wheat Flour (Atta)(16.7%)",
+            "position": 2
+          },
+          {
+            "name": "Rice & Rice Flour (11.4%)",
+            "position": 3
+          },
+          {
+            "name": "Sugar",
+            "position": 4
+          },
+          {
+            "name": "Rolled Barley (8%)",
+            "position": 5
+          },
+          {
+            "name": "Rolled Oats (8%)",
+            "position": 6
+          },
+          {
+            "name": "Raisins (Black Raisins (4.5%), Black Currants (1.5%))",
+            "position": 7
+          },
+          {
+            "name": "Candied Papaya (5%)",
+            "position": 8
+          },
+          {
+            "name": "Pumpkin Seeds (3.5%)",
+            "position": 9
+          },
+          {
+            "name": "Ragi Millet Flour (3.5%)",
+            "position": 10
+          },
+          {
+            "name": "Candied Cranberry (3%)",
+            "position": 11
+          },
+          {
+            "name": "Almonds (3%)",
+            "position": 12
+          },
+          {
+            "name": "Cereal Extract",
+            "position": 13
+          },
+          {
+            "name": "Oligofructose",
+            "position": 14
+          },
+          {
+            "name": "Wheat Bran",
+            "position": 15
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 16
+          },
+          {
+            "name": "Cocoa Solids",
+            "position": 17
+          },
+          {
+            "name": "Vitamins",
+            "position": 18
+          },
+          {
+            "name": "Colours (INS 140, INS 150d)",
+            "position": 19
+          },
+          {
+            "name": "Flavours (Nature Identical & Artificial (Coconut))",
+            "position": 20
+          },
+          {
+            "name": "Antioxidant (INS 307b)",
+            "position": 21
+          },
+          {
+            "name": "Mineral",
+            "position": 22
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "barley",
+          "gluten",
+          "oats",
+          "nuts",
+          "sulphite"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=Kellogg%27s+Muesli+Fruit%2C+Nut+%26+Seeds+500g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=Kellogg%27s+Muesli+Fruit%2C+Nut+%26+Seeds+500g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=Kellogg%27s+Muesli+Fruit%2C+Nut+%26+Seeds+500g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=Kellogg%27s+Muesli+Fruit%2C+Nut+%26+Seeds+500g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 9.01,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 8.39,
+          "true_net_carbs_g": 29.44
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      },
+      {
+        "variant_name": "750g pack",
+        "slug": "750g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 489.0,
+        "net_weight_g": 750.0,
+        "serving_size_g": 40.0,
+        "servings_per_pack": 19,
+        "serving_size_label": "1 serving (40g)",
+        "nutrition": {
+          "calories_kcal": 154.4,
+          "protein_g": 3.24,
+          "total_fat_g": 2.04,
+          "saturated_fat_g": 0.36,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 32.0,
+          "dietary_fiber_g": 2.56,
+          "total_sugars_g": 8.72,
+          "added_sugars_g": 5.0,
+          "sodium_mg": 56.0,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Corn Grits & Corn Meal (18.8%)",
+          "Wheat & Wheat Flour (Atta)(16.7%)",
+          "Rice & Rice Flour (11.4%)",
+          "Sugar",
+          "Rolled Barley (8%)",
+          "Rolled Oats (8%)",
+          "Raisins (Black Raisins (4.5%), Black Currants (1.5%))",
+          "Candied Papaya (5%)",
+          "Pumpkin Seeds (3.5%)",
+          "Ragi Millet Flour (3.5%)",
+          "Candied Cranberry (3%)",
+          "Almonds (3%)",
+          "Cereal Extract",
+          "Oligofructose",
+          "Wheat Bran",
+          "Iodized Salt",
+          "Cocoa Solids",
+          "Vitamins",
+          "Colours (INS 140, INS 150d)",
+          "Flavours (Nature Identical & Artificial (Coconut))",
+          "Antioxidant (INS 307b)",
+          "Mineral"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Corn Grits & Corn Meal (18.8%)",
+            "position": 1
+          },
+          {
+            "name": "Wheat & Wheat Flour (Atta)(16.7%)",
+            "position": 2
+          },
+          {
+            "name": "Rice & Rice Flour (11.4%)",
+            "position": 3
+          },
+          {
+            "name": "Sugar",
+            "position": 4
+          },
+          {
+            "name": "Rolled Barley (8%)",
+            "position": 5
+          },
+          {
+            "name": "Rolled Oats (8%)",
+            "position": 6
+          },
+          {
+            "name": "Raisins (Black Raisins (4.5%), Black Currants (1.5%))",
+            "position": 7
+          },
+          {
+            "name": "Candied Papaya (5%)",
+            "position": 8
+          },
+          {
+            "name": "Pumpkin Seeds (3.5%)",
+            "position": 9
+          },
+          {
+            "name": "Ragi Millet Flour (3.5%)",
+            "position": 10
+          },
+          {
+            "name": "Candied Cranberry (3%)",
+            "position": 11
+          },
+          {
+            "name": "Almonds (3%)",
+            "position": 12
+          },
+          {
+            "name": "Cereal Extract",
+            "position": 13
+          },
+          {
+            "name": "Oligofructose",
+            "position": 14
+          },
+          {
+            "name": "Wheat Bran",
+            "position": 15
+          },
+          {
+            "name": "Iodized Salt",
+            "position": 16
+          },
+          {
+            "name": "Cocoa Solids",
+            "position": 17
+          },
+          {
+            "name": "Vitamins",
+            "position": 18
+          },
+          {
+            "name": "Colours (INS 140, INS 150d)",
+            "position": 19
+          },
+          {
+            "name": "Flavours (Nature Identical & Artificial (Coconut))",
+            "position": 20
+          },
+          {
+            "name": "Antioxidant (INS 307b)",
+            "position": 21
+          },
+          {
+            "name": "Mineral",
+            "position": 22
+          }
+        ],
+        "allergens": [
+          "wheat",
+          "barley",
+          "gluten",
+          "oats",
+          "nuts",
+          "sulphite"
+        ],
+        "dietary_tags": [
+          "Vegetarian"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=Kellogg%27s+Muesli+Fruit%2C+Nut+%26+Seeds+750g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=Kellogg%27s+Muesli+Fruit%2C+Nut+%26+Seeds+750g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=Kellogg%27s+Muesli+Fruit%2C+Nut+%26+Seeds+750g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=Kellogg%27s+Muesli+Fruit%2C+Nut+%26+Seeds+750g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 8.05,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 8.39,
+          "true_net_carbs_g": 29.44
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Unknown",
+          "protein_tier": "Unknown / Unclassified",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
+  },
+  {
+    "name": "Soft & Creamy Paneer",
+    "brand_name": "iD Fresh",
+    "category_slug": "dairy",
+    "slug": "id-fresh-soft-creamy-paneer",
+    "description": "Paneer made from milk and lemon: 9 g protein and 151 kcal per 50 g serving.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "200g pack",
+        "slug": "200g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 140.0,
+        "net_weight_g": 200.0,
+        "serving_size_g": 50.0,
+        "servings_per_pack": 4,
+        "serving_size_label": "1 serving (50g)",
+        "nutrition": {
+          "calories_kcal": 150.86,
+          "protein_g": 9.0,
+          "total_fat_g": 11.5,
+          "saturated_fat_g": 7.685,
+          "trans_fat_g": 0.26,
+          "cholesterol_mg": 25.71,
+          "total_carbs_g": 0.59,
+          "dietary_fiber_g": 0.0,
+          "total_sugars_g": 0.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 10.5,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {
+            "not_on_label": [
+              "dietary_fiber_g"
+            ]
+          }
+        },
+        "ingredient_list": [
+          "Milk",
+          "Lemon Concentrate"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Milk",
+            "position": 1
+          },
+          {
+            "name": "Lemon Concentrate",
+            "position": 2
+          }
+        ],
+        "allergens": [
+          "milk"
+        ],
+        "dietary_tags": [
+          "Vegetarian",
+          "No Added Sugar"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=iD+Fresh+Soft+%26+Creamy+Paneer+200g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=iD+Fresh+Soft+%26+Creamy+Paneer+200g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=iD+Fresh+Soft+%26+Creamy+Paneer+200g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=iD+Fresh+Soft+%26+Creamy+Paneer+200g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 3.89,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 23.86,
+          "true_net_carbs_g": 0.59
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Milk",
+          "protein_tier": "Tier 2 – Concentrate/Casein/Milk/Egg",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": false
+      }
+    ]
+  },
+  {
+    "name": "Protein Idly Dosa Batter",
+    "brand_name": "iD Fresh",
+    "category_slug": "staples",
+    "slug": "id-fresh-protein-idly-dosa-batter",
+    "description": "Rice and urad dal batter with pea, soy and brown rice protein: 15.2 g protein and 177 kcal per 100 g.",
+    "image_url": null,
+    "is_vegan": false,
+    "variants": [
+      {
+        "variant_name": "500g pack",
+        "slug": "500g-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 99.0,
+        "net_weight_g": 500.0,
+        "serving_size_g": 100.0,
+        "servings_per_pack": 5,
+        "serving_size_label": "100g",
+        "nutrition": {
+          "calories_kcal": 177.36,
+          "protein_g": 15.24,
+          "total_fat_g": 0.32,
+          "saturated_fat_g": 0.16,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 28.38,
+          "dietary_fiber_g": 2.9,
+          "total_sugars_g": 0.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 162.91,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Rice",
+          "Urad Dal",
+          "Rice Rava",
+          "Protein Blend (Pea Protein Isolate, Soy Protein Isolate, Brown Rice Protein)",
+          "Fenugreek",
+          "Iodised Salt",
+          "RO-Purified Water"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Rice",
+            "position": 1
+          },
+          {
+            "name": "Urad Dal",
+            "position": 2
+          },
+          {
+            "name": "Rice Rava",
+            "position": 3
+          },
+          {
+            "name": "Protein Blend (Pea Protein Isolate, Soy Protein Isolate, Brown Rice Protein)",
+            "position": 4
+          },
+          {
+            "name": "Fenugreek",
+            "position": 5
+          },
+          {
+            "name": "Iodised Salt",
+            "position": 6
+          },
+          {
+            "name": "RO-Purified Water",
+            "position": 7
+          }
+        ],
+        "allergens": [
+          "soy"
+        ],
+        "dietary_tags": [
+          "Vegetarian",
+          "No Added Sugar"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=iD+Fresh+Protein+Idly+Dosa+Batter+500g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=iD+Fresh+Protein+Idly+Dosa+Batter+500g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=iD+Fresh+Protein+Idly+Dosa+Batter+500g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=iD+Fresh+Protein+Idly+Dosa+Batter+500g+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 1.3,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 34.37,
+          "true_net_carbs_g": 25.48
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Pea Protein Isolate",
+          "protein_tier": "Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      },
+      {
+        "variant_name": "1kg pack",
+        "slug": "1kg-pack",
+        "sku": null,
+        "barcode_ean": null,
+        "mrp_inr": 155.0,
+        "net_weight_g": 1000.0,
+        "serving_size_g": 100.0,
+        "servings_per_pack": 10,
+        "serving_size_label": "100g",
+        "nutrition": {
+          "calories_kcal": 177.36,
+          "protein_g": 15.24,
+          "total_fat_g": 0.32,
+          "saturated_fat_g": 0.16,
+          "trans_fat_g": 0.0,
+          "cholesterol_mg": 0.0,
+          "total_carbs_g": 28.38,
+          "dietary_fiber_g": 2.9,
+          "total_sugars_g": 0.0,
+          "added_sugars_g": 0.0,
+          "sodium_mg": 162.91,
+          "non_glycemic_polyols_g": 0.0,
+          "additional_nutrients": {}
+        },
+        "ingredient_list": [
+          "Rice",
+          "Urad Dal",
+          "Rice Rava",
+          "Protein Blend (Pea Protein Isolate, Soy Protein Isolate, Brown Rice Protein)",
+          "Fenugreek",
+          "Iodised Salt",
+          "RO-Purified Water"
+        ],
+        "ingredient_deck_raw": [
+          {
+            "name": "Rice",
+            "position": 1
+          },
+          {
+            "name": "Urad Dal",
+            "position": 2
+          },
+          {
+            "name": "Rice Rava",
+            "position": 3
+          },
+          {
+            "name": "Protein Blend (Pea Protein Isolate, Soy Protein Isolate, Brown Rice Protein)",
+            "position": 4
+          },
+          {
+            "name": "Fenugreek",
+            "position": 5
+          },
+          {
+            "name": "Iodised Salt",
+            "position": 6
+          },
+          {
+            "name": "RO-Purified Water",
+            "position": 7
+          }
+        ],
+        "allergens": [
+          "soy"
+        ],
+        "dietary_tags": [
+          "Vegetarian",
+          "No Added Sugar"
+        ],
+        "image_url": null,
+        "redirect_links": [
+          {
+            "platform": "amazon",
+            "url": "https://www.amazon.in/s?k=iD+Fresh+Protein+Idly+Dosa+Batter+1kg+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "blinkit",
+            "url": "https://blinkit.com/s/?q=iD+Fresh+Protein+Idly+Dosa+Batter+1kg+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "zepto",
+            "url": "https://www.zeptonow.com/search?query=iD+Fresh+Protein+Idly+Dosa+Batter+1kg+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          },
+          {
+            "platform": "instamart",
+            "url": "https://www.swiggy.com/instamart/search?query=iD+Fresh+Protein+Idly+Dosa+Batter+1kg+pack",
+            "platform_price_inr": null,
+            "price_checked_at": null
+          }
+        ],
+        "computed_metrics": {
+          "cost_per_g_protein": 1.02,
+          "best_price_inr": null,
+          "best_cost_per_g_protein": null,
+          "protein_density_pct": 34.37,
+          "true_net_carbs_g": 25.48
+        },
+        "red_flags": [],
+        "protein_profile": {
+          "primary_protein_source": "Pea Protein Isolate",
+          "protein_tier": "Tier 3 – Plant & Yeast (Pea/Rice/Soy/Yeast/Peanut)",
+          "has_added_free_form_aminos": false
+        },
+        "is_combo": false,
+        "is_available": true
+      }
+    ]
   }
 ]
