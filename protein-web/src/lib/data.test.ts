@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { applyFilters } from "./catalog";
 import { getProductBySlug, getProducts, getTestReports, toListProduct } from "./data";
+import rawSeed from "@/data/seedCatalog.json";
 import { ProductWithVariants } from "@/types/product";
 
 function makeProduct(overrides: Partial<ProductWithVariants> = {}): ProductWithVariants {
@@ -313,5 +314,22 @@ describe("Suite 17: Data Layer and Filtering", () => {
     expect(listed.variants[0].ingredient_deck_raw).toEqual([]);
     expect(listed.variants[0].ingredient_list).toEqual(first.variants[0].ingredient_list);
     expect(listed.variants[0].redirect_links).toEqual(first.variants[0].redirect_links);
+  });
+});
+
+describe("product pictures", () => {
+  it("shows only the product's own picture: without one there is none, never a stock picture", async () => {
+    const products = new Map((await getProducts()).map((p) => [p.slug, p]));
+    const raw = rawSeed as { slug: string; image_url?: string | null }[];
+    expect(raw.some((p) => !p.image_url)).toBe(true);
+    expect(raw.some((p) => p.image_url)).toBe(true);
+    for (const { slug, image_url } of raw) {
+      expect(products.get(slug)?.image_url, slug).toBe(image_url ?? null);
+    }
+  });
+
+  it("applies the same rule to every pack", async () => {
+    const lavash = await getProductBySlug("the-bakers-dozen-zero-maida-lavash");
+    expect(lavash?.variants.map((v) => v.image_url)).toEqual([null]);
   });
 });

@@ -190,7 +190,7 @@ export function CompareClient() {
                     <th key={key} scope="col" className="p-2.5 md:p-3.5 text-left font-normal min-w-[150px] md:min-w-[190px]">
                       <div className="flex flex-col gap-2">
                         <div className="relative w-16 h-16 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] overflow-hidden flex items-center justify-center p-1.5">
-                          {image && (
+                          {image ? (
                             <ImageWithFallback
                               src={image}
                               alt=""
@@ -199,6 +199,10 @@ export function CompareClient() {
                               className="object-contain p-1"
                               fallback={<span aria-hidden="true">{product.category?.icon}</span>}
                             />
+                          ) : (
+                            <span className="text-2xl select-none" aria-hidden="true">
+                              {product.category?.icon || "⚡"}
+                            </span>
                           )}
                         </div>
                         <span className="text-[11px] uppercase font-semibold tracking-wider text-[var(--text-muted)]">
