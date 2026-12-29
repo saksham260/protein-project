@@ -14,6 +14,7 @@ import {
   ResolvedStoreOffer,
   resolveVariantStorePrices,
 } from "@/lib/redirect";
+import { brandStoreMrpText } from "@/lib/uncheckedStores";
 import { cn, formatPrice } from "@/lib/utils";
 import { AMAZON_DISCLOSURE, PLATFORM_INFO } from "@/lib/constants";
 import { StoreLogo } from "@/components/product/StoreLogo";
@@ -49,6 +50,7 @@ function renderAvailabilityStatus(
   offer: ResolvedStoreOffer,
   summary: AvailabilitySummary | undefined,
   pincode: string,
+  mrpInr: number | undefined,
   otherAreaPrice?: LocationPrice
 ): React.ReactNode {
   if (offer.inStock === false) {
@@ -66,8 +68,8 @@ function renderAvailabilityStatus(
           )}
         </span>
         {/* A quick-commerce store can say "out of stock" without a price, and then the last known
-            price is kept: only the stock was checked. Brand stores always give both. */}
-        {offer.price !== null && (
+            price is kept: only the stock was checked. The brand's own store shows no check time. */}
+        {offer.price !== null && offer.platform !== "d2c" && (
           <PriceCheckedLabel
             checkedAt={offer.priceLastChecked}
             subject={isQuickCommercePlatform(offer.platform) ? "stock" : "price"}
@@ -98,7 +100,7 @@ function renderAvailabilityStatus(
             <span className="font-mono tabular-nums">{offer.deliveryEta}</span>
           </span>
         )}
-        <PriceCheckedLabel checkedAt={offer.priceLastChecked} />
+        {offer.platform !== "d2c" && <PriceCheckedLabel checkedAt={offer.priceLastChecked} />}
       </span>
     );
   }
@@ -185,7 +187,11 @@ function renderAvailabilityStatus(
     );
   }
 
-  return <span className="text-[var(--text-secondary)]">Check current store price</span>;
+  return (
+    <span className="text-[var(--text-secondary)]">
+      {brandStoreMrpText(offer, mrpInr) ?? "Check current store price"}
+    </span>
+  );
 }
 
 export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
@@ -429,6 +435,7 @@ export const RedirectButtons: React.FC<RedirectButtonsProps> = ({
                       offer,
                       summary,
                       pincode,
+                      variant?.mrp_inr,
                       isQuickCommercePlatform(offer.platform)
                         ? otherAreaPrices[offer.platform]
                         : undefined

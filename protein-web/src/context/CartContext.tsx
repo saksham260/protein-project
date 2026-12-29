@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { Product, ProductVariant } from "@/types/product";
 import { fetchCatalog } from "@/lib/catalogClient";
+import { withoutUnconfirmedPrices } from "@/lib/productFacts";
 import { getPreferredDefaultVariantIndex } from "@/lib/utils";
 
 export interface CartItem {
@@ -60,6 +61,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const restored = (parsed as CartItem[]).map((item) => ({
           ...item,
           key: item.key ?? itemKey(item.productId, item.variantId),
+          // A saved cart can hold a brand-store price that has expired since, or was never confirmed.
+          variant: item.variant && withoutUnconfirmedPrices(item.variant),
         }));
         // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage isn't readable during server render
         setItems(restored);

@@ -44,7 +44,10 @@ const QUICK_COMMERCE_PLATFORMS: QuickCommercePlatform[] = [
   "flipkart_minutes",
 ];
 
-/** Freshness windows used for JSON-LD structured data & live revalidation TTL checks. */
+/**
+ * How long a checked price counts. The brand-store limit applies to the whole site (isBrandPriceConfirmed);
+ * the Amazon one is used for JSON-LD structured data & live revalidation TTL checks.
+ */
 export const AMAZON_PRICE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const STORE_PRICE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -121,7 +124,8 @@ export function getPriceDisplay(_platform: Platform, storedPrice?: number | null
 }
 
 /**
- * Whether a stored price was checked within the source's fresh window (used for Google SEO Offer markup).
+ * Whether a stored price was checked within the source's fresh window. Used for Google SEO Offer markup and,
+ * through isBrandPriceConfirmed, for every brand-store price on the site.
  */
 export function isPriceFresh(
   link: Pick<RedirectLink, "platform" | "price_last_checked">,

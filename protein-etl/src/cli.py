@@ -341,6 +341,11 @@ def run_poll_d2c_prices(dry_run: bool = False, force: bool = False) -> int:
         f"{summary.ids_saved} store variant ID(s) {'to save' if dry_run else 'saved'}, "
         f"skipped {len(summary.skipped)}, dead links {len(summary.dead_links)}."
     )
+    if summary.left_out_stores:
+        console.print(
+            f"Not opened because their terms forbid bots or they refused ours: {len(summary.left_out_stores)} store(s), "
+            f"{sum(summary.left_out_stores.values())} link(s): {', '.join(sorted(summary.left_out_stores))}"
+        )
     for line in summary.changes:
         console.print(f"  [cyan]change[/] {line}")
     for reason in summary.skipped:

@@ -2,7 +2,7 @@ import React from "react";
 import { getProducts, toListProduct } from "@/lib/data";
 import { HomeClient } from "@/app/HomeClient";
 
-export const revalidate = 86400; // 24 hours ISR
+export const revalidate = 3600; // 1 hour ISR, so an expired brand-store price does not stay on the cards
 
 export const metadata = { alternates: { canonical: "/" } };
 

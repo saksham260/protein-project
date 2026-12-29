@@ -95,6 +95,14 @@ describe("compare", () => {
     expect(bestColumns(row("Label red flags"), items(variant(), variant())).size).toBe(0);
   });
 
+  it("says when a price is the MRP because no store price is known", () => {
+    const price = row("Price");
+    if (price.kind !== "number") throw new Error("expected a number row");
+    const [atMrp, atStorePrice] = items(variant(), variant({ best_price_inr: 2500 }));
+    expect(price.isAtMrp?.(atMrp)).toBe(true);
+    expect(price.isAtMrp?.(atStorePrice)).toBe(false);
+  });
+
   it("says when there's no ingredient list instead of showing a clean result", () => {
     const flags = row("Label red flags");
     if (flags.kind !== "text") throw new Error("expected a text row");

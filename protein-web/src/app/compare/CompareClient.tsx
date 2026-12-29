@@ -19,6 +19,7 @@ import {
   parseCompareKeys,
 } from "@/lib/compare";
 import { resolveVariantStorePrices } from "@/lib/redirect";
+import { brandStoreMrpText } from "@/lib/uncheckedStores";
 import { cn, formatPrice, splitProductName } from "@/lib/utils";
 import { useLivePriceRefresh, useLocationPrices } from "@/hooks/useLocationPrices";
 import { PincodeInput } from "@/components/location/PincodeInput";
@@ -189,7 +190,7 @@ export function CompareClient() {
                     <th key={key} scope="col" className="p-2.5 md:p-3.5 text-left font-normal min-w-[150px] md:min-w-[190px]">
                       <div className="flex flex-col gap-2">
                         <div className="relative w-16 h-16 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-hairline)] overflow-hidden flex items-center justify-center p-1.5">
-                          {image && (
+                          {image ? (
                             <ImageWithFallback
                               src={image}
                               alt=""
@@ -198,6 +199,10 @@ export function CompareClient() {
                               className="object-contain p-1"
                               fallback={<span aria-hidden="true">{product.category?.icon}</span>}
                             />
+                          ) : (
+                            <span className="text-2xl select-none" aria-hidden="true">
+                              {product.category?.icon || "⚡"}
+                            </span>
                           )}
                         </div>
                         <span className="text-[11px] uppercase font-semibold tracking-wider text-[var(--text-muted)]">
@@ -263,6 +268,9 @@ export function CompareClient() {
                           )}
                         >
                           {row.kind === "number" ? row.format(row.value(item)) : row.value(item)}
+                          {row.kind === "number" && row.isAtMrp?.(item) && row.value(item) !== null && (
+                            <span className="ml-1.5 font-sans text-[10px] font-medium text-[var(--text-muted)]">MRP</span>
+                          )}
                           {best.has(column) && (
                             <span className="ml-1.5 px-1.5 py-0.5 rounded bg-[var(--accent-tint)] border border-[var(--accent-border)] font-sans text-[9px] font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
                               Best
@@ -342,7 +350,9 @@ export function CompareClient() {
                                             {formatPrice(offer.price)}
                                           </span>
                                         ) : (
-                                          <span className="text-[11px] opacity-80">Check</span>
+                                          <span className="max-w-24 text-right text-[11px] leading-tight opacity-80">
+                                            {brandStoreMrpText(offer, item.variant.mrp_inr) ?? "Check"}
+                                          </span>
                                         )}
                                         <span className="text-[10px]" aria-hidden="true">
                                           ↗

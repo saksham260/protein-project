@@ -30,6 +30,41 @@ MAX_PAGES = 6  # 1,500 products per store is far more than any brand here
 MAX_FAILED_STORE_SHARE = 0.3  # the run is reported as failed when more stores than this are unreachable
 USER_AGENT = "ProteinDiscoveryEngine/0.1 (price check; contact via site)"
 
+# Stores the price check must never open, in scheduled and manual runs alike: their website terms forbid
+# automated reading (scraping, crawling, robots or data mining), even though robots.txt lets bots in.
+# Terms read on 29 Dec 2026 (audit log Entry 280). Written without "www."; every subdomain is covered too.
+# The four at the end were added the same day (Entry 285), three of them because the store itself refused us.
+# Remove a store only when the brand has given permission or its terms have changed.
+# The website keeps the same list (protein-web/src/lib/uncheckedStores.ts), and a test there compares them.
+STORES_THAT_FORBID_BOTS = frozenset({
+    "alpino.store",
+    "anveshan.farm",
+    "beastlife.in",
+    "chaseprotein.com",
+    "cosmix.in",
+    "eatanytime.in",
+    "eatbetterco.com",
+    "getphab.com",
+    "maxprotein.in",
+    "nutrabay.com",
+    "nutrabox.in",
+    "opensecret.in",
+    "originnutrition.in",
+    "plantigo.in",
+    "scitron.com",
+    "sleepyowl.co",
+    "taalifoods.in",
+    "thebutternutcompany.com",
+    "theisopurecompany.com",
+    "thewholetruthfoods.com",
+    "twfflours.com",
+    "wickedgud.com",
+    "milkymist.com",  # terms ban robots, spiders and scrapers (read 29 Dec 2026)
+    "provilac.com",  # refused our price check with HTTP 403 (17 Dec 2026)
+    "muscleblaze.com",  # refused our price check with HTTP 403 (17 Dec 2026)
+    "fuelone.in",  # refused our price check with HTTP 403 (17 Dec 2026)
+})
+
 
 @dataclass
 class StoreVariant:
@@ -54,6 +89,7 @@ class StoreFeed(Protocol):
 @dataclass
 class D2CSummary:
     stores: int = 0
+    left_out_stores: dict[str, int] = field(default_factory=dict)  # store -> its links, never opened
     failed_stores: list[str] = field(default_factory=list)
     dead_links: list[str] = field(default_factory=list)
     ids_saved: int = 0
@@ -141,6 +177,17 @@ def _size_conflict(variant_name: Optional[str], store_title: str) -> bool:
     """Both name a pack size and they differ: an SKU or ID match pointing there is a data error, not a match."""
     ours, theirs = _sizes(variant_name or ""), _sizes(store_title)
     return bool(ours and theirs and ours != theirs)
+
+
+def forbids_bots(host: str) -> bool:
+    """True for a store in STORES_THAT_FORBID_BOTS, or any subdomain of one (such as www)."""
+    host = host.lower().split(":")[0]
+    return any(host == store or host.endswith(f".{store}") for store in STORES_THAT_FORBID_BOTS)
+
+
+def _asked_to_stop(exc: Exception) -> bool:
+    """HTTP 429 (too many requests): the store must get no further requests in this run."""
+    return isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 429
 
 
 def product_handle_from_url(url: str) -> str:
@@ -291,6 +338,9 @@ def poll_d2c_prices(
 ) -> D2CSummary:
     """Refresh the price and stock of every D2C redirect link from the brand's own store.
 
+    Stores in STORES_THAT_FORBID_BOTS are left out: nothing is requested from them and their saved
+    prices stay as they are.
+
     Args:
         db: Supabase client (service role).
         feed: Anything with fetch(host) -> list[StoreVariant].
@@ -309,7 +359,9 @@ def poll_d2c_prices(
     by_host: dict[str, list[dict]] = {}
     for link in links:
         host = urlparse(link["url"]).netloc
-        if host:
+        if forbids_bots(host):
+            summary.left_out_stores[host] = summary.left_out_stores.get(host, 0) + 1
+        elif host:
             by_host.setdefault(host, []).append(link)
     summary.stores = len(by_host)
 
@@ -348,7 +400,7 @@ def _poll_store(
     try:
         store_variants = feed.fetch(host)
     except (httpx.HTTPError, ValueError) as exc:
-        if page_reader is None:
+        if page_reader is None or _asked_to_stop(exc):
             summary.failed_stores.append(f"{host}: {exc}")
             return touched_variants
         # No Shopify feed: read each product page's schema.org price data instead.
@@ -429,6 +481,8 @@ def _match_from_pages(
             continue
         except (httpx.HTTPError, ValueError) as exc:
             summary.skipped.append(f"{host}: page not readable for {label} ({link['url']}): {exc.__class__.__name__}")
+            if _asked_to_stop(exc):
+                break
             continue
         any_read = True
         if not offers:

@@ -9,6 +9,7 @@ import { compareHref, compareKey, MAX_COMPARE } from "@/lib/compare";
 import { PLATFORM_INFO } from "@/lib/constants";
 import { StoreLogo } from "@/components/product/StoreLogo";
 import { resolveVariantStorePrices } from "@/lib/redirect";
+import { brandStoreMrpText } from "@/lib/uncheckedStores";
 import { cn, splitProductName } from "@/lib/utils";
 import { useLivePriceRefresh, useLocationPrices } from "@/hooks/useLocationPrices";
 import { PincodeInput } from "@/components/location/PincodeInput";
@@ -280,6 +281,7 @@ export const CartDrawer: React.FC = () => {
                             {priceSummary.offers.map((offer) => {
                               const storeName = PLATFORM_INFO[offer.platform]?.name || offer.platformName;
                               const isOutOfStock = offer.inStock === false;
+                              const mrpText = brandStoreMrpText(offer, variant?.mrp_inr);
 
                               return (
                                 <a
@@ -317,6 +319,11 @@ export const CartDrawer: React.FC = () => {
                                     </span>
                                   ) : (
                                     <>
+                                      {mrpText && (
+                                        <span className="font-mono tabular-nums text-[11px] text-[var(--text-secondary)]">
+                                          {mrpText}
+                                        </span>
+                                      )}
                                       {offer.price !== null && (
                                         <span className="font-mono tabular-nums font-bold">
                                           ₹{offer.price.toLocaleString("en-IN")}

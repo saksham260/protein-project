@@ -82,20 +82,6 @@ interface RawSeedProduct {
   variants?: RawSeedVariant[];
 }
 
-const defaultCategoryImages: Record<string, string> = {
-  "protein-powders": "/images/products/whey-protein-tub.jpg",
-  "protein-bars": "/images/products/protein-bar-pack.jpg",
-  "rtd-drinks": "/images/products/rtd-protein-drink.jpg",
-  "savory-snacks": "/images/products/savory-snack-pack.jpg",
-  "protein-spreads": "/images/products/peanut-butter-jar.jpg",
-  "breakfast-cereals": "/images/products/savory-snack-pack.jpg",
-  "dairy": "/images/products/rtd-protein-drink.jpg",
-  "cookies-baked": "/images/products/protein-bar-pack.jpg",
-  "mass-gainers": "/images/products/whey-protein-tub.jpg",
-  "adult-nutrition": "/images/products/whey-protein-tub.jpg",
-  "staples": "/images/products/savory-snack-pack.jpg",
-};
-
 function normalizeLiveProduct(p: ProductWithVariants): ProductWithVariants {
   const normalizedVariants = (p.variants || []).map((v) =>
     normalizeVariantFacts({
@@ -133,9 +119,6 @@ const normalizedSeedCatalog: ProductWithVariants[] = (rawSeedData as RawSeedProd
       is_verified: false,
       created_at: new Date().toISOString(),
     };
-
-    const fallbackImage =
-      defaultCategoryImages[p.category_slug] || "/images/products/whey-protein-tub.jpg";
 
     const variants = (p.variants || []).map((v, vIdx) => {
       const tier = normalizeTier(v.protein_profile?.protein_tier);
@@ -177,7 +160,7 @@ const normalizedSeedCatalog: ProductWithVariants[] = (rawSeedData as RawSeedProd
         true_net_carbs_g: v.computed_metrics?.true_net_carbs_g ?? null,
         best_price_inr: v.computed_metrics?.best_price_inr ?? null,
         best_cost_per_g_protein: v.computed_metrics?.best_cost_per_g_protein ?? null,
-        image_url: v.image_url || fallbackImage,
+        image_url: v.image_url || null,
         is_active: true,
         is_combo: Boolean(v.is_combo),
         is_available: v.is_available ?? true,
@@ -207,8 +190,6 @@ const normalizedSeedCatalog: ProductWithVariants[] = (rawSeedData as RawSeedProd
       });
     });
 
-    const resolvedImage = p.image_url || fallbackImage;
-
     return {
       id: `product-${idx}`,
       brand_id: brand.id,
@@ -216,7 +197,7 @@ const normalizedSeedCatalog: ProductWithVariants[] = (rawSeedData as RawSeedProd
       name: p.name,
       slug: p.slug,
       description: p.description || null,
-      image_url: resolvedImage,
+      image_url: p.image_url || null, // null shows a plain tile with the category icon and brand name
       is_active: true,
       is_vegan: Boolean(p.is_vegan),
       created_at: new Date().toISOString(),

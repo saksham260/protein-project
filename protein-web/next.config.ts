@@ -11,6 +11,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // A cached page older than a day is rendered again before it is shown, instead of being shown once more
+  // first. Otherwise a page nobody opened for weeks could still show a brand-store price that has expired.
+  expireTime: 86400,
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

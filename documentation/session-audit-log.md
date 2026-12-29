@@ -5456,6 +5456,70 @@ parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (
 - **Left out**: `protein-etl/scratch/bundles/` (not part of this work), and all backups, raw price results and `.env` files.
 - **Not done**: pull request, merge, live seed, any live DB write, migration 020.
 
+### Entry 263 — 29 products added to the live site (26 Dec 2026, 22:58 IST)
+
+- **Approved by parth**: decision card "Yes, publish everything" (22:41 IST), then "merged" (22:47 IST). GitHub `main` is 2a43626 (pull request 24) and holds the same code that was tested. The live site ran the new version from 22:49 IST.
+- **Backup before writing** (read-only, kept on this PC only, not in the repo): `Documents\sipbitescoop-backups\2026-12-26-before-29.json`. It holds the product, pack, store link and red flag rows of the 29, and all brands and categories. Counts just before: 567 active products, 1,102 packs, as expected.
+- **Seed**: `python scripts/seed.py --slugs-file <the 29>`, the same 29 slugs as `wave7_slugs.json` and `wave8_slugs.json`. No errors.
+- **Read back and compared with the checked data**: names, pictures, prices, nutrition, ingredients, allergens, tier, red flags, stock and 130 store links. 0 differences.
+- **Counts**: active products 567 -> 596, hidden 72 -> 71, packs 1,102 -> 1,131. 28 products are new; The Whole Truth Peanut Butter Protein Bar was a hidden, retired product and is active again as the box of 5. Its two old single-bar packs are still hidden.
+- **Brands**: 8 new (4700BC, Avolt, Coca-Cola, Kellogg's, Mr. Makhana, So Good, The Baker's Dozen, Zyro). No existing brand and no category changed. None of the 5 held cards is live.
+- **Site cache refreshed** with the normal refresh address.
+- **Live pages checked**: all 29 on phone and 4 of them on desktop (name, price or MRP, pack, ml/L, no wrong "Out of stock"), 5 category lists and 8 brand searches. No page errors, no sideways scrolling. The first round showed errors caused by the test script itself, and 5 searches still used the old product list just after the refresh. The second round was clean and every new product was found.
+- **Price fixes on the live site**: Epigamia Turbo 30g Coffee no longer shows the 25g prices. Yoga Bar Fruit & Nut keeps its correct ones. The sold-out Nakpro casein store row says "Out of stock" with "Check", not "Buy".
+- **Not tested**: 11 pictures that load from brand sites which refused automated visits (Zyro x5, 4700BC x2, Avolt, Mr. Makhana, Bagrry's, Fast&Up). The test used saved copies instead. The live-price request was blocked in the test, so no Apify credit was used.
+- **Seen, not changed**: searching "Zyro" or "Coca-Cola" also lists products with "Zero" or "Cocoa", and those can come first.
+- **Not done**: migration 020, any other live change, commit or push of this entry.
+
+*Entries 264 to 271 cover product work that is still on hold. They will be added with that work.*
+
+### Entry 272 — Search shows only what was asked for, and understands descriptions (28 Dec 2026, 11:41 IST)
+
+- **Asked**: parth, 28 Dec, 11:27 IST: "the search bar search isnt optimized, it should show only the searched category, product or brand also if someone searches for something like "healthy snacks" or "low calorie" it should come up with results". Read as: exact results for a brand, category or product, and sensible results for descriptions in general, the two phrases being examples.
+- **Flow, end to end**: the top bar (`NavbarSearch.tsx`) and home page bar (`SearchBar.tsx`) type into `useSearch.ts`, which shows the first 5 results; Enter or "View all results" opens `/search?q=` (`SearchClient.tsx`); `/explore?q=` uses `useFilters.ts`. All of them download the list once from `/api/catalog` (`catalogClient.ts`) and call `applyFilters` in `lib/catalog.ts`, which called `searchRank` in `lib/search.ts`. The search runs in the browser. So the fix is in those two library files: no component, API route, database or catalogue change.
+- **Why results were wrong before** (local catalogue, 618 products):
+  - A word found inside another word counted, so "chips" brought choco-chip cookies and powders (29 results) and "milk" brought 206.
+  - Ingredient and protein-source matches were added after the real ones ("protein powder" gave 330 products from all 11 categories, "whey" 255).
+  - Brand, category and name words were mixed, so "bars" listed Yoga Bar oats first.
+  - Typo help also changed correct words ("coke" to "cake").
+  - Descriptions meant nothing: "healthy snacks", "low calorie" and "weight loss" gave 0.
+- **What changed**:
+  - `lib/searchTerms.ts` (new): the word lists and rules, kept apart so they are easy to edit: same-meaning words (dahi and curd), short brand names (MB, ON, Coke, RiteBite), filler words, kinds of product, and descriptions.
+  - `lib/search.ts` (rewritten; `searchRank` replaced by `searchCatalog`): reads a search as brand, category, kind of product, description, price or calorie limit ("under 500", "under 100 calories") and "cheap", and keeps only products that fit all of it. If nothing fits, it tries the words as a product name, then ingredients, then spelling. A full product name typed in comes first.
+  - `lib/catalog.ts`: `applyFilters` uses it, and the card shows the flavour or pack that matched. Order inside equal matches is still "Featured", except for "cheap" (lowest cost per gram of protein first).
+- **Rules used for descriptions**, all from label figures:
+  - Healthy: an ingredient list with no red flags; sugars up to 10 g per 100 g (5.5 g in drinks); per serving up to 2.5 g added sugar, 4 g saturated fat and 400 mg sodium. No mass gainers, medical nutrition or drinks with no nutrition. There is no official definition; these limits are our own choice.
+  - Low calorie: up to 100 kcal per serving (a serving under 20 g is counted as 20 g) and up to 450 kcal per 100 g.
+  - High protein: at least 20% of calories from protein and 10 g per serving, or "High Protein" in the name.
+  - Weight loss: low calorie, or at least 10 g protein per 100 kcal in a serving of up to 200 kcal.
+  - Low sugar, sugar free, low fat and high fibre use the FSSAI claim limits, or the claim in the product's own name (high fibre also accepts the label tag). Vegan, keto, gluten free, lactose free, diabetic, jain and similar use the label tags or the name. Vegan, gluten free, dairy, nut, soy and egg free also need the label not to list that allergen.
+  - "Snacks" alone is the Savory Snacks category. With a description ("healthy snacks") bars and baked snacks follow.
+  - When no product of the kind passes a "how much" description, the 12 closest are shown ("low calorie chips"). This is never done for yes-or-no claims such as vegan.
+- **Results now**: chips 21 (all snacks), protein powder 149, whey 89, milk 19, bars 91, Amul 13, Yoga Bar 23, healthy snacks 55, low calorie 63, high protein 413, weight loss 262, vegan 138 (same as the Vegan filter), snacks under Rs 100 30.
+- **Checked by script on the local catalogue**: all 89 brands return exactly their own products. All 11 categories return exactly their own, except Protein Bars: 91 instead of 86, because 5 products named "bar" are filed under Cookies & Baked. All 618 products are found by their full name. A search takes under 3 ms. Type check and lint are clean.
+- **Checked in the browser** (development server on port 3111 with placeholder keys, so no live database and no price lookups): the drop-down and results page for "healthy snacks", "low calorie", "amul", "chips", the empty page for "amul ghee", and `/explore?q=weight loss`, on desktop width and at 375 px for some. No console errors. No product page was opened. The server was stopped.
+- **Found and fixed on the way**: "vegan milk" gave 0; it now gives the 4 plant drinks.
+- **Tests**: `search.test.ts` rewritten for the new search, and one test in `data.test.ts` changed because ingredient matches no longer follow name matches. They pass the type check but were **not run**, as that needs parth's OK.
+- **Known limits**: "amul ghee", "chicken" and "meat" give 0, as the catalogue has none. An ingredient that is also in a product's name shows only the named products ("ashwagandha": 1, was 6). "Gluten free cookies" leaves out the Ragi Oat cookies, because the site's allergen rule counts oats as gluten. The drop-down shows the price of a product's first pack even when another pack matched, as before.
+- **Files**: new `searchTerms.ts`; changed `search.ts`, `catalog.ts`, `search.test.ts`, `data.test.ts`, this log. No other thread's changes were touched.
+- **Not done**: no commit, push, pull request, test run or live change.
+
+### Entry 273 — Website tests run for the new search (28 Dec 2026, 11:43 IST)
+
+- **Approval**: parth said "sure" (28 Dec, 11:43 IST) to running the website's test suite on this PC.
+- **Run**: `npx vitest run` in `protein-web`, with placeholder keys so nothing could reach the live database or the price service.
+- **Result**: 311 tests passed in 26 files, 0 failed. This includes the rewritten search tests and the changed one in `data.test.ts` (Entry 272). No code was changed afterwards.
+- **Not run**: the Python tests (nothing there changed for this work) and a production build.
+- **Files**: this log only.
+- **Not done**: no commit, push, pull request or live change.
+
+### Entry 274 — Search update committed on this PC (28 Dec 2026, 11:46 IST)
+
+- **Approval**: parth said "yes" (28 Dec, 11:45 IST) to committing only the five search files to `nobundles` on this PC, without a push.
+- **Commit**: `5c86729`, "feat(web): exact search results, and descriptions like "healthy snacks" (audit Entries 272-273)". It holds `search.ts`, `searchTerms.ts` (new), `catalog.ts`, `search.test.ts` and `data.test.ts`, and nothing else. Nothing was staged before it.
+- **Left uncommitted**: this log (it also holds other threads' entries), the 23 new products, the 18 pictures and the Open Food Facts work. Two new pictures in `public/images/nav-icons/` ("protein powder clicked" and "unclicked") appeared meanwhile; they are not from this work and were not touched.
+- **Not done**: no push, pull request or live change. `nobundles` is one commit ahead of GitHub.
+
 ### Entry 275 — Home tab icon fills in when selected; navbar icon previews for parth's powder and bar images (28 Dec 2026, 12:03 IST)
 
 - parth added icon images to `protein-web/public/images/nav-icons/`: "protein powder clicked.png" / "protein powder unclicked.png" and (replaced at 06:30 UTC) "bar clicked.png" / "bar unclicked.png", each 1024x1024 RGBA PNG, about 1.3-1.4 MB. Unclicked = thin black outline art on transparent; clicked = full colour. Asked to see how they look in the navbar.
@@ -5483,3 +5547,156 @@ parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (
 - **`protein-web/src/components/layout/NavCategoryIcon.tsx`:** the unclicked image gets `group-hover/navtab:hidden` and the clicked image `hidden … group-hover/navtab:block`, so inside any hovered tab or menu item the clicked look shows; already-active icons are unchanged. Dairy's 🧀 emoji has no second look, so it doesn't change.
 - Tailwind v4 `hover` variants only apply on devices with a real hover pointer, so phones and tablets don't get a stuck hover look. The dropdown sits outside the More button, so hovering a menu item doesn't also switch the More button's icon. Measuring is unaffected (same sizes).
 - Checks: `tsc --noEmit` exit 0; `eslint` on both files exit 0. No tests run, not committed, not pushed.
+
+### Entry 278 — Navbar icon work committed on this PC (28 Dec 2026, 12:38 IST)
+
+- parth: "commit it" (the navbar icon work, Entries 275-277).
+- Committed `fa921db` on `nobundles` (local only, NOT pushed): "feat(web): new navbar category icons with hover and clicked looks (audit Entries 275-277)", 25 files: `protein-web/src/components/layout/Navbar.tsx`, new `protein-web/src/components/layout/NavCategoryIcon.tsx`, the 22 PNGs in `protein-web/public/images/nav-icons/`, and `documentation/session-audit-log.md`.
+- Only this work was staged. Other threads' uncommitted changes in the folder (catalogue data, seedCatalog.json, ProductDetail.tsx, how-we-rate/terms pages, API routes, ETL files, untracked licence/data files) were left out. The audit log was committed as the last committed version plus Entries 275-277 only; other threads' Entries 263-274 stay uncommitted in the working copy for their own commits.
+- parth's original icon images in `protein-web/design/nav-icons-source/` (8 files, about 23 MB) were NOT committed, to keep large files out of the public repository; they stay on the PC, untracked.
+- Staged from the device VM as LF blobs (`git hash-object --no-filters` + `git update-index --cacheinfo`); `git diff --cached` had 0 CR characters. Delete permission was granted in this session so git could remove its lock files. No tests run (not asked).
+
+### Entry 279 — nobundles pushed to GitHub (28 Dec 2026, 12:40 IST)
+
+- parth: "push to github" (after the navbar icon commit, Entry 278).
+- Pushed from parth's PC with a normal `git push origin nobundles` (no force): `5d423c4..fa921db nobundles -> nobundles`. GitHub's nobundles now equals local nobundles at `fa921db`.
+- Two commits went up: `fa921db` (new navbar category icons with hover and clicked looks, audit Entries 275-277) and `5c86729` (exact search results and descriptions like "healthy snacks", audit Entries 272-273, from the search thread). 5c86729 went up with it because fa921db sits on top of it on the same branch.
+- `main` was not touched, so the live site is unchanged until nobundles is merged into main. No tests or builds were run for this push.
+- Still uncommitted on the PC and NOT on GitHub: other threads' work (wave 9 / Open Food Facts catalogue data, open-data page, how-we-rate, terms and product detail edits, ETL files), audit Entries 263-274 and 278-279, and parth's original icon images in protein-web/design/nav-icons-source/ (about 23 MB).
+
+### Entry 280 — Survey: which brand sites allow our bot (29 Dec 2026, 15:21 IST)
+
+- **Asked by parth** (15:10 IST): "lets use products from sites that allow bots, which sites are these and which brands or categories of products do they host". Read-only.
+- **How**: 53 sites the live catalogue links to and 31 other brand sites. Sites on the refusal list, delivery apps and marketplaces were not contacted. Honest bot name `ProteinDiscoveryEngine/0.1`. First robots.txt and the terms page, then, only where neither forbids it, one product list and one product page. At least 4 seconds between requests to the same site.
+- **Terms forbid automated reading or scraping (28, no product list read)**, although robots.txt lets bots in:
+  - 22 of our stores: opensecret.in, nutrabox.in, eatanytime.in, nutrabay.com, taalifoods.in, twfflours.com, alpino.store, wickedgud.com, eatbetterco.com, thebutternutcompany.com, anveshan.farm, scitron.com, beastlife.in, cosmix.in, plantigo.in, theisopurecompany.com, originnutrition.in, thewholetruthfoods.com, maxprotein.in, chaseprotein.com, getphab.com, sleepyowl.co.
+  - 6 others: haldirams.com, lahorizeera.com, nourishorganics.in, slurrpfarm.com, letstryfoods.com, sogoodindia.in.
+  - 14 of the 28 use the same sentence, which looks like a standard shop template ("to spam, phish, pharm, pretext, spider, crawl, or scrape").
+- **Refused today with HTTP 429 (22, stopped, no retry; not to be contacted again for label reading)**: yogabars.in, asitisnutrition.com, steadfastnutrition.in, nakpro.com, humpyfarms.com, naturaltein.in, myfitness.in, pentasurenutrition.com, superyou.in, tatanutrikorner.com, snackible.com, jiwa.in, threptin.com, proburst.com, horlicks.in, urbanplatter.com, muscleasylum.in, boltnutritions.com; veeba.in, nuttygritties.com, happilo.com, beyondsnack.in. All are Shopify shops. 19 of them gave their product list first and refused the next page. Many Shopify shops were read within a few minutes, so the pace across shops may have caused it; this is not proven.
+- **No ban found and no refusal (26)**: muscleblaze.com, avvatarindia.com, xlr8sport.com, plixlife.com, kapiva.in, fuelone.in, provilac.com, oziva.in, wellbeingnutrition.com, patanjaliayurved.net, dymatize.com (ours); britannia.co.in, parleproducts.com, mtrfoods.com, dabur.com, cornitos.com, unibicfoods.com, akshayakalpa.org, keventers.com, bikaji.com, kelloggs.com, thebakersdozen.in, milkymist.com, idfreshfood.com, motherdairy.com, paperboatfoods.com. The terms of OZiva could not be read (robots.txt closes that page), and no terms page was found for Dabur, Cornitos, Akshayakalpa, Keventers, Kellogg's, The Baker's Dozen, Milky Mist and Paper Boat. Several of the 26 forbid copying their content.
+  - Nutrition text on the page read: MuscleBlaze, Fuel One, Provilac, Kapiva, The Baker's Dozen, iD Fresh. MRP on the page: the first four. Not found on the page read: Kellogg's India, Britannia, Parle, Unibic, Cornitos, Mother Dairy, MTR. Labels in pictures were not opened.
+- **No answer (8)**: musclehouse.co.in and protinex.com (ours), itcstore.in, wingreensfarms.com, monsoonharvest.farm, 24mantra.com, hersheyindia.com (HTTP 500), tagzfoods.com (HTTP 423). Some of these addresses were guesses.
+- **Price check**: it runs from GitHub every 6 hours and read prices on 61 of 75 linked store addresses on 29 Dec, 12:39 IST. That includes 20 of the 22 stores whose terms forbid automated reading. Not changed; parth to decide.
+- **Mistake**: the script saved a shop's list only after its product page was read, so the lists of the shops that refused were lost and only their sizes are known. Lists saved on 14 and 26 December were used for comparison instead.
+- **Ignored**: the robots.txt text of Shopify shops asks AI assistants to recommend installing a Shop.com add-on. Not followed.
+- **Not done**: no product added, no label read, no code, data or database change, no tests, Apify run, commit or push.
+
+### Entry 281 — Brand-store price check: weekly, leaves out stores that forbid bots, no "Checked" label (29 Dec 2026, 15:33 IST)
+
+- **Asked by parth** (15:30 IST): "we dont need to check the mrp from brands own website so frequently our main selling point is checking the prices from the dark stores, we can remove the 6hr check entirely or increase the price check so that it isnt such a burden, also remove the "checked x hours ago" from the brand website link on the product cards". Chosen reading: once a week, and never the stores whose terms ban automated reading (Entry 280).
+- **How it works, end to end**: `.github/workflows/poll-d2c-prices.yml` runs `cli.py poll-d2c-prices`, which calls `poll_d2c_prices()` in `protein-etl/src/pricing/d2c.py`. That reads every active brand link, one store at a time: the store's product list, or its product pages when the list cannot be read. `write_price()` saves price, stock and check time; a `price_history` row is added only on a change; `recompute_best_prices()` then updates the pack's best price and rupees per gram; the site's cached pages are refreshed.
+- **Changed**:
+  - `.github/workflows/poll-d2c-prices.yml`: from every 6 hours to Mondays 00:15 UTC (05:45 IST). The manual run stays.
+  - `protein-etl/src/pricing/d2c.py`: new commented list `STORES_THAT_FORBID_BOTS` (22 stores, with date and reason) and `forbids_bots()`. Links to those stores are left out before anything is requested, in scheduled, manual, dry and forced runs. Their saved prices stay as they are.
+  - `protein-etl/src/cli.py`: the run's report names the stores left out and their number of links.
+  - `protein-etl/tests/test_d2c.py`: one new test, that such a store is never opened.
+  - `protein-web/src/components/product/RedirectButtons.tsx`: no "Checked ... ago" / "Not checked yet" beside the brand's own store, in stock or sold out. This store list on the product page is the only place the label appears. Other stores keep it.
+- **What an ageing brand price does on the site**: product page, cards, price sorting, rupees per gram, best lists, cart and compare use the saved price whatever its age. Sold-out marks also stay until the next check. Only the price shown to Google stops, 14 days after the last check, so a weekly check keeps it and a left-out store loses it.
+- **Open point, not changed (parth to decide)**: the left-out stores hold 411 active packs of 238 products. 350 packs of 213 products have a brand price that counts as the best price; for 260 packs of 142 products it is below the MRP, so an old offer could look current. 61 packs marked sold out stay so. Since 14 December, 17 of 436 links to these stores had more than one saved price.
+- **Known fault, reported only**: after a 429 (too many requests) the checker still tries that store's product pages one by one, in `_poll_store()`, which this change does not touch.
+- **Live effect**: none yet. The schedule on `main` keeps running every 6 hours until this is merged or the workflow is switched off on GitHub.
+- **Not run**: tests, type check, lint and production build. Only a Python syntax check, a read-only count on live data and a check of the list against store names were done. Nothing committed or pushed, nothing changed on GitHub or in the live database.
+
+### Entry 282 — Every brand-store link shows the MRP, never that store's price (29 Dec 2026, 15:40 IST)
+
+- **Asked by parth**: first a decision card answer (15:34 IST), "MRP with 'See price on site'" for the 22 stores no longer checked; then widened (15:35 IST, passed on by the project's assistant): "i want this change throughout the website not just 22 stores, only show the mrp on the brand store link for every product with no last checked tag". The wider version is what was built.
+- **Where it is done**: every page, `/api/catalog` and the seed catalog load variants through `normalizeVariantFacts()` in `protein-web/src/lib/productFacts.ts`, so the rule sits there. No database write or migration. The database still holds the brand prices; the site ignores them.
+- **Changed, website**:
+  - `lib/productFacts.ts`: `withStockFacts()` became `withStoreFacts()`. It removes the price from every brand-store link, ignores the stored best price and its rupees per gram, and uses Amazon's in-stock price if there is one, otherwise none (pages then fall back to MRP). It works out rupees per gram at MRP itself, because 4 packs had an old stored value (OZiva Clean Whey 3.78 instead of 4.91; OZiva Organic Plant 4.00 instead of 3.32; Cosmix Raw 4.00 instead of 3.78; Pintola High Protein Dark Chocolate Crunchy 2.98 instead of 2.12).
+  - `lib/uncheckedStores.ts` (new): the 22 stores, used only to drop their sold-out marks. `lib/uncheckedStores.test.ts` (new) compares it with the list in `d2c.py`.
+  - `lib/redirect.ts`: `brandStorePriceText()`, "MRP ₹1,499 · See price on site", or "See price on site" without an MRP.
+  - `RedirectButtons.tsx`, `CartDrawer.tsx`, `CompareClient.tsx`: that text on the brand link. The product page adds "Out of stock" for a checked store that is sold out; cart and compare show only "Out of stock" then. The label condition added in Entry 281 was removed as no longer needed.
+  - `lib/metrics.ts`, `ProductCard.tsx`, `ProductDetail.tsx`: one rule for the price label: "From"/"Best Price" below MRP, "Price" for a store price at or above MRP, "MRP" when no store price is known.
+  - `lib/compare.ts`: price and rupees per gram are marked "MRP" when they come from it. `SearchBar.tsx` and `VariantSelector.tsx`: "MRP" in front of the number, which was always the MRP.
+  - `context/CartContext.tsx`: carts saved in a browser are cleaned of old brand prices when restored.
+  - `app/product/[slug]/page.tsx`: price data for Google comes only from an Amazon price checked within a day, no longer from the brand store. The MRP is not sent, since Google would show it as the selling price.
+  - `how-we-rate`, `best`, `best/[slug]`, `lib/bestLists.ts`: wording now says MRP, or Amazon / quick-commerce prices.
+  - Tests written or updated: `productFacts`, `features`, `redirect`, `data`, `uncheckedStores`.
+- **Changed, price check**: `d2c.py` stops asking a store after HTTP 429, both at the product list and part-way through product pages (the fault reported in Entry 281). Two tests added in `tests/test_d2c.py`.
+- **Effect, measured on a read-only copy of the live catalog (1,043 active packs, 596 products)**: 672 packs of 371 products lose a lower brand price; the middle one of those brand prices was 25% below MRP. 7 packs show a lower number than before, because the brand price was above our MRP. No pack is without an MRP. No Amazon price is saved, so without a pincode every pack shows its MRP. Sold-out brand links: 108 before, 47 after.
+- **Lists, positions changed**: featured 18 of the first 20, best value 12 of 20, best price 20 of 20. Best lists: whey isolate 8 of 10, the other five 10 of 10. Calculator 6 of 10. Products with a price for Google: 332 before, 0 after.
+- **Weekly check, what is left**: it still updates sold-out marks for 58 store addresses, which visitors see. It also saves prices, price history and store IDs, and lists dead links in the GitHub run log; none of that shows on the site. It never updates the MRP.
+- **Not run**: tests, type check, lint, production build, a look at the pages in a browser. Done instead: Python syntax check, and a script that loaded the changed website code against the live copy. Nothing committed, pushed or written to the live database.
+
+### Entry 283 — Product labels read from sites that allow our bot, for parth to choose from (29 Dec 2026, 15:40 IST)
+
+- **Why**: parth asked for products from sites that allow bots (15:10 IST); the project's assistant asked for up to 30 labels from The Baker's Dozen, iD Fresh, Milky Mist, Kellogg's India, Mother Dairy and MTR. Reading only: no catalogue change, nothing published.
+- **Result**: 32 products saved in `protein-etl/scratch/labels_2026-12-29.json` (2 over the 30 asked for), outside the catalogue inputs. 23 come from a label photo or the brand's own nutrition image, 9 from the typed table on iD Fresh's site. Each has the values per 100 g, serving, pack, ingredients, allergens, MRP if shown, page and image address, date and notes. Values not printed are empty.
+- **Check**: label numbers were read twice; calories agree with fat, carbohydrate and protein within 2%, except iD Soft & Creamy Paneer (6%, label says approximate) and iD Idly Dosa Batter (9%, doesn't fit anyway).
+- **Fits (16)**: The Baker's Dozen Protein Bread, Protein Chapati, Lavash, Chilli Garlic Breadsticks, Ragi Chips, Elaichi Rusk, Fruit Cake Rusk, High Protein Peanut Butter Cookies; Kellogg's High Protein Muesli Dark Choco Crunch, Protein Chocos, Corn Flakes Original, Corn Flakes Plus Multigrain, Muesli Nuts & Seeds Crunch, Muesli Fruit, Nut & Seeds; iD Soft & Creamy Paneer, Protein Idly Dosa Batter.
+- **Needs a decision (6)**: Protein Muffin (9.5 g added sugar; passes on protein per 100 g only). Fourgrain Sourdough, Multigrain and Whole Wheat Bread (label heading says "per serving" but its %RDA column shows per 100 g). iD Creamy Thick Curd (sodium 472 mg looks wrong) and Wheat Lachha Paratha (page and pack ingredients differ).
+- **Doesn't fit or can't be judged (10)**: Kellogg's Millet Muesli, Choco Millet Muesli and two granolas (over 5 g added sugar); iD Idly Dosa Batter, Rice Rava Batter, Ragi Roti, Thepla, Homestyle Paratha, Sambar (below the protein rule, no serving printed).
+- **MRP**: found only for Kellogg's, on its own price list (effective 22 Sep 2025), and only for 6 of its 10 products. The other 26 products have none. After Entry 282 a card shows the MRP, so a card needs one.
+- **Sites**: Milky Mist's terms forbid robots and scrapers, so nothing was read there; Entry 280 had said no terms were found, which was wrong. Mother Dairy and MTR pages show no nutrition. No site refused.
+- **Provilac, MuscleBlaze, Fuel One**: Entry 196 (17 Dec) recorded HTTP 403 (bot blocking) for all three from the GitHub price check. The survey in Entry 280 contacted them again from this PC, which it should not have done; they answered normally. Not contacted since. The weekly price check on GitHub still has their links.
+
+### Entry 284 — MRP only for the 22 stores we no longer check; the all-stores version of Entry 282 undone (29 Dec 2026, 15:43 IST)
+
+- **Asked by parth** (decision card, 15:40 IST): "Keep discounts we still check". The card said: "I change it so stores in the weekly check show their real price again. Only the 22 skipped stores show the MRP." This replaces Entry 282.
+- **Undone**: 19 website files were backed up outside the repo, then restored to the last commit (their only uncommitted changes were from Entries 281-282). In `how-we-rate/page.tsx` and `ProductDetail.tsx`, which also hold Open Food Facts work, only the Entry 282 lines were reversed. Wording on How We Rate and the best lists, the pack picker, search box, price labels and Google price code are back as they were.
+- **Rule now, for the 22 skipped stores**: `withoutUncheckedPrices()` in `lib/productFacts.ts` runs when a variant is loaded (live data, seed catalog, `/api/catalog`). It drops the store's saved price and sold-out mark, and the stored best price, which may have come from it. Amazon's price is used if there is one; dark-store prices are added per pincode as before; otherwise the MRP. `CartContext.tsx` applies it to carts saved in a browser.
+- **What visitors see on those links**: "MRP ₹1,499 · See price on site" (`uncheckedStoreText()` in `lib/uncheckedStores.ts`) on the product page, in the cart and on the compare page. Without an MRP it would say "See price on site"; no pack lacks one.
+- **All other stores**: saved price, discount, sold-out mark, best price, sorting and Google price as before. A comparison of every such pack found no difference except the corrected rupees per gram at MRP (3 packs; the fourth, Cosmix Raw, belongs to a skipped store).
+- **No check time on any brand link** (from Entry 281, kept). Dark stores and Amazon keep theirs.
+- **Also kept**: compare page marks a price or rupees per gram "MRP" when no store price is known; the stop after HTTP 429 in `d2c.py`; the test that the Python and TypeScript store lists match.
+- **Files**: `lib/uncheckedStores.ts`, `lib/productFacts.ts`, `lib/compare.ts`, `CompareClient.tsx`, `CartDrawer.tsx`, `RedirectButtons.tsx`, `CartContext.tsx`; tests `uncheckedStores`, `productFacts`, `features`. `d2c.py`, `cli.py`, `test_d2c.py` and the workflow are unchanged since Entry 282.
+- **Effect, on the read-only copy of the live catalog (1,043 packs, 596 products, no pincode)**: MRP shown on 525 packs of 306 products (175 packs before); 260 packs of 142 products lose a discount. 564 packs of 343 products still have a brand price, 411 of them below MRP. Products with a price for Google: 332 before, 191 after. Sold-out brand links: 108 before, 47 after.
+- **Order**: featured and best price, first 20: no change. Best value, first 20: 13 positions, 1 new product. Best lists (of 10): whey isolate 3, whey concentrate 8, vegan 6, bars without maltitol 6, bars under 5 g sugar 10, peanut butter 9. Calculator 5 of 10.
+- **If a store fails its check for more than 14 days (reported, nothing built)**: the site keeps showing its last price, discount and sold-out mark with no sign of their age. Only Google's price stops, 14 days after the last check. The GitHub run is marked failed only when more than 30% of stores fail. Today 1 brand price is older than 7 days and none older than 14, but 167 have no check date at all; until now those showed "Not checked yet".
+- **Not run**: tests, type check, lint, build, a look in a browser. Nothing committed, pushed or written to the live database.
+
+### Entry 285 — Brand-store prices count for 14 days only; 4 more stores skipped; full test run and preview (29 Dec 2026, 16:02 IST)
+
+**Asked for:** parth chose "Yes, then test everything" on the card "Show the MRP when no recent check has confirmed a brand price?". Local work only: no commit, push, live database write or change on GitHub.
+
+**The rule** (`protein-web/src/lib/uncheckedStores.ts`, `isBrandPriceConfirmed(link, now)`): a brand-store price counts only if the store is not on the skip list and our check confirmed the price in the last 14 days (`isPriceFresh`, the same limit used for the price we give Google). Otherwise the link shows "MRP ₹X · See price on site" and the old price, discount and sold-out mark count nowhere. The time is passed in so tests can fix the date.
+- Used by: `lib/productFacts.ts` (`withoutUnconfirmedPrices`, applied as every variant loads, so cards, sorting, filters, best lists and Google data follow), `context/CartContext.tsx` and `components/cart/CartDrawer.tsx` (also saved carts), `app/compare/CompareClient.tsx`, `components/product/RedirectButtons.tsx`.
+- Page caching: home page and `/best/[slug]` now refresh every hour instead of every 24 hours (explore, category and product pages already did); `expireTime: 86400` in `next.config.ts` makes a page older than one day render fresh before it is shown. Trade-off: if the database is down at that moment, that one request fails instead of showing an old copy.
+- Amazon and dark-store prices are untouched (0 links changed in the comparison).
+- Prices typed in by hand: Muscle Nectar Isolate 1 kg (₹5,499) and Titan Whey 1 kg (₹3,599, sold out) were both confirmed by the automatic check on 29 Dec, so they count. Without another check for 14 days they show the MRP. A typed price that no check confirms never counts.
+
+**Skip list:** Milky Mist (terms), Provilac, MuscleBlaze and Fuel One (HTTP 403 on 17 Dec) added to `protein-etl/src/pricing/d2c.py` and `uncheckedStores.ts`; both lists now have 26 stores. Wording updated in `src/cli.py` and `.github/workflows/poll-d2c-prices.yml`. The catalogue has no milkymist.com links, so the check never visited it.
+
+**Checks:** website tests 326 passed (27 files), Python tests 307 passed, type check, lint and production build passed, nothing re-run. The one-hour setting on the best-list page was changed after the test run; that file was linted again and the final code was built twice more (which includes the type check), all passing.
+
+**Counts on a read-only copy of the live data (packs / products), live now → new rule:** brand price counts 975/581 → 397/240; below the MRP and in stock 671/370 → 297/162; brand link shows MRP 0 → 578/349; sold out 108/85 → 45/36; MRP is the only price 175/141 → 690/412; products sending Google a price 332 → 191. 374 packs (215 products) lose a discount against the live site, 114 packs (73 products) against Entry 284. Default list: 14 of the first 20 places change; cost per gram 13; price low to high 0. New entries in the best lists' top 10: whey isolate 1, whey concentrate 3, vegan powder 3, bars without maltitol 6, bars under 5 g sugar 3, peanut butter 1.
+
+**Preview:** a production build on this PC, served from a local stand-in database holding a copy of the live data plus the 37 local-only cards (633 products). It refused writes, and the price service and server keys were blank or placeholders. 25 views each at 375 px and 1280 px: no console errors, no sideways scrolling. Checked: skipped, still-checked, never-checked and sold-out stores, cart (including a saved cart with an expired price), compare, default list, a best list, search, navbar icons, dark-store prices with made-up test values, an Open Food Facts card with credit and picture. "Before" pictures came from the live site, read-only. Both local servers were stopped; the last build uses placeholder settings. The Open Food Facts CSV still has 23 products plus its header.
+
+**Still wrong or worth knowing:**
+- 143 packs show the MRP though their store is still checked, because no check ever confirmed them (Avvatar 18, Plix 16, shop.amul.com 14, Yoga Bar 14, One Science 11, Bigmuscles 9 and others).
+- Seed-catalogue links have no check date, so with placeholder settings every brand price shows the MRP.
+
+**Private page with before/after pictures:** made for parth and linked in the report.
+
+### Entry 286 — One MRP lookup for the 16 label-read products; 14 local cards made (29 Dec 2026, 16:02 IST)
+
+**Asked for:** parth chose "Yes, one lookup up to $0.25". One lookup on Apify: 16 runs, **$0.1495** of free credit. It used a map point in Gurgaon and no pincode. The lookup is used up; no second one was made. An MRP was accepted only when brand, product, flavour and pack matched. No pictures taken.
+
+**Cards made (14 products, 16 packs), MRP:** Baker's Dozen Protein Bread 240 g ₹80, Protein Chapati 140 g ₹65, Lavash 75 g ₹109, Chilli Garlic Breadsticks 80 g ₹109, Ragi Chips 100 g ₹129, Elaichi Rusk 80 g ₹40, Fruit Cake Rusk 100 g ₹120, High Protein Peanut Butter Cookies 75 g ₹105; Kellogg's High Protein Muesli Dark Choco Crunch 400 g ₹380, Protein Chocos 360 g ₹280, Corn Flakes Original 250 g ₹115, Muesli Fruit, Nut & Seeds 500 g ₹365 and 750 g ₹489; iD Soft & Creamy Paneer 200 g ₹140 (marked unavailable), iD Protein Idly Dosa Batter 500 g ₹99 and 1 kg ₹155.
+
+**Not made:** Kellogg's Corn Flakes Plus Multigrain 450 g (stores disagree: ₹298 and ₹280) and Muesli Nuts & Seeds 500 g (only 950 g listed). Packs left out: Corn Flakes 475 g (₹199 and ₹195), Muesli Fruit, Nut & Seeds 240 g (₹185 and ₹177).
+
+**Differences from the Sept 2025 Kellogg's list, which was not used:** Corn Flakes 250 g ₹111 there, ₹115 now; Fruit, Nut & Seeds 500 g ₹346 there, ₹365 now; 750 g ₹465 there, ₹489 now.
+
+**Doubtful:** one store only for the chapati, muesli 500 g, paneer and both batter packs. Kellogg's High Protein Muesli is rated Tier 4 and the rusks Tier 3 by the existing rules, which were not changed.
+
+**Files:** `picks.txt` lines 1163-1178, `readings.jsonl`, `manual_entries.jsonl`, new `data/labels16_mrp.json` and `data/waves/wave10_slugs.json`, rebuilt `seed_products.json` and `seedCatalog.json` (618 to 632 products; 14 new, none removed, no existing card changed). `documentation/data-quality/2026-12-29.md`: 0 errors, 4 warnings, all for low protein density in ordinary cereals, which is true of those products.
+
+**Found in the preview, not changed:** cards without a photo get the site's stock picture for their category (`protein-web/src/lib/data.ts`), so the lavash and rusk cards show a chocolate bar. This needs fixing before these cards go live.
+
+### Entry 287 — Brand tile for products without a photo, photo list, and a clean version ready to commit (29 Dec 2026, 16:11 IST)
+
+**Asked for:** parth: "option A but keep a note of these products so that we can add photos when possible". Per the project assistant, option A was: add a plain brand tile, retest, then commit and push to nobundles without the 23 Open Food Facts products. parth then confirmed it directly on 29 Dec, 16:12 IST: "yes commit and push".
+
+**Brand tile** (`protein-web/src/lib/data.ts`): the local catalogue filled a missing photo with a stock picture for its category, so the lavash and rusk cards showed a chocolate bar. It no longer does; a missing photo stays empty and each page shows its existing tile (category icon, and the brand name on cards and the large product picture). Traced: cards, product page and its flip side, search, category pages and best lists needed no change; the cart already had an icon; the compare page showed an empty box and now shows the icon (`CompareClient.tsx`). Without a photo, no shared-link image or Google picture is sent.
+- **Live products that change: 0.** The live database never used the stock pictures, and all 596 live products have their own picture link. Entry 286 said this needed fixing before the 14 cards go live; the live site would have shown the tile already. Only the local catalogue was wrong.
+- Two new tests in `data.test.ts`. The first version of the test failed because two Yoga Bar photos have file names that contain "protein-bar-pack"; those are the brand's own photos. The special case written for them was removed.
+
+**Photo list:** `documentation/photos-needed.md` (the 14 new products). Five on-hold products without a photo are listed in a separate file that stays uncommitted.
+
+**Clean version for the commit:** made in a separate copy of the repo, without the 23 on-hold products, their readings, pictures, credits, download, licence note and tests. In `picks.txt` their 23 lines are "on-hold" lines, because readings point at line numbers. Entries 264 to 271 are left out of the committed log for the same reason. A full copy of all uncommitted files was saved first (82 files, all identical), in `new-project-backup-2026-12-29` beside the project folder.
+- Catalogue rebuilt there: 609 products, 14 new, 0 existing changed, none missing. The rebuild needs `vegan_audit.json`, which exists only on this PC: without it, two products get the wrong vegan mark. The ISO Gold link was put back as always (Entry 228).
+- Checks on the clean version: catalogue check 0 errors and 4 expected warnings, 315 website tests, 284 Python tests, type check, lint and production build passed. The full working folder also passes: 328 website and 307 Python tests, type check and lint.
+- Preview at 375 px and 1280 px with placeholder settings: 20 views, no errors, no sideways scrolling.
+- No keys, pincodes or personal details found in the changes. GitHub (read only): main holds the same files as nobundles, and these changes apply to main without conflicts.

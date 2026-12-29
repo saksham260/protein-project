@@ -148,6 +148,7 @@ describe("Suite 15: Redirect URL and Price Display", () => {
     it("gives brand-store prices 14 days", () => {
       const checked = (days: number) => new Date(now - days * 86400000).toISOString();
       expect(isPriceFresh({ platform: "d2c", price_last_checked: checked(13) }, now)).toBe(true);
+      expect(isPriceFresh({ platform: "d2c", price_last_checked: checked(14) }, now)).toBe(true);
       expect(isPriceFresh({ platform: "d2c", price_last_checked: checked(15) }, now)).toBe(false);
     });
 

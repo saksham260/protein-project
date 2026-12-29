@@ -1,9 +1,10 @@
 name: Poll brand-store prices
 
 on:
-  # Scheduled runs fire every 6 hours from the default branch (main).
+  # Scheduled runs fire once a week from the default branch (main). Scheduled and manual runs both leave out
+  # the stores that forbid or refuse bots: STORES_THAT_FORBID_BOTS in protein-etl/src/pricing/d2c.py.
   schedule:
-    - cron: "15 */6 * * *" # every 6 hours
+    - cron: "15 0 * * 1" # Mondays, 00:15 UTC (05:45 IST)
   workflow_dispatch:
     inputs:
       dry_run:
