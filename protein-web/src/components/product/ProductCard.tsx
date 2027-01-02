@@ -15,7 +15,7 @@ import {
   getPreferredDefaultVariantIndex,
 } from "@/lib/utils";
 import { calorieBasis, headlineNutrition, isLowProtein, priceLabel } from "@/lib/metrics";
-import { resolveVariantStorePrices } from "@/lib/redirect";
+import { isSoldOutForVisitor, resolveVariantStorePrices } from "@/lib/redirect";
 import { useLocationPrices } from "@/hooks/useLocationPrices";
 import { cardImageLoader } from "@/lib/imageLoader";
 import { packOptionsFor } from "@/lib/packOptions";
@@ -159,7 +159,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 Vegan
               </span>
             )}
-            {variant?.is_available === false && (
+            {isSoldOutForVisitor(variant, priceSummary.offers) && (
               <span className="rounded-md bg-[var(--danger-bg)] px-1.5 py-0.5 text-[10px] font-sans font-semibold text-[var(--danger-text)] border border-[var(--danger-border)] backdrop-blur-sm">
                 Out of stock
               </span>
