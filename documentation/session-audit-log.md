@@ -5700,3 +5700,81 @@ parth chose "Commit and push nobundles" on the card. One commit on `nobundles` (
 - Checks on the clean version: catalogue check 0 errors and 4 expected warnings, 315 website tests, 284 Python tests, type check, lint and production build passed. The full working folder also passes: 328 website and 307 Python tests, type check and lint.
 - Preview at 375 px and 1280 px with placeholder settings: 20 views, no errors, no sideways scrolling.
 - No keys, pincodes or personal details found in the changes. GitHub (read only): main holds the same files as nobundles, and these changes apply to main without conflicts.
+
+### Entry 288 — Price rule, 14 products and brand tile pushed to nobundles (29 Dec 2026, 16:13 IST)
+
+**Approved by parth:** "yes commit and push" (29 Dec, 16:12 IST).
+
+- **Pushed to GitHub, branch nobundles** (normal push, `fa921db` to `8859fbb`): `e0fdada` price rule and weekly check, `3385b7a` 14 products, `6da3146` brand tile, `8859fbb` photo list and audit log. The files are exactly the ones tested in Entry 287, plus one line in the log about parth's approval.
+- **Left out and still uncommitted here:** the 23 Open Food Facts products and everything that belongs to them, log entries 264 to 271, the label survey file, `protein-web/design` and `scratch/bundles`. The working folder was compared with the backup afterwards: only the four files edited for Entry 287 differ.
+- **main is unchanged** (`4ade87d`) and the branch merges into it without conflicts. No pull request was opened.
+- **Workflow:** the merge replaces the 6-hourly brand price check with Mondays 05:45 IST. No other workflow runs that check, so nothing needs to be disabled.
+- **Not done:** the 14 products are not in the live database yet.
+
+### Entry 289 — Trial run for the 14 new products; using QuickCommerceAPI next to Apify (2 Jan 2027, 11:56 IST)
+
+**Asked for:** parth said the push is merged ("yes pushed") and asked "can we use both quickcommerceapi and apify side by side". Read-only work: nothing written to the live database, no code changed, no credit spent, no account made.
+
+- **Merge:** pull request 26 merged on 29 Dec; main is `2eeadcb` and holds all four commits. GitHub's tests passed. The brand price check on main is weekly and enabled; its first weekly run is Monday 4 Jan. The live site runs the new version (MuscleBlaze Iso-Zero shows "MRP ₹3,999 · See price on site"; no "Checked" label on brand links).
+- **Trial run:** `seed.py --dry-run --slugs-file data/waves/wave10_slugs.json`: 14 products, 16 packs. The live site has 596 products, none of the 14 and none of the 23 on-hold ones, so it would become 610. No pack name clashes. Kellogg's and The Baker's Dozen already exist as brands; iD Fresh would be new.
+- **Cards against the label readings:** 288 values compared (brand, name, category, serving, allergens, MRP, 11 nutrition values, no picture): 0 differences. This compares the cards with the saved readings; the label photos were not read again. One-store MRPs: chapati, muesli 500 g, paneer, both batter packs. All MRPs are from 29 Dec. The paneer goes in as out of stock.
+- **Undo:** `scripts/retire_products.py` hides products without deleting them and saves a backup first.
+- **QuickCommerceAPI:** the Apify tool the site uses is made by the same company, so the direct service adds credit but is no protection when a store or that company is down. Direct prices read 2 Jan: 100 free credits once at sign-up, then ₹500 for 2,500 credits (30 days), 1 credit per store lookup, failed lookups free. Work needed: a new lookup file beside `lib/apifyPrices.ts`, the "is it set up" check in `api/prices/live/route.ts`, a new secret key setting, and tests. Today, when Apify refuses for credit, the site pauses lookups for 30 minutes at a time and shows only prices already saved.
+
+### Entry 290 — 14 new products added to the live site (2 Jan 2027, 12:04 IST)
+
+**Approved by parth:** "Yes, add all 14" on the decision card "Add the 14 new products to the live site now?" (2 Jan, 12:00 IST). Covers a backup, this upload, the page refresh and read-only checks.
+
+- **Backup (outside the repo):** `Documents/sipbitescoop-backups/live-before-wave10-2027-01-02-1201.json`: brands, categories, products, packs, red flags and store links. Read back and equal to the live rows. The state afterwards is in `live-after-wave10-2027-01-02.json`. Location prices were not touched or copied.
+- **Before writing:** none of the 14 products or 16 packs existed in the database, hidden ones included; the 14 are the same as in the merged version; none of the 23 on-hold products are in the list. Dry run repeated: 14 products.
+- **Upload:** `python scripts/seed.py --slugs-file data/waves/wave10_slugs.json`, once, at 12:01 IST, exit 0.
+- **Database against the backup:** added 14 products, 16 packs, 64 store links and 1 brand (iD Fresh). Nothing removed, no existing row changed. 610 active products (596 before). 372 values on the new rows compared with the cards: 0 differences.
+- **Site:** pages refreshed once (200). `/api/catalog` lists 610 products and all 14; its data matches the cards. All 14 product pages and 5 category pages opened with the honest bot name: 200 each. Searches "id fresh", "corn flakes" and "zero maida" find the new products. No browser errors. No pincode was entered. The product page opened in a browser sent one request to `/api/prices/live`; without a pincode that route does not call Apify, so no credit was spent.
+- **Found, not changed (needs parth's decision):**
+  1. The live `categories` row for Breakfast Cereals has no icon. The four Kellogg's products have no photo, so their product pages show a tile with only the brand name (`ProductDetail.tsx:149`) and their cards show the fallback lightning icon (`ProductCard.tsx:117`). `constants.ts` already has the bowl icon.
+  2. The iD paneer shows "Out of stock" on its card but not on its product page: that page shows stock only in the pack picker (`VariantSelector.tsx:48`), which a one-pack product doesn't have, and the product has no brand store link.
+- **Undo:** `scripts/retire_products.py` hides products without deleting them.
+- No code changed, nothing committed or pushed.
+
+### Entry 291 — Breakfast icon added live; "Out of stock" on product pages fixed on this PC (2 Jan 2027, 12:09 IST)
+
+**Approved by parth:** "Yes, fix both" on the decision card "Fix the two small display problems on the new products?" (2 Jan, 12:04 IST). Covers one live database change and a local, tested fix. Not a commit or push.
+
+**1. Breakfast icon (live)**
+- **Trace:** the navbar, home and category pages take their icons from `constants.ts` and did not change. The database icon is used by the product tile (`ProductDetail.tsx`), `ProductCard.tsx`, `NavbarSearch.tsx`, `SearchBar.tsx`, `CompareClient.tsx` and `CartDrawer.tsx`.
+- **Change:** `categories.icon` of `breakfast-cereals` from empty to the bowl (the same one as in `constants.ts` and migration 008). One row, one field; all other categories identical. Nothing in the repo would empty it again: `seed.py` never updates an existing category. Old rows: `Documents/sipbitescoop-backups/categories-before-icon-2027-01-02.json`.
+- **Check:** pages refreshed once (200). The Kellogg's cards and the Corn Flakes page show the bowl. A browser that had opened the site earlier showed the old icon on cards until the page was loaded again.
+
+**2. "Out of stock" on product pages (this PC only)**
+- **Cause:** `ProductCard.tsx` shows the label when the pack's `is_available` is false. The product page showed it only in the pack picker, which is hidden for one-pack products, or on a brand store row, which the paneer does not have.
+- **Fix:** `ProductDetail.tsx`, in the name block, so it shows on phones and desktops: the same rule as the card, for the selected pack.
+- **Left as they are:** the store buttons, because the mark says nothing about a particular store (a sold-out brand store already shows "Out of stock" and "Check"); and the data for Google, which only carries a confirmed, in-stock brand store price, so the paneer has no offer in it. The best-value lists already leave out sold-out packs.
+- **Live products affected:** one, the iD paneer.
+- **Tests:** new `ProductDetail.test.ts`, 4 tests; 2 of them fail without the fix. Clean copy (GitHub version plus this fix, without the Open Food Facts work): 319 tests in 27 files, type check, lint and production build pass. Working folder: the new tests, type check and lint of the two files pass.
+- **Preview** (placeholder settings, 375 px and 1280 px): paneer shows the label once; the Baker's Dozen bread and both Kellogg's muesli packs show none; no browser errors, no sideways scrolling. Server stopped.
+
+**Found, not changed**
+- The paneer's stock comes from one store in one area on 29 Dec. It has no brand store link, so no check will ever clear the mark; it has to be changed by hand. After a visitor enters a pincode, a store could show it in stock under the "Out of stock" label (the card has the same limit).
+- 38 packs have a protein tier in the local catalogue but "Unknown" in the live database, the paneer among them (Tier 2 here). `build_demo_catalog.py:275-277` keeps a tier that was entered by hand; `supabase_client.py:94-109` works it out again from the ingredients at upload. The live pages show no tier badge for them.
+
+Nothing committed or pushed.
+
+### Entry 292 — Green line removed from the search box; "Out of stock" follows nearby stores (2 Jan 2027, 12:22 IST)
+
+**Asked for by parth** (2 Jan, 12:18 IST, with a screenshot): "before pushing i want you to remove the vertical green line on the nav bar which only shows when navbar is clicked, remove that line and follow option A". Option A on the open card: "Yes, improve it, then commit and push": hide the label when a store near the visitor has the product, retest, then commit and push to nobundles without the 23 Open Food Facts products.
+
+**1. Green line in the navbar search**
+- **Cause:** `globals.css:158-164` draws a 2 px green outline around every focused input. It is not in a Tailwind layer, so it beat the search box's own `focus-visible:outline-none`. The rounded box cuts off three sides; the left side showed between the icon and the text.
+- **Fix:** `NavbarSearch.tsx`: `focus-visible:outline-none!`, for this input only. The box keeps its green border and soft ring, and the text cursor. The global rule and every other button, link and field are unchanged, the Search page's own field included (its outline is complete, not cut off).
+
+**2. "Out of stock" label**
+- **Rule:** new `isSoldOutForVisitor` in `lib/redirect.ts`. A pack marked sold out loses the label when a quick-commerce store at the visitor's own pincode, or Amazon, shows it in stock and the answer is fresh (6 hours and 24 hours, the limits the site already had). An older answer, one from another area, a sold-out answer or no answer keeps it.
+- **Used by:** the product page's name block, the pack picker (now told by `ProductDetail.tsx`) and the product card. All use prices already loaded; no extra lookups.
+- **Limit:** if a live check fails and only an older in-stock price is saved, the page shows the label and that price with its check time and "Buy".
+
+**Checks** (clean copy: GitHub version plus these changes, without the Open Food Facts work)
+- 326 tests in 27 files, type check, lint and production build pass. 7 tests more than in Entry 291.
+- Preview, placeholder settings, made-up store answers, no real lookup: search box focused and not focused at 1280 px, focused at 375 px, light and dark: no line. iD paneer: in stock nearby removes the label once, without flicker, and the page shows the price and "Buy"; sold out nearby and a two-day-old answer keep it; removing the pincode brings it back. Baker's Dozen bread: no label. No browser errors, no sideways scrolling.
+- Working folder: type check and the tests of the changed files pass.
+
+**Commit and push:** two fixes and this log (Entries 288 to 292), a normal push to nobundles. The Open Food Facts work and log entries 264 to 271 stay uncommitted on this PC.

@@ -3,6 +3,7 @@ import {
   buildRedirectUrl,
   getPriceDisplay,
   isPriceFresh,
+  isSoldOutForVisitor,
   resolveVariantStorePrices,
   withAffiliateTag,
 } from "./redirect";
@@ -379,5 +380,40 @@ describe("resolveVariantStorePrices: lookalikes and stores that dropped the prod
     expect(summary.cheapestOffer?.platform).toBe("blinkit");
     expect(summary.effectiveSellingPrice).toBe(2099);
     expect(summary.offers.find((o) => o.platform === "d2c")).toMatchObject({ inStock: false, isCheapest: false });
+  });
+});
+
+describe("isSoldOutForVisitor", () => {
+  const now = Date.parse("2027-01-02T12:00:00Z");
+  const hoursAgo = (hours: number) => new Date(now - hours * 60 * 60 * 1000).toISOString();
+  const soldOut = { is_available: false };
+  const offer = (platform: "blinkit" | "amazon" | "d2c", inStock: boolean | null, checked: string | null) => ({
+    platform,
+    inStock,
+    priceLastChecked: checked,
+  });
+
+  it("never labels a pack that is not marked sold out", () => {
+    expect(isSoldOutForVisitor({ is_available: true }, [offer("blinkit", false, hoursAgo(1))], now)).toBe(false);
+    expect(isSoldOutForVisitor({}, [], now)).toBe(false);
+    expect(isSoldOutForVisitor(undefined, [], now)).toBe(false);
+  });
+
+  it("keeps the label when no store has answered, or the stores say sold out", () => {
+    expect(isSoldOutForVisitor(soldOut, [], now)).toBe(true);
+    expect(isSoldOutForVisitor(soldOut, [offer("blinkit", null, null)], now)).toBe(true);
+    expect(isSoldOutForVisitor(soldOut, [offer("blinkit", false, hoursAgo(1))], now)).toBe(true);
+  });
+
+  it("hides it when one store has the pack in stock now", () => {
+    const offers = [offer("amazon", false, hoursAgo(1)), offer("blinkit", true, hoursAgo(1))];
+    expect(isSoldOutForVisitor(soldOut, offers, now)).toBe(false);
+    expect(isSoldOutForVisitor(soldOut, [offer("amazon", true, hoursAgo(23))], now)).toBe(false);
+  });
+
+  it("does not trust an old answer, or one without a check time", () => {
+    expect(isSoldOutForVisitor(soldOut, [offer("blinkit", true, hoursAgo(7))], now)).toBe(true);
+    expect(isSoldOutForVisitor(soldOut, [offer("amazon", true, hoursAgo(25))], now)).toBe(true);
+    expect(isSoldOutForVisitor(soldOut, [offer("blinkit", true, null)], now)).toBe(true);
   });
 });

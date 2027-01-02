@@ -7,6 +7,7 @@ import {
 } from "@/types/product";
 import { PLATFORM_INFO } from "@/lib/constants";
 import { effectiveCostPerGram, proteinInPack, sellingPrice } from "@/lib/metrics";
+import { LOCATION_PRICE_TTL_MS } from "@/lib/livePriceRules";
 import { savedPriceProblem } from "@/lib/savedPriceTrust";
 
 export type PriceDisplay =
@@ -155,6 +156,24 @@ export interface ResolvedStoreOffer {
   notSoldHere: boolean;
   /** True ONLY when >= 2 in-stock stores have known prices and this store matches the lowest price. */
   isCheapest: boolean;
+}
+
+/**
+ * Whether to label a pack "Out of stock" for this visitor: it is marked sold out, and no store has it in
+ * stock for them right now. Only a fresh answer counts (a quick-commerce one for the visitor's own pincode,
+ * or Amazon's), so an older price or one from another area never hides the label.
+ */
+export function isSoldOutForVisitor(
+  variant: Pick<ProductVariant, "is_available"> | undefined,
+  offers: Pick<ResolvedStoreOffer, "platform" | "inStock" | "priceLastChecked">[],
+  now: number = Date.now()
+): boolean {
+  if (variant?.is_available !== false) return false;
+  return !offers.some(({ platform, inStock, priceLastChecked }) => {
+    if (platform === "d2c" || inStock !== true || !priceLastChecked) return false;
+    const age = now - new Date(priceLastChecked).getTime();
+    return age <= (platform === "amazon" ? AMAZON_PRICE_MAX_AGE_MS : LOCATION_PRICE_TTL_MS);
+  });
 }
 
 export interface VariantPriceSummary {

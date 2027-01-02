@@ -273,7 +273,7 @@ export const NavbarSearch: React.FC<NavbarSearchProps> = ({
           placeholder={activePlaceholder}
           tabIndex={0}
           className={cn(
-            "min-w-0 h-full text-[var(--text-primary)] text-base md:text-sm placeholder:text-xs md:placeholder:text-sm font-sans placeholder:text-[var(--text-muted)] bg-transparent outline-none focus-visible:outline-none pr-6 md:pr-8 md:relative md:flex-1 md:w-full md:opacity-100 md:pointer-events-auto md:block md:transition-none",
+            "min-w-0 h-full text-[var(--text-primary)] text-base md:text-sm placeholder:text-xs md:placeholder:text-sm font-sans placeholder:text-[var(--text-muted)] bg-transparent outline-none focus-visible:outline-none! pr-6 md:pr-8 md:relative md:flex-1 md:w-full md:opacity-100 md:pointer-events-auto md:block md:transition-none",
             isExpanded
               ? "relative flex-1 w-full opacity-100 block transition-opacity duration-200"
               : "max-md:absolute max-md:inset-0 max-md:w-full max-md:h-full max-md:opacity-0 max-md:z-10 max-md:cursor-pointer"

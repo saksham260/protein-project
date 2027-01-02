@@ -8,12 +8,14 @@ export interface VariantSelectorProps {
   variants: ProductVariant[];
   selectedIndex: number;
   onSelectIndex: (index: number) => void;
+  isSoldOut: (variant: ProductVariant) => boolean;
 }
 
 export const VariantSelector: React.FC<VariantSelectorProps> = ({
   variants,
   selectedIndex,
   onSelectIndex,
+  isSoldOut,
 }) => {
   if (!variants || variants.length <= 1) {
     return null;
@@ -45,7 +47,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   Combo
                 </span>
               )}
-              {v.is_available === false && (
+              {isSoldOut(v) && (
                 <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--danger-bg)] text-[var(--danger-text)] font-semibold border border-[var(--danger-border)]">
                   Out of stock
                 </span>

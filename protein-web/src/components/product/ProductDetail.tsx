@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ImageWithFallback } from "@/components/ui/ImageWithFallback";
-import { ProductWithVariants, TestReport } from "@/types/product";
+import { ProductVariant, ProductWithVariants, TestReport } from "@/types/product";
 import { VariantSelector } from "@/components/product/VariantSelector";
 import { ProteinTierBadge } from "@/components/product/ProteinTierBadge";
 import { NutritionPanel } from "@/components/product/NutritionPanel";
@@ -20,7 +20,7 @@ import { hasAllergenData } from "@/lib/allergens";
 import { compareHref, compareKey } from "@/lib/compare";
 import { PLATFORM_INFO } from "@/lib/constants";
 import { headlineNutrition, isLowProtein, listsTaurineWithoutFlag, priceLabel } from "@/lib/metrics";
-import { resolveVariantStorePrices } from "@/lib/redirect";
+import { isSoldOutForVisitor, resolveVariantStorePrices } from "@/lib/redirect";
 import {
   splitProductName,
   cn,
@@ -64,13 +64,13 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
 
   const { baseName, packInfo } = splitProductName(product.name, activeVariant?.variant_name);
   const { getForVariant, getAmazonOverride } = useLocationPrices();
-  const locationPrices = getForVariant(activeVariant?.id);
-  const amazonOverride = getAmazonOverride(activeVariant?.id);
-  const priceSummary = resolveVariantStorePrices(activeVariant, locationPrices, {
-    brandName: brand.name,
-    productName: product.name,
-    amazonOverride,
-  });
+  const storePricesFor = (variant: ProductVariant | undefined) =>
+    resolveVariantStorePrices(variant, getForVariant(variant?.id), {
+      brandName: brand.name,
+      productName: product.name,
+      amazonOverride: getAmazonOverride(variant?.id),
+    });
+  const priceSummary = storePricesFor(activeVariant);
 
   const price = activeVariant ? priceSummary.effectiveSellingPrice : null;
   const hasDiscount = Boolean(activeVariant && price !== null && price < activeVariant.mrp_inr);
@@ -164,6 +164,14 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] shrink-0" />
           <span>{packInfo}</span>
         </div>
+      )}
+
+      {/* Same rule as on ProductCard, for the selected pack. The pack picker shows it too, but the picker is
+          hidden when a product has only one pack. */}
+      {isSoldOutForVisitor(activeVariant, priceSummary.offers) && (
+        <span className="w-fit mt-0.5 rounded-md bg-[var(--danger-bg)] px-2 py-0.5 text-xs font-sans font-semibold text-[var(--danger-text)] border border-[var(--danger-border)]">
+          Out of stock
+        </span>
       )}
     </>
   );
@@ -478,6 +486,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ product, testRepor
             variants={variants}
             selectedIndex={selectedVariantIndex}
             onSelectIndex={setSelectedVariantIndex}
+            isSoldOut={(variant) => isSoldOutForVisitor(variant, storePricesFor(variant).offers)}
           />
 
           {/* Constrained Inline Primary CTA + Companion Compare Control */}
